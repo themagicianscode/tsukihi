@@ -20,7 +20,13 @@ export const SAMPLES = {
     },
     "no-clock-in-core": {
         bad: ["Date.now();", "new Date();", "new Date;", "Date();", "performance.now();"],
-        good: ["new Date(ms);", "// Date.now() is passed in", "toDate();", "parseDate();"],
+        good: [
+            "new Date(ms);",
+            "// Date.now() is passed in",
+            "toDate();",
+            "parseDate();",
+            "`${on ? 'Date.now()' : 'x'}`;",
+        ],
     },
     "no-randomness-in-core": {
         bad: ["Math.random();", "crypto.randomUUID();"],
@@ -70,6 +76,7 @@ export const SAMPLES = {
             "const m = new Map<string, Instant>();",
             "useState<Instant>(x);",
             "const pick = <T>(xs: T[]): T => xs[0];",
+            "`${on ? 'x as Instant' : ''}`;",
             "type Mapper = <T>(x: T) => T;",
             "type H<T> = { [K in keyof T as `on${string & K}`]: () => void };",
             'import koyomi, { formatRange as fmtRange } from "./format.ts";',

@@ -23,6 +23,16 @@ function* walk(dir) {
 }
 
 const blank = (s) => s.replace(/[^\n]/g, " ");
+const blankQuoted = (s) =>
+    s.replace(/"[^"\n]*"|'[^'\n]*'/g, (q) => q[0] + blank(q.slice(1, -1)) + q[0]);
+
+/** A template literal with its text kept, its `${}` strings blanked and stray quotes removed. */
+function templateCode(template) {
+    return template.replace(/\$\{[^}]*\}|\/\*[\s\S]*?\*\/|"[^"\n]*"|'/g, (part) => {
+        if (part.startsWith("${")) return `\${${blankQuoted(part.slice(2, -1))}}`;
+        return part === "'" ? " " : blank(part);
+    });
+}
 
 /**
  * Blanks comments, the insides of string literals and import or export name
@@ -36,8 +46,7 @@ function codeOnly(text) {
     return text.replace(
         /`(?:\\.|[^`\\])*`|\/\*[\s\S]*?\*\/|\/\/[^\n]*|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|\b(?:import|export)\s+(?:type\s+)?(?:\w+\s*,\s*)?\{[^}]*\}/g,
         (m) => {
-            if (m.startsWith("`"))
-                return m.replace(/\/\*[\s\S]*?\*\/|"[^"\n]*"/g, blank).replace(/'/g, " ");
+            if (m.startsWith("`")) return templateCode(m);
             if (m.startsWith("/")) return blank(m);
             if (m.startsWith('"') || m.startsWith("'")) return m[0] + blank(m.slice(1, -1)) + m[0];
             return m.replace(/\{[^}]*\}/, (list) => `{${blank(list.slice(1, -1))}}`);
