@@ -46,3 +46,18 @@ lint, pre-push runs `npm run ci`. There is no hosted CI yet.
 Agents: see CLAUDE.md. Claude Code hooks in `.claude/` run lint and typecheck
 after edits, `npm run ci` before a task is reported done, and ask the owner
 before guard files (lint rules, budgets, fixtures, configs) change.
+
+## Commits and releases
+
+Commit messages follow [Conventional Commits](https://www.conventionalcommits.org):
+`type(scope): subject`, with type one of `feat`, `fix`, `perf`, `refactor`,
+`docs`, `test`, `build`, `ci`, `style`, `chore` or `revert`. Mark a breaking
+change with `!` after the type or a `BREAKING CHANGE:` footer. The
+`commit-msg` hook rejects other messages.
+
+Versions follow [Semantic Versioning](https://semver.org). `npm run release`
+shows the next version and its changelog entry, worked out from the commits
+since the last `v*` tag: `feat` bumps the minor version, `fix` and `perf` the
+patch, and a breaking change the major (the minor before 1.0.0).
+`npm run release -- --write` updates `package.json` and `CHANGELOG.md`; then
+commit and tag as it prints. Nothing is published to npm yet.

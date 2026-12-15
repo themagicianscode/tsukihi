@@ -142,5 +142,7 @@ just to get under it.
 
 ## Git
 
+- Commit messages are Conventional Commits (the `commit-msg` hook checks).
+  Versions follow SemVer from those commits (`npm run release`).
 - No runtime dependencies. Dev dependencies use exact versions.
 - The person merges PRs unless they say otherwise.

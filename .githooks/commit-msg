@@ -1,0 +1,3 @@
+#!/bin/sh
+# Conventional Commits (scripts/conventional.js). See "Commits and releases" in README.md.
+exec node scripts/check-commit-msg.js "$1"
