@@ -154,46 +154,52 @@ const NAMED_COLOURS = [
     "transparent",
 ].join("|");
 
-/** @type {{ id: string, where: "src" | "test" | "core" | "component", pattern: RegExp, why: string, allow?: string[], raw?: boolean }[]} */
+/** @type {{ id: string, where: "src" | "test" | "core" | "component", pattern: RegExp, why: string, fix: string, allow?: string[], raw?: boolean }[]} */
 export const RULES = [
     {
         id: "no-date-string-parsing",
         where: "src",
         pattern: /\bDate\.parse\s*\(|\bnew Date\s*\(\s*["'`]/,
         raw: true,
-        why: "Browsers parse non-ISO date strings differently (MDN: Date.parse). Use parseDate or numbers.",
+        why: "Browsers parse non-ISO date strings differently (MDN: Date.parse).",
+        fix: "Use parseDate from src/core/date.ts, or Date.UTC with numbers.",
     },
     {
         id: "no-local-time-getters",
         where: "core",
         pattern:
             /\.(?:get|set)(?:FullYear|Year|Month|Date|Day|Hours|Minutes|Seconds|Milliseconds|TimezoneOffset)\s*\(|\.to(?:Locale(?:Date|Time)?|Date|Time)String\s*\(/,
-        why: "Local getters and toLocale*String read the device's zone, not the event's. Use the UTC variants, Intl with a timeZone, or zone.ts.",
+        why: "Local getters and toLocale*String read the device's zone, not the event's.",
+        fix: "Use the getUTC* methods, fromInstant(instant, zone) from src/core/zone.ts, or formatZoned from src/core/format.ts.",
     },
     {
         id: "no-clock-in-core",
         where: "core",
         pattern:
             /\bDate\.now\s*\(|\bnew Date\s*\(\s*\)|\bnew Date\b(?!\s*\()|(?<![.\w$])Date\s*\(\s*\)|\bperformance\.now\s*\(/,
-        why: "The core is deterministic: take the current instant as an argument.",
+        why: "The core is deterministic: the same input gives the same output.",
+        fix: "Take now: Instant as a parameter, as IcsOptions does in src/core/ics.ts. Only the component reads the clock.",
     },
     {
         id: "no-randomness-in-core",
         where: "core",
         pattern: /\bMath\.random\s*\(|\bcrypto\./,
-        why: "The core is deterministic: same input, same output.",
+        why: "The core is deterministic: the same input gives the same output.",
+        fix: "Derive values from the input, as the uid in src/core/ics.ts does, or take them as parameters.",
     },
     {
         id: "no-html-injection",
         where: "src",
         pattern: /\.(?:innerHTML|outerHTML)\b|\binsertAdjacentHTML\s*\(|\bdocument\.write\s*\(/,
-        why: "Event text must never become markup. Use textContent or DOM nodes.",
+        why: "Event text must never become markup.",
+        fix: "Set textContent, or build the nodes with document.createElement.",
     },
     {
         id: "no-any",
         where: "src",
         pattern: /(?:[:<,[&(|=]|=>|\bas|\bextends|\bkeyof)\s*any\b|\bany\[\]/,
-        why: "any switches the type checker off. Use unknown and narrow it.",
+        why: "any switches the type checker off.",
+        fix: "Use unknown and narrow it with typeof or a type guard.",
     },
     {
         id: "no-casts",
@@ -202,6 +208,7 @@ export const RULES = [
             /(?<!\*\s*|\bin\s+keyof\s+\w+\s+)\bas\s+(?!const\b)[\w{(["'`]|(?<![\w.$>\]])<[A-Z]\w*(?:\[\])?>\s*\w/,
         allow: ["src/core/brand.ts"],
         why: "Unchecked casts live only in src/core/brand.ts, where they can be reviewed together.",
+        fix: "Add a checked constructor in src/core/brand.ts, or narrow the value with a type guard.",
     },
     {
         id: "core-is-standalone",
@@ -209,6 +216,7 @@ export const RULES = [
         pattern: /\bfrom\s+["'][^"']*\/component\//,
         raw: true,
         why: "The core must not depend on the component (it runs without a DOM).",
+        fix: "Move the shared code into src/core/ and import it from there.",
     },
     {
         id: "colours-via-tokens",
@@ -219,20 +227,23 @@ export const RULES = [
             String.raw`\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(|:\s*(?:[^;{}\n]*[\s(,])?(?:#[0-9a-fA-F]{3,8}|${NAMED_COLOURS})\b(?![\w-])`,
         ),
         allow: ["src/component/tokens.ts"],
-        why: "Colours come from Paper through tokens.ts. Use var(--koyomi-color-*).",
+        why: "Colours come from Paper through src/component/tokens.ts.",
+        fix: "Use var(--koyomi-color-*). For a new colour, add it in Paper and run npm run tokens.",
     },
     {
         id: "no-weakened-tests",
         where: "test",
         pattern:
             /\b(?:it|test|describe|suite|bench)(?:\.\w+)*\.(?:only|skip|todo|fails|skipIf|runIf)\b|\bskip\s*\(|\bprocess\.exit\s*\(/,
-        why: "Tests must all run and fail honestly. Delete a wrong test or fix it; ask the person if a test must go.",
+        why: "Tests must all run and fail honestly.",
+        fix: "Fix or delete the test. Ask the person before you delete one.",
     },
     {
         id: "no-todo-comments",
         where: "src",
         pattern: /(?:(?<!:)\/\/|\/\*|^\s*\*).*\b(?:TODO|FIXME|HACK|XXX)\b/,
         raw: true,
-        why: "Turn it into an issue, a test or a clearer name; temporary comments go stale.",
+        why: "Temporary comments go stale.",
+        fix: "Replace the comment with a test, an issue or a clearer name.",
     },
 ];
