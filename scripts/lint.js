@@ -1,7 +1,7 @@
 // Applies the rules in lint-rules.js to src/ and test/. Plain text matching,
 // after comments and string contents are blanked, so no lint tool (and no
 // TypeScript 7 support gap) is needed.
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { RULES } from "./lint-rules.js";
@@ -64,7 +64,17 @@ function flags(rule, line) {
     return rule.pattern.test(rule.raw ? line : codeOnly(line));
 }
 
-/** Problems with the rules themselves: a missed bad sample or a flagged good one. */
+/** Problems with a rule's fix: none given, or a src/ path in it that doesn't exist. */
+function fixProblems(rule) {
+    if (!(typeof rule.fix === "string" && rule.fix.trim().length > 0))
+        return [`${rule.id}: needs a fix that names what to use instead`];
+    const paths = rule.fix.match(/\bsrc\/[\w./-]*\w\/?/g) ?? [];
+    return paths
+        .filter((path) => !existsSync(join(root, path)))
+        .map((path) => `${rule.id}: fix names ${path}, which doesn't exist`);
+}
+
+/** Problems with the rules' samples: a missed bad sample or a flagged good one. */
 function selfTest() {
     const found = [];
     for (const rule of RULES) {
@@ -88,7 +98,10 @@ function selfTest() {
     return [...found, ...unknown.map((id) => `samples for unknown rule: ${id}`)];
 }
 
-const problems = selfTest().map((p) => `scripts/lint-samples.js  self-test  ${p}`);
+const problems = [
+    ...RULES.flatMap(fixProblems).map((p) => `scripts/lint-rules.js  self-test  ${p}`),
+    ...selfTest().map((p) => `scripts/lint-samples.js  self-test  ${p}`),
+];
 for (const dir of ["src", "test"]) {
     for (const file of walk(join(root, dir))) {
         const rel = relative(root, file);
@@ -110,7 +123,7 @@ for (const file of [...walk(join(root, "src")), ...walk(join(root, "test"))]) {
         lines.forEach((line, i) => {
             if (rule.pattern.test(line))
                 problems.push(
-                    `${rel}:${i + 1}  ${rule.id}  ${rule.why}\n    ${text.split("\n")[i]?.trim()}`,
+                    `${rel}:${i + 1}  ${rule.id}  ${rule.why}\n    Fix: ${rule.fix}\n    ${text.split("\n")[i]?.trim()}`,
                 );
         });
     }
