@@ -15,6 +15,7 @@ npm install
 npm run ci          # everything below, in order
 npm run check:deps  # fails if any runtime dependency sneaks in
 npm run format:check # Biome: 4 spaces, 100 columns (`npm run format` fixes)
+npm run tokens:check # src/component/tokens.ts matches the Paper export (`npm run tokens` regenerates)
 npm run lint        # Koyomi's own rules (scripts/lint.js), then Biome's limits
 npm run typecheck   # core without the DOM, component with it, then tests
 npm run test:zones  # the test suite under five device time zones

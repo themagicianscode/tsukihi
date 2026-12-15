@@ -48,6 +48,8 @@ the rest of the code is checked against, so changing them changes what
 - `.githooks/`, `.editorconfig`.
 - `tsconfig*.json`, `vitest.config.ts`, `package.json`, `package-lock.json`.
 - `src/core/brand.ts`: the only file allowed to cast.
+- `design/`: the token export from Paper. Re-export it from Paper (Paper MCP
+  `get_tokens`, json); never edit it by hand.
 - `.claude/` and this file.
 
 If a law is wrong, say so and explain why; don't loosen it to make a check
@@ -99,6 +101,20 @@ just to get under it.
   the PR.
 - The gzipped size budgets are in `scripts/size.js`.
 
+### Design tokens
+
+- Paper is the source of truth for the design. `design/paper-tokens.json` is
+  its token export; `npm run tokens` generates `src/component/tokens.ts`
+  (`--koyomi-*` on `:host`, dark values under `prefers-color-scheme`).
+  `tokens:check` fails CI when the generated file is out of date.
+- The generator enforces the token rules (OKLCH colours, a dark partner for
+  each themed colour) and skips token types CSS properties can't use
+  (breakpoints, containers, the stand-in fonts).
+- In the component, colours come only from tokens: `var(--koyomi-color-*)`
+  (`colours-via-tokens`).
+- A design change starts in Paper, by the person. Then re-export, regenerate
+  and open a PR.
+
 ### Comments
 
 - Keep doc comments (`/** */`) on exported functions and types: they are the
@@ -117,10 +133,8 @@ just to get under it.
   disable zoom in the viewport meta.
 - Targets are WebKit (Safari, iOS) and Chromium. Safari has no Temporal, so
   zones go through `Intl`.
-- Styling uses OKLCH colours only, through `--koyomi-*` design tokens.
-  Build the UI from reusable components (DayCell, MonthGrid,
-  CalendarHeader, ...), never one-off markup. The token file lands with the
-  component.
+- Build the UI from reusable components (DayCell, MonthGrid,
+  CalendarHeader, ...), never one-off markup.
 - Picker behaviour follows `docs/picker-statechart.md`.
 - UI PRs include screenshots (WebKit and Chromium, desktop and phone) as
   review artifacts.

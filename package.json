@@ -30,10 +30,12 @@
         "build": "tsc -p tsconfig.core.json && tsc -p tsconfig.component.json",
         "size": "node scripts/size.js",
         "check:deps": "node scripts/check-no-runtime-deps.js",
-        "ci": "npm run check:deps && npm run format:check && npm run lint && npm run typecheck && npm run test:zones && npm run build && npm run size",
+        "ci": "npm run check:deps && npm run format:check && npm run tokens:check && npm run lint && npm run typecheck && npm run test:zones && npm run build && npm run size",
         "format": "biome format --write",
         "format:check": "biome format",
-        "prepare": "node scripts/install-git-hooks.js"
+        "prepare": "node scripts/install-git-hooks.js",
+        "tokens": "node scripts/tokens.js",
+        "tokens:check": "node scripts/tokens.js --check"
     },
     "devDependencies": {
         "@biomejs/biome": "2.6.11",
