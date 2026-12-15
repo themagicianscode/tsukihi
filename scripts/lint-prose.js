@@ -38,9 +38,13 @@ function lint(args, input) {
     return run.status ?? 1;
 }
 
-/** The message body: no subject, comments or trailers (Co-Authored-By: ...). */
+// `git commit --verbose` puts the staged diff below this line. It is not prose.
+const SCISSORS = /^# -+ >8 -+$/m;
+
+/** The message body: no subject, comments, verbose diff or trailers (Co-Authored-By: ...). */
 function messageBody(file) {
     const lines = readFileSync(file, "utf8")
+        .split(SCISSORS)[0]
         .split(/\r?\n/)
         .filter((line) => !line.startsWith("#"));
     return lines
@@ -51,10 +55,11 @@ function messageBody(file) {
 }
 
 function trackedMarkdown() {
-    const run = spawnSync("git", ["ls-files", "-s", "*.md"], { cwd: root, encoding: "utf8" });
+    // -z: raw paths, without the quoting git applies to non-ASCII names.
+    const run = spawnSync("git", ["ls-files", "-s", "-z", "*.md"], { cwd: root, encoding: "utf8" });
     // Mode 120000 is a symlink (AGENTS.md): its target is linted already.
     return run.stdout
-        .split("\n")
+        .split("\0")
         .filter((line) => line.length > 0 && !line.startsWith("120000"))
         .map((line) => line.split("\t")[1]);
 }
