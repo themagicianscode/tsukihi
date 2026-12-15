@@ -131,4 +131,29 @@ export const SAMPLES = {
             "const url = 'https://example.com/TODO';",
         ],
     },
+    "no-temporal": {
+        bad: ["const now = Temporal.Now.instant();", "type T = Temporal.Instant;"],
+        good: [
+            "// Same as Temporal's default.",
+            'const name = "Temporal";',
+            "const temporalLike = 1;",
+        ],
+    },
+    "no-package-imports": {
+        bad: [
+            'import ICAL from "ical.js";',
+            "import { Temporal } from 'temporal-polyfill';",
+            'export { x } from "left-pad";',
+            '} from "node:fs";',
+            'import "polyfill";',
+            'const m = await import("left-pad");',
+        ],
+        good: [
+            'import { toInstant } from "./zone.ts";',
+            'export { parseDate } from "../core/date.ts";',
+            'import type { ISODate } from "./brand.ts";',
+            "// Data comes from 'Paper'.",
+            'const m = await import("./lazy.ts");',
+        ],
+    },
 };

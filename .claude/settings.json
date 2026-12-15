@@ -1,5 +1,15 @@
 {
     "hooks": {
+        "SessionStart": [
+            {
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "node \"${CLAUDE_PROJECT_DIR}/scripts/install-git-hooks.js\""
+                    }
+                ]
+            }
+        ],
         "PreToolUse": [
             {
                 "matcher": "Edit|Write|MultiEdit|NotebookEdit|Bash",
@@ -7,6 +17,15 @@
                     {
                         "type": "command",
                         "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/guard-files.mjs\""
+                    }
+                ]
+            },
+            {
+                "matcher": "Bash",
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/block-hook-bypass.mjs\""
                     }
                 ]
             }
