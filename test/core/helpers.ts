@@ -1,6 +1,9 @@
 import ICAL from "ical.js";
 import { expect } from "vitest";
 import {
+    toICS,
+    type CalendarEvent,
+    type Instant,
     type TimedEvent,
     parseDate,
     parseTimeZone,
@@ -51,4 +54,22 @@ export function readEvent(ics: string): InstanceType<typeof ICAL.Event> {
     const events = calendar.getAllSubcomponents("vevent");
     expect(events).toHaveLength(1);
     return new ICAL.Event(events[0]);
+}
+
+/** Undoes RFC 5545 folding and splits into content lines. */
+export function unfold(text: string): string[] {
+    return text
+        .replace(/\r\n /g, "")
+        .split("\r\n")
+        .filter((l) => l.length > 0);
+}
+
+/** The fixed "now" for DTSTAMP in .ics tests. */
+export const NOW: Instant = Date.parse("2026-12-15T11:00:00Z") as Instant;
+
+/** The .ics text for an event that must be valid, with "compatible" DST handling. */
+export function ics(event: CalendarEvent): string {
+    const result = toICS(event, { now: NOW, disambiguation: "compatible" });
+    if (!result.ok) throw new Error(result.problem);
+    return result.ics;
 }
