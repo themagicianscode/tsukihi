@@ -23,15 +23,17 @@ export type WallTime = string & { readonly __brand: "WallTime" };
 export type Instant = number & { readonly __brand: "Instant" };
 
 /** A span of whole days, both ends included, that never ends before it starts. */
-export type DateRange = { readonly start: ISODate; readonly end: ISODate } & { readonly __brand: "DateRange" };
+export type DateRange = { readonly start: ISODate; readonly end: ISODate } & {
+    readonly __brand: "DateRange";
+};
 
 export const unchecked = {
-  date: (value: string): ISODate => value as ISODate,
-  weekday: (value: number): Weekday => value as Weekday,
-  timeZone: (value: string): TimeZone => value as TimeZone,
-  wallTime: (value: string): WallTime => value as WallTime,
-  instant: (value: number): Instant => value as Instant,
-  range: (start: ISODate, end: ISODate): DateRange => ({ start, end }) as DateRange,
+    date: (value: string): ISODate => value as ISODate,
+    weekday: (value: number): Weekday => value as Weekday,
+    timeZone: (value: string): TimeZone => value as TimeZone,
+    wallTime: (value: string): WallTime => value as WallTime,
+    instant: (value: number): Instant => value as Instant,
+    range: (start: ISODate, end: ISODate): DateRange => ({ start, end }) as DateRange,
 } as const;
 
 /** `UTC` is in every engine's tz database. */

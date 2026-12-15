@@ -1,0 +1,4 @@
+#!/bin/sh
+# The full gate before anything leaves this machine. There is no hosted CI yet.
+set -e
+npm run --silent ci

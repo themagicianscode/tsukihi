@@ -87,18 +87,18 @@ and never changes the committed value.
 
 ## Events
 
-| Event | From | Notes |
-| --- | --- | --- |
-| `OPEN` | trigger button, Alt+Down, tap on phone | focus goes to the selected day, else today, else the first enabled day |
-| `CANCEL` | Escape, click outside, phone sheet swipe down | restores the committed value |
-| `PICK(day)` | click, tap, Enter or Space on a day cell | |
-| `HOVER(day)` | pointer over a day cell, or keyboard focus while `awaitingEnd` | drives the preview band |
-| `MOVE(dir)` | arrows (day, week), Page Up/Down (month), Shift+Page Up/Down (year), Home/End (week) | moves keyboard focus; crosses months; skips nothing (disabled days stay focusable but can't be picked) |
-| `MONTH(prev / next)` | header buttons, swipe on phone | |
-| `CLEAR` | footer Clear | empties the committed value immediately; the picker stays open |
-| `DONE` | footer Done (phone, date-time) | |
-| `TYPE(text)` | the field | |
-| `ZONE_OPEN`, `ZONE_PICK(zone)`, `ZONE_CLOSE` | zone label / selector | opt-in |
+| Event                                        | From                                                                                 | Notes                                                                                                  |
+| -------------------------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
+| `OPEN`                                       | trigger button, Alt+Down, tap on phone                                               | focus goes to the selected day, else today, else the first enabled day                                 |
+| `CANCEL`                                     | Escape, click outside, phone sheet swipe down                                        | restores the committed value                                                                           |
+| `PICK(day)`                                  | click, tap, Enter or Space on a day cell                                             |                                                                                                        |
+| `HOVER(day)`                                 | pointer over a day cell, or keyboard focus while `awaitingEnd`                       | drives the preview band                                                                                |
+| `MOVE(dir)`                                  | arrows (day, week), Page Up/Down (month), Shift+Page Up/Down (year), Home/End (week) | moves keyboard focus; crosses months; skips nothing (disabled days stay focusable but can't be picked) |
+| `MONTH(prev / next)`                         | header buttons, swipe on phone                                                       |                                                                                                        |
+| `CLEAR`                                      | footer Clear                                                                         | empties the committed value immediately; the picker stays open                                         |
+| `DONE`                                       | footer Done (phone, date-time)                                                       |                                                                                                        |
+| `TYPE(text)`                                 | the field                                                                            |                                                                                                        |
+| `ZONE_OPEN`, `ZONE_PICK(zone)`, `ZONE_CLOSE` | zone label / selector                                                                | opt-in                                                                                                 |
 
 ## Rules the exhaustive state walk will check
 

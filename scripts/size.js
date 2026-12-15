@@ -10,30 +10,32 @@ import { gzipSync } from "node:zlib";
  * Raise them on purpose in a reviewed change, never silently.
  */
 const BUDGETS = {
-  core: 11_000,
-  component: 1_000,
+    core: 11_000,
+    component: 1_000,
 };
 
 const dist = new URL("../dist/", import.meta.url).pathname;
 
 function* jsFiles(dir) {
-  for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    const path = join(dir, entry.name);
-    if (entry.isDirectory()) yield* jsFiles(path);
-    else if (entry.name.endsWith(".js")) yield path;
-  }
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        const path = join(dir, entry.name);
+        if (entry.isDirectory()) yield* jsFiles(path);
+        else if (entry.name.endsWith(".js")) yield path;
+    }
 }
 
 let failed = false;
 for (const [part, budget] of Object.entries(BUDGETS)) {
-  // Concatenate the part's modules, minus source map comments, and gzip them together.
-  const source = [...jsFiles(join(dist, part))]
-    .sort()
-    .map((f) => readFileSync(f, "utf8").replace(/\/\/# sourceMappingURL=.*$/m, ""))
-    .join("\n");
-  const size = gzipSync(source, { level: 9 }).length;
-  const ok = size <= budget;
-  failed ||= !ok;
-  console.log(`${ok ? "ok  " : "OVER"} ${part.padEnd(10)} ${size} B gzipped (budget ${budget} B)`);
+    // Concatenate the part's modules, minus source map comments, and gzip them together.
+    const source = [...jsFiles(join(dist, part))]
+        .sort()
+        .map((f) => readFileSync(f, "utf8").replace(/\/\/# sourceMappingURL=.*$/m, ""))
+        .join("\n");
+    const size = gzipSync(source, { level: 9 }).length;
+    const ok = size <= budget;
+    failed ||= !ok;
+    console.log(
+        `${ok ? "ok  " : "OVER"} ${part.padEnd(10)} ${size} B gzipped (budget ${budget} B)`,
+    );
 }
 if (failed) process.exit(1);

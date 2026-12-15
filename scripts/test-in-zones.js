@@ -6,15 +6,15 @@ const ZONES = ["UTC", "Europe/Warsaw", "Asia/Kolkata", "Australia/Lord_Howe", "A
 const vitest = new URL("../node_modules/vitest/vitest.mjs", import.meta.url).pathname;
 
 for (const zone of ZONES) {
-  const result = spawnSync(process.execPath, [vitest, "run", "--reporter=dot"], {
-    env: { ...process.env, TZ: zone },
-    stdio: ["ignore", "pipe", "inherit"],
-    encoding: "utf8",
-  });
-  const summary = result.stdout.split("\n").find((line) => line.includes("Tests")) ?? "";
-  console.log(`TZ=${zone.padEnd(20)} ${summary.trim()}`);
-  if (result.status !== 0) {
-    console.error(result.stdout);
-    process.exit(result.status ?? 1);
-  }
+    const result = spawnSync(process.execPath, [vitest, "run", "--reporter=dot"], {
+        env: { ...process.env, TZ: zone },
+        stdio: ["ignore", "pipe", "inherit"],
+        encoding: "utf8",
+    });
+    const summary = result.stdout.split("\n").find((line) => line.includes("Tests")) ?? "";
+    console.log(`TZ=${zone.padEnd(20)} ${summary.trim()}`);
+    if (result.status !== 0) {
+        console.error(result.stdout);
+        process.exit(result.status ?? 1);
+    }
 }
