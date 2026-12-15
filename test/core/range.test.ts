@@ -1,6 +1,7 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
+  rangeBetween,
   addDays,
   checkRange,
   isSelectable,
@@ -16,7 +17,7 @@ import {
 } from "../../src/core/index.ts";
 import { d } from "./helpers.ts";
 
-const r = (start: string, end: string): DateRange => ({ start: d(start), end: d(end) });
+const r = (start: string, end: string): DateRange => rangeBetween(d(start), d(end));
 
 describe("ranges", () => {
   it("refuses inverted ranges", () => {
@@ -61,7 +62,6 @@ describe("constraints", () => {
     expect(checkRange(r("2026-12-20", "2026-12-25"), { disabled: booked })).toEqual({ ok: false, problem: "disabled-end" });
     expect(checkRange(r("2026-11-30", "2026-12-02"), { min: d("2026-12-01") })).toEqual({ ok: false, problem: "before-min" });
     expect(checkRange(r("2026-12-30", "2027-01-02"), { max: d("2026-12-31") })).toEqual({ ok: false, problem: "after-max" });
-    expect(checkRange({ start: d("2026-12-27"), end: d("2026-12-24") }, {})).toEqual({ ok: false, problem: "inverted" });
   });
 });
 
@@ -118,5 +118,19 @@ describe("monthGrid", () => {
 
   it("returns null for impossible months", () => {
     expect(monthGrid(2026, 13, 1)).toBeNull();
+  });
+});
+
+describe("laws", () => {
+  const day = fc.integer({ min: 0, max: 3000 }).map((n) => addDays(d("2020-01-01"), n) ?? d("2020-01-01"));
+
+  it("rangeContains agrees with plain comparison of its ends", () => {
+    fc.assert(
+      fc.property(day, day, day, (a, b, x) => {
+        const range = rangeBetween(a, b);
+        expect(rangeContains(range, x)).toBe(range.start <= x && x <= range.end);
+        expect(range.start <= range.end).toBe(true);
+      }),
+    );
   });
 });

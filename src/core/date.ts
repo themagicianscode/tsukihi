@@ -1,15 +1,6 @@
-/**
- * A calendar date in ISO 8601 form, `YYYY-MM-DD`, proleptic Gregorian,
- * years 0001 to 9999.
- *
- * Branded so that a plain string can't be passed where a validated date is
- * expected: the only ways to get one are {@link parseDate} and the
- * functions in this module that return one.
- */
-export type ISODate = string & { readonly __brand: "ISODate" };
+import { unchecked, type ISODate, type Weekday } from "./brand.ts";
 
-/** ISO weekday: 1 = Monday ... 7 = Sunday. */
-export type Weekday = 1 | 2 | 3 | 4 | 5 | 6 | 7;
+export type { ISODate, Weekday } from "./brand.ts";
 
 /** Year, month (1 to 12) and day (1 to 31) of a date. */
 export interface DateParts {
@@ -54,8 +45,7 @@ export function fromParts(parts: DateParts): ISODate | null {
   if (!Number.isInteger(year) || !Number.isInteger(month) || !Number.isInteger(day)) return null;
   if (year < 1 || year > 9999 || month < 1 || month > 12 || day < 1) return null;
   if (day > daysInMonth(year, month)) return null;
-  // The one place a string becomes an ISODate: every field was validated above.
-  return `${pad(year, 4)}-${pad(month, 2)}-${pad(day, 2)}` as ISODate;
+  return unchecked.date(`${pad(year, 4)}-${pad(month, 2)}-${pad(day, 2)}`);
 }
 
 /** Splits a date into year, month and day. */
@@ -113,12 +103,12 @@ export function daysBetween(a: ISODate, b: ISODate): number {
 export function weekday(date: ISODate): Weekday {
   // 1970-01-01 was a Thursday (4).
   const w = (((toDayNumber(date) + 3) % 7) + 7) % 7;
-  return (w + 1) as Weekday;
+  return unchecked.weekday(w + 1);
 }
 
 /** First day of the date's month. */
 export function startOfMonth(date: ISODate): ISODate {
-  return `${date.slice(0, 8)}01` as ISODate;
+  return unchecked.date(`${date.slice(0, 8)}01`);
 }
 
 function pad(value: number, width: number): string {

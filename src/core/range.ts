@@ -1,10 +1,7 @@
+import { unchecked, type DateRange } from "./brand.ts";
 import { addDays, compareDates, daysBetween, type ISODate } from "./date.ts";
 
-/** A span of whole days. Both ends are included: start..end. */
-export interface DateRange {
-  readonly start: ISODate;
-  readonly end: ISODate;
-}
+export type { DateRange } from "./brand.ts";
 
 /** Limits on which days can be picked. Every field is optional. */
 export interface DateConstraints {
@@ -23,7 +20,6 @@ export interface DateConstraints {
 
 /** Why a day or range was refused. */
 export type RangeProblem =
-  | "inverted"
   | "before-min"
   | "after-max"
   | "disabled-start"
@@ -32,9 +28,14 @@ export type RangeProblem =
 
 export type RangeCheck = { readonly ok: true } | { readonly ok: false; readonly problem: RangeProblem };
 
-/** A range from two dates, or `null` when `end` is before `start`. */
+/** A range from two dates, or `null` when `end` is before `start`. The only way to build a {@link DateRange}. */
 export function makeRange(start: ISODate, end: ISODate): DateRange | null {
-  return compareDates(start, end) <= 0 ? { start, end } : null;
+  return compareDates(start, end) <= 0 ? unchecked.range(start, end) : null;
+}
+
+/** A range from two dates in either order. */
+export function rangeBetween(a: ISODate, b: ISODate): DateRange {
+  return compareDates(a, b) <= 0 ? unchecked.range(a, b) : unchecked.range(b, a);
 }
 
 /** Number of days in the range, counting both ends (a one-day range is 1). */
@@ -64,7 +65,6 @@ export function isSelectable(date: ISODate, constraints: DateConstraints): boole
 /** Checks a whole range against the constraints and names the first problem. */
 export function checkRange(range: DateRange, constraints: DateConstraints): RangeCheck {
   const { start, end } = range;
-  if (compareDates(start, end) > 0) return fail("inverted");
   if (constraints.min !== undefined && compareDates(start, constraints.min) < 0) return fail("before-min");
   if (constraints.max !== undefined && compareDates(end, constraints.max) > 0) return fail("after-max");
   if (isDisabled(start, constraints)) return fail("disabled-start");
@@ -89,9 +89,7 @@ export type RangeSelection =
 
 export function selectRangeDay(selection: RangeSelection, date: ISODate): RangeSelection {
   if (selection.kind !== "start") return { kind: "start", start: date };
-  const a = selection.start;
-  const range: DateRange = compareDates(a, date) <= 0 ? { start: a, end: date } : { start: date, end: a };
-  return { kind: "complete", range };
+  return { kind: "complete", range: rangeBetween(selection.start, date) };
 }
 
 function fail(problem: RangeProblem): RangeCheck {

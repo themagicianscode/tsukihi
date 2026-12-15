@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  rangeBetween,
   formatDate,
   formatMonthYear,
   formatRange,
@@ -61,12 +62,12 @@ describe("dates and ranges", () => {
   });
 
   it("writes ranges the locale's way", () => {
-    expect(formatRange({ start: d("2026-12-24"), end: d("2026-12-27") }, "en-US")).toMatch(/^Dec 24\s*–\s*27, 2026$/);
+    expect(formatRange(rangeBetween(d("2026-12-24"), d("2026-12-27")), "en-US")).toMatch(/^Dec 24\s*–\s*27, 2026$/);
   });
 
   it.each(LOCALES)("formats without throwing in %s", (locale) => {
     expect(formatDate(d("2026-12-24"), locale).length).toBeGreaterThan(0);
-    expect(formatRange({ start: d("2026-12-24"), end: d("2027-01-02") }, locale).length).toBeGreaterThan(0);
+    expect(formatRange(rangeBetween(d("2026-12-24"), d("2027-01-02")), locale).length).toBeGreaterThan(0);
   });
 });
 

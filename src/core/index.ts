@@ -16,19 +16,19 @@ export {
 } from "./date.ts";
 
 export type { DateConstraints, DateRange, RangeCheck, RangeProblem, RangeSelection } from "./range.ts";
-export { checkRange, isDisabled, isSelectable, makeRange, rangeContains, rangeLength, selectRangeDay } from "./range.ts";
+export { checkRange, isDisabled, isSelectable, makeRange, rangeBetween, rangeContains, rangeLength, selectRangeDay } from "./range.ts";
 
 export type { GridDay } from "./calendar.ts";
 export { monthGrid } from "./calendar.ts";
 
 export type { Disambiguation, Instant, TimeZone, WallTime, ZonedDateTime } from "./zone.ts";
+export { UTC } from "./brand.ts";
 export {
   fromInstant,
   listTimeZones,
   offsetAt,
   parseTimeZone,
   parseWallTime,
-  systemTimeZone,
   toInstant,
   toInstantValue,
   toUtcStamp,
@@ -44,4 +44,4 @@ export type { MapLinks } from "./maps.ts";
 export { directionsLinks, mapLinks } from "./maps.ts";
 
 export type { AllDayEvent, CalendarEvent, IcsOptions, IcsProblem, IcsResult, TimedEvent } from "./ics.ts";
-export { toICS, toICSBlob } from "./ics.ts";
+export { toICS } from "./ics.ts";

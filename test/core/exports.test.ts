@@ -1,6 +1,6 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { directionsLinks, mapLinks, toICS, toICSBlob, type CalendarEvent, type Instant } from "../../src/core/index.ts";
+import { directionsLinks, mapLinks, toICS, type CalendarEvent, type Instant } from "../../src/core/index.ts";
 import { d, t, tz } from "./helpers.ts";
 
 const NOW = Date.parse("2026-12-15T11:00:00Z") as Instant;
@@ -63,11 +63,21 @@ describe("toICS", () => {
   });
 
   it("refuses bad events with a named problem", () => {
-    expect(toICS({ ...market, title: "  " })).toEqual({ ok: false, problem: "empty-title" });
-    expect(toICS({ ...market, end: { ...market.end, date: d("2026-12-23") } })).toEqual({ ok: false, problem: "end-before-start" });
-    expect(toICS({ allDay: true, title: "x", start: d("2026-12-24"), end: d("2026-12-23") })).toEqual({ ok: false, problem: "end-before-start" });
+    expect(toICS({ ...market, title: "  " }, { now: NOW })).toEqual({ ok: false, problem: "empty-title" });
+    expect(toICS({ ...market, end: { ...market.end, date: d("2026-12-23") } }, { now: NOW })).toEqual({ ok: false, problem: "end-before-start" });
+    expect(toICS({ allDay: true, title: "x", start: d("2026-12-24"), end: d("2026-12-23") }, { now: NOW })).toEqual({ ok: false, problem: "end-before-start" });
     const skipped = { date: d("2026-03-29"), time: t("02:30"), timeZone: warsaw };
-    expect(toICS({ ...market, start: skipped, end: skipped }, { disambiguation: "reject" })).toEqual({ ok: false, problem: "time-rejected" });
+    expect(toICS({ ...market, start: skipped, end: skipped }, { now: NOW, disambiguation: "reject" })).toEqual({ ok: false, problem: "time-rejected" });
+  });
+
+  it("writes only clean http(s) URLs, whatever is passed in", () => {
+    fc.assert(
+      fc.property(fc.string({ unit: "binary", maxLength: 80 }), (junk) => {
+        const line = unfold(ics({ ...market, url: `https://example.com/${junk}` })).find((l) => l.startsWith("URL:"));
+        if (line !== undefined) expect(line).toMatch(/^URL:https:\/\/example\.com\/[A-Za-z0-9\-._~:/?#[\]@!$&'()*+,;=%]*$/);
+      }),
+      { numRuns: 2000 },
+    );
   });
 
   it("drops links that aren't http or https", () => {
@@ -75,9 +85,12 @@ describe("toICS", () => {
     expect(ics({ ...market, url: "not a url" })).not.toContain("URL:");
   });
 
-  it("generates a uid when none is given", () => {
+  it("derives the same uid for the same event, and a different one for another", () => {
     const { uid: _uid, ...rest } = market;
-    expect(unfold(ics(rest)).find((l) => l.startsWith("UID:"))).toMatch(/^UID:[0-9a-f]{32}@koyomi$/);
+    const uidOf = (e: CalendarEvent): string | undefined => unfold(ics(e)).find((l) => l.startsWith("UID:"));
+    expect(uidOf(rest)).toMatch(/^UID:[0-9a-f]{16}@koyomi$/);
+    expect(uidOf(rest)).toBe(uidOf({ ...rest }));
+    expect(uidOf(rest)).not.toBe(uidOf({ ...rest, title: "Spring market" }));
   });
 
   it("folds long lines at 75 octets without splitting characters", () => {
@@ -107,9 +120,6 @@ describe("toICS", () => {
     );
   });
 
-  it("makes a Blob with the calendar MIME type", () => {
-    expect(toICSBlob(ics(market)).type).toBe("text/calendar;charset=utf-8");
-  });
 });
 
 describe("map links", () => {

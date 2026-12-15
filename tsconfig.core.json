@@ -1,0 +1,11 @@
+{
+  // The core has no DOM: "lib" leaves out "dom", so document, Blob,
+  // TextEncoder, crypto and friends fail to compile here. Intl still works.
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["es2023"],
+    "rootDir": "src",
+    "outDir": "dist"
+  },
+  "include": ["src/core"]
+}

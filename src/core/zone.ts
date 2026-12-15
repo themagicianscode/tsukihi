@@ -1,13 +1,7 @@
+import { unchecked, UTC, type Instant, type TimeZone, type WallTime } from "./brand.ts";
 import { fromParts, toDayNumber, type ISODate } from "./date.ts";
 
-/** An IANA time zone name such as `Europe/Warsaw`, checked against the browser's tz database. */
-export type TimeZone = string & { readonly __brand: "TimeZone" };
-
-/** A wall-clock time, `HH:MM` or `HH:MM:SS`, 24-hour. */
-export type WallTime = string & { readonly __brand: "WallTime" };
-
-/** An exact moment: milliseconds since 1970-01-01T00:00:00Z. */
-export type Instant = number & { readonly __brand: "Instant" };
+export type { Instant, TimeZone, WallTime } from "./brand.ts";
 
 /** A wall-clock date and time in a named zone. Stores the rule (zone), never a snapshot (offset). */
 export interface ZonedDateTime {
@@ -35,7 +29,7 @@ export function parseTimeZone(name: string): TimeZone | null {
   if (name.length === 0 || name.length > 64) return null;
   try {
     formatterFor(name);
-    return name as TimeZone;
+    return unchecked.timeZone(name);
   } catch {
     return null;
   }
@@ -45,22 +39,17 @@ export function parseTimeZone(name: string): TimeZone | null {
 export function listTimeZones(): readonly TimeZone[] {
   const names = new Set<string>(Intl.supportedValuesOf("timeZone"));
   names.add("UTC");
-  return [...names].sort() as TimeZone[];
-}
-
-/** The zone the user's device is set to. */
-export function systemTimeZone(): TimeZone {
-  return (parseTimeZone(new Intl.DateTimeFormat().resolvedOptions().timeZone) ?? "UTC") as TimeZone;
+  return [...names].sort().map(unchecked.timeZone);
 }
 
 /** Validates `HH:MM` or `HH:MM:SS` (24-hour). */
 export function parseWallTime(input: string): WallTime | null {
-  return WALL_TIME.test(input) ? (input as WallTime) : null;
+  return WALL_TIME.test(input) ? unchecked.wallTime(input) : null;
 }
 
 /** Wraps a number of milliseconds as an {@link Instant}, or `null` if not finite. */
 export function toInstantValue(ms: number): Instant | null {
-  return Number.isFinite(ms) ? (Math.trunc(ms) as Instant) : null;
+  return Number.isFinite(ms) ? unchecked.instant(Math.trunc(ms)) : null;
 }
 
 /** The zone's offset from UTC at `instant`, in minutes (Warsaw in winter: 60). */
@@ -77,7 +66,7 @@ export function fromInstant(instant: Instant, timeZone: TimeZone): ZonedDateTime
   const h = Math.floor(msOfDay / 3_600_000);
   const m = Math.floor((msOfDay % 3_600_000) / 60_000);
   const s = Math.floor((msOfDay % 60_000) / 1000);
-  const time = `${pad2(h)}:${pad2(m)}${s === 0 ? "" : `:${pad2(s)}`}` as WallTime;
+  const time = unchecked.wallTime(`${pad2(h)}:${pad2(m)}${s === 0 ? "" : `:${pad2(s)}`}`);
   return { date, time, timeZone };
 }
 
@@ -89,28 +78,28 @@ export function toInstant(zoned: ZonedDateTime, disambiguation: Disambiguation =
   const wall = wallMsOfLocal(zoned.date, zoned.time);
   const zone = zoned.timeZone;
   // Offsets a day either side bracket any single transition.
-  const before = offsetAt((wall - MS_PER_DAY) as Instant, zone) * 60_000;
-  const after = offsetAt((wall + MS_PER_DAY) as Instant, zone) * 60_000;
+  const before = offsetAt(unchecked.instant(wall - MS_PER_DAY), zone) * 60_000;
+  const after = offsetAt(unchecked.instant(wall + MS_PER_DAY), zone) * 60_000;
   const candidates = [...new Set([wall - before, wall - after])]
-    .filter((t) => wallMsOf(t as Instant, zone) === wall)
+    .filter((t) => wallMsOf(unchecked.instant(t), zone) === wall)
     .sort((a, b) => a - b);
 
   const [first, second] = candidates;
-  if (first !== undefined && second === undefined) return first as Instant;
+  if (first !== undefined && second === undefined) return unchecked.instant(first);
   if (first !== undefined && second !== undefined) {
     // Overlap: the wall time happens twice.
     if (disambiguation === "reject") return null;
-    return (disambiguation === "later" ? second : first) as Instant;
+    return unchecked.instant(disambiguation === "later" ? second : first);
   }
   // Gap: the wall time never happens.
   if (disambiguation === "reject") return null;
   // `before` puts us after the gap (forward shift), `after` before it.
-  return (disambiguation === "earlier" ? wall - after : wall - before) as Instant;
+  return unchecked.instant(disambiguation === "earlier" ? wall - after : wall - before);
 }
 
 /** Formats an instant as an RFC 5545 / ISO 8601 UTC stamp: `20261224T170000Z`. */
 export function toUtcStamp(instant: Instant): string {
-  const z = fromInstant(instant, "UTC" as TimeZone);
+  const z = fromInstant(instant, UTC);
   const [h = "00", m = "00", s = "00"] = z.time.split(":");
   return `${z.date.replaceAll("-", "")}T${h}${m}${s}Z`;
 }

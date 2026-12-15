@@ -1,6 +1,6 @@
 import { addDays, compareDates, type ISODate } from "./date.ts";
 import { coordinatesOf, locationText, type Location } from "./location.ts";
-import { toInstant, toInstantValue, toUtcStamp, type Disambiguation, type Instant, type ZonedDateTime } from "./zone.ts";
+import { toInstant, toUtcStamp, type Disambiguation, type Instant, type ZonedDateTime } from "./zone.ts";
 
 interface EventDetails {
   readonly title: string;
@@ -8,7 +8,11 @@ interface EventDetails {
   readonly location?: Location;
   /** A link about the event. Only http and https are written. */
   readonly url?: string;
-  /** A stable id, so re-importing updates the event instead of duplicating it. Generated when missing. */
+  /**
+   * A stable id, so re-importing updates the event instead of duplicating it.
+   * When missing, one is derived from the title, times and place, so exporting
+   * the same event twice gives the same id.
+   */
   readonly uid?: string;
 }
 
@@ -31,8 +35,8 @@ export type CalendarEvent = TimedEvent | AllDayEvent;
 export interface IcsOptions {
   /** Written as PRODID. */
   readonly productId?: string;
-  /** Time written as DTSTAMP; defaults to now. Set it for reproducible output. */
-  readonly now?: Instant;
+  /** When the file is made, written as DTSTAMP. Passed in so the core never reads the clock. */
+  readonly now: Instant;
   /** How to read wall times that daylight saving skips or repeats. */
   readonly disambiguation?: Disambiguation;
 }
@@ -48,7 +52,7 @@ const MAX_LINE_OCTETS = 75;
  * Timed events are written in UTC (the reader's calendar shows them in its own zone);
  * all-day events as dates with an exclusive end, as the RFC requires.
  */
-export function toICS(event: CalendarEvent, options: IcsOptions = {}): IcsResult {
+export function toICS(event: CalendarEvent, options: IcsOptions): IcsResult {
   const title = cleanText(event.title);
   if (title.length === 0) return { ok: false, problem: "empty-title" };
 
@@ -59,8 +63,8 @@ export function toICS(event: CalendarEvent, options: IcsOptions = {}): IcsResult
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
     "BEGIN:VEVENT",
-    `UID:${escapeText(event.uid ?? randomUid())}`,
-    `DTSTAMP:${toUtcStamp(options.now ?? nowInstant())}`,
+    `UID:${escapeText(cleanText(event.uid ?? derivedUid(event)))}`,
+    `DTSTAMP:${toUtcStamp(options.now)}`,
   ];
 
   const timing = timingLines(event, options.disambiguation ?? "compatible");
@@ -81,11 +85,6 @@ export function toICS(event: CalendarEvent, options: IcsOptions = {}): IcsResult
 
   lines.push("END:VEVENT", "END:VCALENDAR");
   return { ok: true, ics: lines.map(foldLine).join(CRLF) + CRLF };
-}
-
-/** The calendar file as a Blob, for a download link or the Web Share API. */
-export function toICSBlob(ics: string): Blob {
-  return new Blob([ics], { type: "text/calendar;charset=utf-8" });
 }
 
 type Timing = { readonly ok: true; readonly lines: readonly string[] } | { readonly ok: false; readonly problem: IcsProblem };
@@ -120,14 +119,13 @@ function cleanText(s: string): string {
 
 /** Folds a content line at 75 octets without splitting a UTF-8 character (RFC 5545 section 3.1). */
 function foldLine(line: string): string {
-  const encoder = new TextEncoder();
-  if (encoder.encode(line).length <= MAX_LINE_OCTETS) return line;
+  if (utf8Length(line) <= MAX_LINE_OCTETS) return line;
   const out: string[] = [];
   let current = "";
   let octets = 0;
   let limit = MAX_LINE_OCTETS;
   for (const char of line) {
-    const size = encoder.encode(char).length;
+    const size = utf8Length(char);
     if (octets + size > limit) {
       out.push(current);
       current = "";
@@ -141,26 +139,41 @@ function foldLine(line: string): string {
   return out.join(`${CRLF} `);
 }
 
+/**
+ * Keeps only absolute http(s) URLs made of characters RFC 3986 allows unencoded
+ * (plus `%` escapes). No URL parser: the core has no DOM, and a strict
+ * allow-list is enough to keep line breaks and quotes out of the file.
+ */
 function safeHttpUrl(input: string): string | null {
-  try {
-    const parsed = new URL(input.trim());
-    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return null;
-    return parsed.href; // serialised by the URL parser: no spaces or line breaks
-  } catch {
-    return null;
-  }
+  const url = input.trim();
+  return /^https?:\/\/[A-Za-z0-9\-._~:/?#[\]@!$&'()*+,;=%]+$/.test(url) ? url : null;
 }
 
 function compact(date: ISODate): string {
   return date.replaceAll("-", "");
 }
 
-function nowInstant(): Instant {
-  return toInstantValue(Date.now()) ?? (0 as Instant);
+/** UTF-8 byte length, computed from code points (the core has no TextEncoder). */
+function utf8Length(s: string): number {
+  let bytes = 0;
+  for (const char of s) {
+    const cp = char.codePointAt(0) ?? 0;
+    bytes += cp < 0x80 ? 1 : cp < 0x800 ? 2 : cp < 0x10000 ? 3 : 4;
+  }
+  return bytes;
 }
 
-function randomUid(): string {
-  const bytes = new Uint8Array(16);
-  crypto.getRandomValues(bytes);
-  return `${Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("")}@koyomi`;
+/** A deterministic id from the event's content: FNV-1a over its JSON, twice with different seeds. */
+function derivedUid(event: CalendarEvent): string {
+  const text = JSON.stringify([event.title, event.start, event.end, event.location ?? null]);
+  return `${fnv1a(text, 0x811c9dc5)}${fnv1a(text, 0x01000193)}@koyomi`;
+}
+
+function fnv1a(text: string, seed: number): string {
+  let hash = seed >>> 0;
+  for (let i = 0; i < text.length; i += 1) {
+    hash ^= text.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193) >>> 0;
+  }
+  return hash.toString(16).padStart(8, "0");
 }

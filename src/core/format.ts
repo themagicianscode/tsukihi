@@ -1,3 +1,4 @@
+import { unchecked } from "./brand.ts";
 import { toDayNumber, type ISODate, type Weekday } from "./date.ts";
 import type { DateRange } from "./range.ts";
 import { toInstant, type Disambiguation, type ZonedDateTime } from "./zone.ts";
@@ -9,34 +10,17 @@ export type TextDirection = "ltr" | "rtl";
 
 const MS_PER_DAY = 86_400_000;
 
-// Intl.Locale week and text info: newer engines expose methods, older ones getters.
-// Not in TypeScript's lib yet, so described here.
-interface WeekInfo {
-  readonly firstDay: number;
-}
-interface TextInfo {
-  readonly direction: string;
-}
-interface LocaleInfo {
-  getWeekInfo?: () => WeekInfo;
-  weekInfo?: WeekInfo;
-  getTextInfo?: () => TextInfo;
-  textInfo?: TextInfo;
-}
-
 const RTL_LANGUAGES = new Set(["ar", "arc", "dv", "fa", "ha", "he", "iw", "khw", "ks", "ku", "ps", "sd", "ur", "yi"]);
 
 /** First day of the week for a locale (Poland: Monday = 1, United States: Sunday = 7). Falls back to Monday. */
 export function weekStart(locale: Locale): Weekday {
-  const info = localeInfo(locale);
-  const day = info?.getWeekInfo?.().firstDay ?? info?.weekInfo?.firstDay;
-  return day !== undefined && day >= 1 && day <= 7 ? (day as Weekday) : 1;
+  const day = localeField(locale, "getWeekInfo", "weekInfo", "firstDay");
+  return typeof day === "number" && Number.isInteger(day) && day >= 1 && day <= 7 ? unchecked.weekday(day) : 1;
 }
 
 /** Whether a locale writes right to left (Arabic, Hebrew, Persian, Urdu, ...). */
 export function textDirection(locale: Locale): TextDirection {
-  const info = localeInfo(locale);
-  const dir = info?.getTextInfo?.().direction ?? info?.textInfo?.direction;
+  const dir = localeField(locale, "getTextInfo", "textInfo", "direction");
   if (dir === "rtl" || dir === "ltr") return dir;
   const language = locale.split("-")[0]?.toLowerCase() ?? "";
   return RTL_LANGUAGES.has(language) ? "rtl" : "ltr";
@@ -97,10 +81,19 @@ function utcMidnight(date: ISODate): number {
   return toDayNumber(date) * MS_PER_DAY;
 }
 
-function localeInfo(locale: Locale): LocaleInfo | null {
+/**
+ * Reads Intl.Locale week or text info, which newer engines expose as a method
+ * (`getWeekInfo()`) and older ones as a getter (`weekInfo`). Neither is in
+ * TypeScript's lib yet, so the value is checked at run time instead of cast.
+ */
+function localeField(locale: Locale, method: string, getter: string, field: string): unknown {
+  let l: Intl.Locale;
   try {
-    return new Intl.Locale(locale) as unknown as LocaleInfo;
+    l = new Intl.Locale(locale);
   } catch {
-    return null;
+    return undefined;
   }
+  const fn: unknown = Reflect.get(l, method);
+  const info: unknown = typeof fn === "function" ? Reflect.apply(fn, l, []) : Reflect.get(l, getter);
+  return typeof info === "object" && info !== null ? Reflect.get(info, field) : undefined;
 }
