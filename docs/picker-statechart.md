@@ -4,9 +4,9 @@ Agreed design. The picker's behaviour as states and events, before any UI
 code. Once agreed, it becomes a pure function in the core,
 `next(state, event) → state`, and the component only draws what it returns.
 
-Names match the Paper design thread's feature map (field, trigger button,
-popover / phone sheet, header, weekday row, month grid, day cell, time field,
-zone label, zone selector, footer).
+Names match the feature map of the Paper design thread. The parts are: field,
+trigger button, popover / phone sheet, header, weekday row, month grid, day
+cell, time field, zone label, zone selector and footer.
 
 ## Range mode
 
@@ -82,7 +82,7 @@ stateDiagram-v2
     invalid --> valid: blur / restore committed value
 ```
 
-Typing in the field parses in the user's locale; `invalid` shows a message
+Typing in the field parses in the user's locale. `invalid` shows a message
 and never changes the committed value.
 
 ## Events
@@ -93,9 +93,9 @@ and never changes the committed value.
 | `CANCEL`                                     | Escape, click outside, phone sheet swipe down                                        | restores the committed value                                                                           |
 | `PICK(day)`                                  | click, tap, Enter or Space on a day cell                                             |                                                                                                        |
 | `HOVER(day)`                                 | pointer over a day cell, or keyboard focus while `awaitingEnd`                       | drives the preview band                                                                                |
-| `MOVE(dir)`                                  | arrows (day, week), Page Up/Down (month), Shift+Page Up/Down (year), Home/End (week) | moves keyboard focus; crosses months; skips nothing (disabled days stay focusable but can't be picked) |
+| `MOVE(dir)`                                  | arrows (day, week), Page Up/Down (month), Shift+Page Up/Down (year), Home/End (week) | moves keyboard focus, crosses months, skips nothing (disabled days stay focusable but can't be picked) |
 | `MONTH(prev / next)`                         | header buttons, swipe on phone                                                       |                                                                                                        |
-| `CLEAR`                                      | footer Clear                                                                         | empties the committed value immediately; the picker stays open                                         |
+| `CLEAR`                                      | footer Clear                                                                         | empties the committed value immediately, and the picker stays open                                     |
 | `DONE`                                       | footer Done (phone, date-time)                                                       |                                                                                                        |
 | `TYPE(text)`                                 | the field                                                                            |                                                                                                        |
 | `ZONE_OPEN`, `ZONE_PICK(zone)`, `ZONE_CLOSE` | zone label / selector                                                                | opt-in                                                                                                 |
@@ -112,7 +112,7 @@ and never changes the committed value.
 
 1. Escape while `awaitingEnd` closes the picker and restores the committed
    value, like Escape anywhere else (ARIA dialog pattern). Decided 2026-12-15.
-2. On desktop, a range picker closes on the second pick; there is no Done
+2. On desktop, a range picker closes on the second pick. There is no Done
    button. The phone sheet and date-time mode keep Done. Decided 2026-12-15.
 3. Clear empties the committed value immediately and the picker stays open
-   for a new pick; Escape can't bring the old value back. Decided 2026-12-15.
+   for a new pick. Escape can't bring the old value back. Decided 2026-12-15.

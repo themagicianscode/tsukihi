@@ -20,6 +20,8 @@ Do these steps in order. Do not skip a step because the change looks small.
    UI changes the screenshots (WebKit and Chromium, desktop and phone).
 8. Commit (Conventional Commits) and open the PR. The PR body lists what
    changed, the guard files it touches, and the test plan with the results.
+   Write it in STE: short sentences, no semicolons. No check reads PR
+   bodies, so this step is yours.
 9. Merge only when the merge policy allows it: every check passes, the
    review bot has cleared the PR, and the person approved every guard-file
    change. Otherwise tell the person what the PR waits on.

@@ -19,6 +19,7 @@ export const GUARD_LIST = [
     { path: String.raw`\.npmrc`, why: "save-exact for dev dependencies" },
     { path: String.raw`\.claude/`, why: "these hooks, settings and rules" },
     { path: String.raw`CLAUDE\.md`, why: "the rules for agents" },
+    { path: String.raw`AGENTS\.md`, why: "a symlink to CLAUDE.md for other agents" },
     { path: String.raw`src/core/brand\.ts`, why: "the only file allowed to cast" },
     { path: String.raw`biome\.json`, why: "format and the size and complexity limits" },
     { path: String.raw`\.githooks/`, why: "pre-commit, commit-msg and pre-push" },

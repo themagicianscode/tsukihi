@@ -1,3 +1,5 @@
 #!/bin/sh
 # Conventional Commits (scripts/conventional.js). See "Commits and releases" in README.md.
-exec node scripts/check-commit-msg.js "$1"
+node scripts/check-commit-msg.js "$1" || exit 1
+# STE prose in the body (scripts/lint-prose.js).
+exec node scripts/lint-prose.js --message "$1"

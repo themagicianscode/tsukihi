@@ -53,6 +53,7 @@ if (process.argv[2] === "--self-test") {
         ["Edit", { file_path: "/repo/src/core/brand.ts" }, true],
         ["Edit", { file_path: "/repo/.claude/hooks/guard-list.mjs" }, true],
         ["Edit", { file_path: "/repo/.claude/rules/core.md" }, true],
+        ["Bash", { command: "rm AGENTS.md" }, true],
         ["Edit", { file_path: "/repo/docs/decisions/0001-no-runtime-dependencies.md" }, false],
         ["Edit", { file_path: "/repo/src/core/date.ts" }, false],
         ["Edit", { file_path: "/repo/test/core/date.test.ts" }, false],

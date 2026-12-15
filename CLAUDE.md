@@ -16,9 +16,8 @@ that can stop it for good:
 4. human review, last.
 
 Before you add prose, ask whether a check could enforce it instead.
-Comments say why (a spec, a constraint, a browser quirk), never what: a
-comment that restates the code means the name or the structure should
-change.
+Comments say why (a spec, a constraint, a browser quirk), never what. If a
+comment restates the code, change the name or the structure instead.
 
 ## The gate
 
@@ -33,12 +32,12 @@ change.
 `.claude/hooks/guard-list.mjs` lists the files that define what "passing"
 means: checks, budgets, fixtures, configs, hooks, this file. A hook asks the
 person before any change to them. Do not route around it. If a law is wrong,
-say why and ask; never loosen it to make a check pass.
+say why and ask. Never loosen it to make a check pass.
 
 ## Where the rest lives
 
 - Mechanical rules: `biome.json`, `scripts/lint-rules.js`, the tests, the
-  hooks. Read them; don't restate them.
+  hooks. Read them, and don't restate them.
 - Judgment rules: `.claude/rules/` (core, component, tests). They load when
   you open matching files.
 - Why a decision was made: `docs/decisions/`.
