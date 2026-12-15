@@ -197,7 +197,7 @@ export const RULES = [
     {
         id: "no-casts",
         where: "src",
-        pattern: /\bas\s+(?!const\b)[\w{([]/,
+        pattern: /(?<!^\s*(?:import|export)\s+(?:type\s+)?\{[^}]*|\*\s*)\bas\s+(?!const\b)[\w{([]/,
         allow: ["src/core/brand.ts"],
         why: "Unchecked casts live only in src/core/brand.ts, where they can be reviewed together.",
     },
