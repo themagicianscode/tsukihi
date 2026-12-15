@@ -17,6 +17,8 @@ npm run check:deps  # fails if any runtime dependency sneaks in
 npm run format:check # Biome: 4 spaces, 100 columns (`npm run format` fixes)
 npm run tokens:check # src/component/tokens.ts matches the Paper export (`npm run tokens` regenerates)
 npm run lint        # Koyomi's own rules (scripts/lint.js), then Biome's limits
+npm run deadcode    # Knip: unused files, exports, types and dependencies
+npm run dupes       # jscpd: copy-paste of 5+ lines and 40+ tokens
 npm run typecheck   # core without the DOM, component with it, then tests
 npm run test:zones  # the test suite under five device time zones
 npm run build       # compiles src/ to dist/

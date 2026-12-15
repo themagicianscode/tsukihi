@@ -1,0 +1,10 @@
+{
+    "path": ["src", "test", "scripts", ".claude/hooks"],
+    "format": ["typescript", "javascript"],
+    "ignore": ["**/fixtures/**"],
+    "minTokens": 40,
+    "minLines": 5,
+    "reporters": ["console"],
+    "exitCode": 1,
+    "noColors": true
+}
