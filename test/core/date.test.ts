@@ -77,7 +77,7 @@ describe("parseDate", () => {
         fc.assert(
             fc.property(fc.string(), (s) => {
                 const result = parseDate(s);
-                if (result !== null) expect(result).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+                expect(result === null || /^\d{4}-\d{2}-\d{2}$/.test(result)).toBe(true);
             }),
         );
     });
