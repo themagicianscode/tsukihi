@@ -1,0 +1,118 @@
+# koyomi-picker statechart
+
+Agreed design. The picker's behaviour as states and events, before any UI
+code. Once agreed, it becomes a pure function in the core,
+`next(state, event) → state`, and the component only draws what it returns.
+
+Names match the Paper design thread's feature map (field, trigger button,
+popover / phone sheet, header, weekday row, month grid, day cell, time field,
+zone label, zone selector, footer).
+
+## Range mode
+
+```mermaid
+stateDiagram-v2
+    [*] --> closed
+    closed --> awaitingStart: OPEN
+    state open {
+        awaitingStart --> awaitingEnd: PICK(day)
+        awaitingEnd --> awaitingEnd: HOVER(day) / preview band
+        awaitingEnd --> complete: PICK(day) / swap if before start
+        awaitingEnd --> awaitingStart: CLEAR / commit empty
+        complete --> awaitingEnd: PICK(day) / new start
+        complete --> awaitingStart: CLEAR / commit empty
+    }
+    complete --> closed: auto on desktop / DONE on phone
+    open --> closed: CANCEL (Escape, outside click) / restore committed value
+```
+
+- **committed value**: the range the form submits. It changes on
+  `complete` (desktop), `DONE` (phone) and `CLEAR`. `CANCEL` restores it to
+  what it was when the picker opened, or after the last `CLEAR`.
+- **CLEAR** empties the committed value at once, from any open state, and
+  leaves the picker open in `awaitingStart`.
+- **swap**: picking an end before the start swaps them (core:
+  `selectRangeDay`). A range can't be inverted.
+- **disabled days**: `PICK` on a disabled, before-min or after-max day is
+  ignored. `PICK` that would make a range span a disabled day is refused
+  with the problem from `checkRange` (shown as a message, state unchanged).
+
+## Single-date mode
+
+```mermaid
+stateDiagram-v2
+    [*] --> closed
+    closed --> open: OPEN
+    open --> closed: PICK(day) / commit
+    open --> closed: CANCEL / restore
+    open --> open: CLEAR / commit empty
+```
+
+With the opt-in native fallback on phones, single-date mode uses the native
+picker instead and none of this runs.
+
+## Date-time mode
+
+```mermaid
+stateDiagram-v2
+    [*] --> closed
+    closed --> editing: OPEN
+    state editing {
+        [*] --> grid
+        grid --> grid: PICK(day)
+        grid --> time: focus time field
+        time --> grid: focus month grid
+        time --> zoneSelector: ZONE_OPEN (only with the zone selector enabled)
+        zoneSelector --> time: ZONE_PICK(zone) / ZONE_CLOSE
+        grid --> grid: CLEAR / commit empty
+    }
+    editing --> closed: DONE / commit date + time + zone
+    editing --> closed: CANCEL / restore
+```
+
+Picking a day doesn't close it: the time still needs setting, so `DONE` (or
+Enter in the time field) commits.
+
+## Typed input (all modes)
+
+```mermaid
+stateDiagram-v2
+    valid --> invalid: TYPE(text) that doesn't parse
+    invalid --> valid: TYPE(text) that parses
+    invalid --> valid: blur / restore committed value
+```
+
+Typing in the field parses in the user's locale; `invalid` shows a message
+and never changes the committed value.
+
+## Events
+
+| Event | From | Notes |
+| --- | --- | --- |
+| `OPEN` | trigger button, Alt+Down, tap on phone | focus goes to the selected day, else today, else the first enabled day |
+| `CANCEL` | Escape, click outside, phone sheet swipe down | restores the committed value |
+| `PICK(day)` | click, tap, Enter or Space on a day cell | |
+| `HOVER(day)` | pointer over a day cell, or keyboard focus while `awaitingEnd` | drives the preview band |
+| `MOVE(dir)` | arrows (day, week), Page Up/Down (month), Shift+Page Up/Down (year), Home/End (week) | moves keyboard focus; crosses months; skips nothing (disabled days stay focusable but can't be picked) |
+| `MONTH(prev / next)` | header buttons, swipe on phone | |
+| `CLEAR` | footer Clear | empties the committed value immediately; the picker stays open |
+| `DONE` | footer Done (phone, date-time) | |
+| `TYPE(text)` | the field | |
+| `ZONE_OPEN`, `ZONE_PICK(zone)`, `ZONE_CLOSE` | zone label / selector | opt-in |
+
+## Rules the exhaustive state walk will check
+
+- Exactly one day cell is focusable (roving tabindex) whenever the picker is open.
+- A complete range never ends before it starts and never contains a refused day.
+- A disabled day is never part of the committed value.
+- `CANCEL` from any state leaves the committed value as it was at `OPEN`, or empty if `CLEAR` happened since.
+- The visible month always contains the focused day.
+
+## Decisions
+
+1. Escape while `awaitingEnd` closes the picker and restores the committed
+   value, like Escape anywhere else (ARIA dialog pattern). Decided 2026-12-15.
+2. On desktop, a range picker closes on the second pick; there is no Done
+   button. The phone sheet and date-time mode keep Done. Decided 2026-12-15.
+3. Clear empties the committed value immediately and the picker stays open
+   for a new pick; Escape can't bring the old value back. Decided 2026-12-15.
