@@ -10,7 +10,7 @@ import {
     type Instant,
     type Location,
 } from "../../src/core/index.ts";
-import { d, t, tz, winterMarket } from "./helpers.ts";
+import { d, readEvent, t, tz, winterMarket } from "./helpers.ts";
 
 const NOW = Date.UTC(2026, 11, 15, 11, 0, 0) as Instant;
 const warsaw = tz("Europe/Warsaw");
@@ -51,6 +51,7 @@ describe("calendar file fixtures", () => {
         const result = toICS(event, { now: NOW, disambiguation: "compatible" });
         if (!result.ok) throw new Error(result.problem);
         await expect(result.ics).toMatchFileSnapshot(`../fixtures/ics/${name}.ics`);
+        expect(readEvent(result.ics).summary).toBe(event.title.trim());
     });
 });
 

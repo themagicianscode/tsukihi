@@ -1,3 +1,5 @@
+import ICAL from "ical.js";
+import { expect } from "vitest";
 import {
     type TimedEvent,
     parseDate,
@@ -42,3 +44,11 @@ export const winterMarket: Readonly<TimedEvent> = {
     },
     url: "https://example.com/market",
 };
+
+/** The one event in an .ics file, as ical.js reads it. */
+export function readEvent(ics: string): InstanceType<typeof ICAL.Event> {
+    const calendar = new ICAL.Component(ICAL.parse(ics));
+    const events = calendar.getAllSubcomponents("vevent");
+    expect(events).toHaveLength(1);
+    return new ICAL.Event(events[0]);
+}
