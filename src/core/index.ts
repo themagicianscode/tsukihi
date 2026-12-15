@@ -33,3 +33,6 @@ export {
   toInstantValue,
   toUtcStamp,
 } from "./zone.ts";
+
+export type { Locale, TextDirection } from "./format.ts";
+export { formatDate, formatMonthYear, formatRange, formatZoned, monthNames, textDirection, weekdayNames, weekStart } from "./format.ts";
