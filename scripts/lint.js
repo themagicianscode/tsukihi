@@ -3,8 +3,9 @@
 // so no lint tool (and no TypeScript 7 support gap) is needed.
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const root = new URL("..", import.meta.url).pathname;
+const root = fileURLToPath(new URL("..", import.meta.url));
 
 /** @type {{ id: string, where: "src" | "core", pattern: RegExp, why: string, allow?: string[], raw?: boolean }[]} */
 const RULES = [

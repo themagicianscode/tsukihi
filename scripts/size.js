@@ -3,6 +3,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
+import { fileURLToPath } from "node:url";
 
 /**
  * Budgets in bytes, gzipped, of the unminified tsc output (JSDoc included).
@@ -14,7 +15,7 @@ const BUDGETS = {
     component: 1_000,
 };
 
-const dist = new URL("../dist/", import.meta.url).pathname;
+const dist = fileURLToPath(new URL("../dist/", import.meta.url));
 
 function* jsFiles(dir) {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {

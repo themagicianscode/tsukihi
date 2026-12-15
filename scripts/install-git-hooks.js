@@ -3,9 +3,11 @@
 // `npm install` via the prepare script; does nothing outside a git checkout.
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const root = new URL("..", import.meta.url).pathname;
-if (existsSync(`${root}.git`)) {
+const root = fileURLToPath(new URL("..", import.meta.url));
+if (existsSync(join(root, ".git"))) {
     const run = spawnSync("git", ["config", "core.hooksPath", ".githooks"], { cwd: root });
     if (run.status !== 0) process.exit(run.status ?? 1);
 }
