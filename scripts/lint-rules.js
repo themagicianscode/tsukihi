@@ -246,4 +246,19 @@ export const RULES = [
         why: "Temporary comments go stale.",
         fix: "Replace the comment with a test, an issue or a clearer name.",
     },
+    {
+        id: "no-temporal",
+        where: "src",
+        pattern: /\bTemporal\b/,
+        why: "Safari has no Temporal, and Koyomi ships no polyfill.",
+        fix: "Do zone math with Intl through src/core/zone.ts (fromInstant, toInstant).",
+    },
+    {
+        id: "no-package-imports",
+        where: "src",
+        // Module specifiers survive the blanking of strings; comments and other strings don't.
+        pattern: /(?<![.\w$])(?:from|import)\s*\(?\s*["'](?![./])/,
+        why: "Koyomi has no runtime dependencies. Dev packages are for tests and scripts only.",
+        fix: "Write the code in src/, or import the package from test/ only.",
+    },
 ];

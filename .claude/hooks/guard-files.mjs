@@ -20,6 +20,7 @@ const GUARDED = [
     String.raw`design/`,
     String.raw`knip\.json`,
     String.raw`\.jscpd\.json`,
+    String.raw`\.npmrc`,
 ].map((p) => new RegExp(B + p));
 
 // Shell commands that rewrite files. Running a script (node scripts/lint.js) is fine.
@@ -89,6 +90,7 @@ if (process.argv[2] === "--self-test") {
         ["Edit", { file_path: "/repo/design/paper-tokens.json" }, true],
         ["Edit", { file_path: "/repo/knip.json" }, true],
         ["Bash", { command: "echo '{}' > .jscpd.json" }, true],
+        ["Bash", { command: "echo save-exact=false > .npmrc" }, true],
         ["Bash", { command: "echo '{}' > design/paper-tokens.json" }, true],
         ["Bash", { command: "cat design/paper-tokens.json > /tmp/x.json" }, false],
         ["Bash", { command: "npm run ci 2>&1 > /tmp/ci.log" }, false],
