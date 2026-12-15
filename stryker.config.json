@@ -1,0 +1,11 @@
+{
+    "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+    "testRunner": "vitest",
+    "mutate": ["src/core/**/*.ts", "!src/core/index.ts"],
+    "reporters": ["clear-text", "progress", "html"],
+    "htmlReporter": { "fileName": "reports/mutation/index.html" },
+    "coverageAnalysis": "perTest",
+    "tempDirName": ".stryker-tmp",
+    "concurrency": 4,
+    "tsconfigFile": "none.json"
+}

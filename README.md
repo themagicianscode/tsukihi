@@ -25,6 +25,17 @@ npm run build       # compiles src/ to dist/
 npm run size        # gzipped size budget per part
 ```
 
+Not in `ci`, because it takes about four minutes:
+
+```sh
+npm run mutate      # Stryker: plants small bugs in src/core and reports which ones no test catches
+```
+
+The report is in `reports/mutation/index.html`. `stryker.config.json` points
+`tsconfigFile` at a file that does not exist on purpose. Stryker would
+otherwise rewrite the tsconfig with the TypeScript API, and TypeScript 7 has
+no such API.
+
 House rules, enforced by the scripts above:
 
 - The core (`src/core`) has no DOM and reads no clock, randomness, zone or
