@@ -12,8 +12,8 @@ export interface ZonedDateTime {
 
 /**
  * What to do with a wall time that a daylight saving change skips or repeats.
- * - `compatible` (default): a skipped time moves forward by the gap; a repeated time takes the earlier one.
- *   Same as Temporal's default and as most calendar apps.
+ * - `compatible`: a skipped time moves forward by the gap; a repeated time takes the earlier one.
+ *   Same as Temporal's default and as most calendar apps. Koyomi has no default.
  * - `earlier` / `later`: pick that side in both cases.
  * - `reject`: return `null` for skipped or repeated times.
  */
@@ -72,12 +72,10 @@ export function fromInstant(instant: Instant, timeZone: TimeZone): ZonedDateTime
 
 /**
  * The exact moment a wall time happens in its zone. Daylight saving gaps
- * and overlaps follow `disambiguation`; `null` only with `reject`.
+ * and overlaps follow `disambiguation`, which has no default: every caller
+ * decides what a skipped or repeated time means. `null` only with `reject`.
  */
-export function toInstant(
-    zoned: ZonedDateTime,
-    disambiguation: Disambiguation = "compatible",
-): Instant | null {
+export function toInstant(zoned: ZonedDateTime, disambiguation: Disambiguation): Instant | null {
     const wall = wallMsOfLocal(zoned.date, zoned.time);
     const zone = zoned.timeZone;
     // Offsets a day either side bracket any single transition.

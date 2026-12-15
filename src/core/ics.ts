@@ -44,7 +44,7 @@ export interface IcsOptions {
     /** When the file is made, written as DTSTAMP. Passed in so the core never reads the clock. */
     readonly now: Instant;
     /** How to read wall times that daylight saving skips or repeats. */
-    readonly disambiguation?: Disambiguation;
+    readonly disambiguation: Disambiguation;
 }
 
 export type IcsProblem = "empty-title" | "end-before-start" | "time-rejected" | "out-of-range";
@@ -75,7 +75,7 @@ export function toICS(event: CalendarEvent, options: IcsOptions): IcsResult {
         `DTSTAMP:${toUtcStamp(options.now)}`,
     ];
 
-    const timing = timingLines(event, options.disambiguation ?? "compatible");
+    const timing = timingLines(event, options.disambiguation);
     if (!timing.ok) return timing;
     lines.push(...timing.lines, `SUMMARY:${escapeText(title)}`, ...detailLines(event));
     lines.push("END:VEVENT", "END:VCALENDAR");
