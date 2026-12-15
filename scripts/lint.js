@@ -5,6 +5,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { RULES } from "./lint-rules.js";
+import { SAMPLES } from "./lint-samples.js";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 
@@ -37,7 +38,32 @@ function codeOnly(text) {
 const AREAS = ["core", "component"];
 const AREA_FOLDERS = new RegExp(String.raw`^(?:src|test)/(?:${AREAS.join("|")})/`);
 
-const problems = [];
+/** True if `rule` flags `line`, read the way the repo's files are read. */
+function flags(rule, line) {
+    return rule.pattern.test(rule.raw ? line : codeOnly(line));
+}
+
+/** Problems with the rules themselves: a missed bad sample or a flagged good one. */
+function selfTest() {
+    const found = [];
+    for (const rule of RULES) {
+        const samples = SAMPLES[rule.id];
+        if (!samples) {
+            found.push(`${rule.id}: no samples in scripts/lint-samples.js`);
+            continue;
+        }
+        for (const line of samples.bad.filter((l) => !flags(rule, l))) {
+            found.push(`${rule.id} misses bad sample: ${line}`);
+        }
+        for (const line of samples.good.filter((l) => flags(rule, l))) {
+            found.push(`${rule.id} flags good sample: ${line}`);
+        }
+    }
+    const unknown = Object.keys(SAMPLES).filter((id) => !RULES.some((r) => r.id === id));
+    return [...found, ...unknown.map((id) => `samples for unknown rule: ${id}`)];
+}
+
+const problems = selfTest().map((p) => `scripts/lint-samples.js  self-test  ${p}`);
 for (const dir of ["src", "test"]) {
     for (const file of walk(join(root, dir))) {
         const rel = relative(root, file);
@@ -69,4 +95,4 @@ if (problems.length > 0) {
     console.error(`${problems.length} lint problem(s):\n${problems.join("\n")}`);
     process.exit(1);
 }
-console.log(`Lint: ${RULES.length + 1} rules, no problems.`);
+console.log(`Lint: ${RULES.length + 1} rules (samples pass), no problems.`);
