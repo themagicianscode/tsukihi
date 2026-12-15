@@ -23,7 +23,8 @@
                     "level": "error",
                     "options": { "maxLines": 40, "skipBlankLines": true }
                 },
-                "noExcessiveNestedCallbacks": { "level": "error", "options": { "max": 4 } }
+                "noExcessiveNestedCallbacks": { "level": "error", "options": { "max": 4 } },
+                "noUselessEscapeInRegex": "error"
             },
             "style": {
                 "noExcessiveLinesPerFile": {
@@ -32,6 +33,7 @@
                 },
                 "noNestedTernary": "error"
             },
+            "suspicious": { "noUselessEscapeInString": "error" },
             "nursery": {
                 "noExcessiveNestedBlocks": { "level": "error", "options": { "max": 3 } }
             }
