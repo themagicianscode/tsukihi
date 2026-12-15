@@ -45,6 +45,7 @@ the rest of the code is checked against, so changing them changes what
   installer.
 - `test/fixtures/`: pinned .ics and map link output.
 - `biome.json`: formatting and the complexity and size limits.
+- `knip.json`, `.jscpd.json`: the dead-code and duplication checks.
 - `.githooks/`, `.editorconfig`.
 - `tsconfig*.json`, `vitest.config.ts`, `package.json`, `package-lock.json`.
 - `src/core/brand.ts`: the only file allowed to cast.
