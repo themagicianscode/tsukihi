@@ -1,0 +1,15 @@
+// component/env.d.ts
+import { type Instant, type TimeZone } from "../core/index.ts";
+/** The zone the device is set to, or UTC if the engine reports one it can't use. */
+export declare function systemTimeZone(): TimeZone;
+/** The current moment from the device clock. */
+export declare function now(): Instant;
+/** The calendar file as a Blob, for a download link or the Web Share API. */
+export declare function icsBlob(ics: string): Blob;
+
+// component/tokens.d.ts
+/**
+ * Koyomi's design tokens as custom properties on the component's host, with the
+ * dark theme under prefers-color-scheme. Pages override any `--koyomi-*` property.
+ */
+export declare const tokensCss: string;

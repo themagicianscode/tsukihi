@@ -1,0 +1,338 @@
+// core/brand.d.ts
+/**
+ * The only file allowed to turn plain values into branded types.
+ *
+ * Every function here trusts its caller: call it only after the value was
+ * validated, or when it comes from arithmetic on values that already were.
+ * `scripts/lint.js` rejects `as` casts everywhere else in src/, so all
+ * unchecked conversions can be reviewed in this one place.
+ */
+/** A calendar date, `YYYY-MM-DD`, years 0001 to 9999. */
+export type ISODate = string & {
+    readonly __brand: "ISODate";
+};
+/** ISO weekday: 1 = Monday ... 7 = Sunday. */
+export type Weekday = 1 | 2 | 3 | 4 | 5 | 6 | 7;
+/** An IANA time zone name the engine's tz database knows, such as `Europe/Warsaw`. */
+export type TimeZone = string & {
+    readonly __brand: "TimeZone";
+};
+/** A wall-clock time, `HH:MM` or `HH:MM:SS`, 24-hour. */
+export type WallTime = string & {
+    readonly __brand: "WallTime";
+};
+/** An exact moment: whole milliseconds since 1970-01-01T00:00:00Z. */
+export type Instant = number & {
+    readonly __brand: "Instant";
+};
+/** A span of whole days, both ends included, that never ends before it starts. */
+export type DateRange = {
+    readonly start: ISODate;
+    readonly end: ISODate;
+} & {
+    readonly __brand: "DateRange";
+};
+export declare const unchecked: {
+    readonly date: (value: string) => ISODate;
+    readonly weekday: (value: number) => Weekday;
+    readonly timeZone: (value: string) => TimeZone;
+    readonly wallTime: (value: string) => WallTime;
+    readonly instant: (value: number) => Instant;
+    readonly range: (start: ISODate, end: ISODate) => DateRange;
+};
+/** `UTC` is in every engine's tz database. */
+export declare const UTC: TimeZone;
+
+// core/calendar.d.ts
+import { type ISODate, type Weekday } from "./date.ts";
+/** One cell of a month grid. */
+export interface GridDay {
+    readonly date: ISODate;
+    /** Whether the day belongs to the month shown (false for leading/trailing days). */
+    readonly inMonth: boolean;
+}
+/**
+ * The days to show for `month` (1 to 12) of `year`: whole weeks starting on
+ * `weekStart`, padded with days from the neighbouring months. Always 6 weeks
+ * (42 days), so the picker's height never jumps between months.
+ * Returns `null` when the month is out of range.
+ */
+export declare function monthGrid(year: number, month: number, weekStart: Weekday): readonly GridDay[] | null;
+
+// core/date.d.ts
+import { type ISODate, type Weekday } from "./brand.ts";
+export type { ISODate, Weekday } from "./brand.ts";
+/** Year, month (1 to 12) and day (1 to 31) of a date. */
+export interface DateParts {
+    readonly year: number;
+    readonly month: number;
+    readonly day: number;
+}
+/** Whether `year` is a leap year in the Gregorian calendar. */
+export declare function isLeapYear(year: number): boolean;
+/** Number of days in `month` (1 to 12) of `year`. */
+export declare function daysInMonth(year: number, month: number): number;
+/**
+ * Validates a `YYYY-MM-DD` string and returns it as an {@link ISODate},
+ * or `null` when it is malformed or names a day that doesn't exist
+ * (such as `2026-02-30`).
+ */
+export declare function parseDate(input: string): ISODate | null;
+/** Builds a date from its parts, or `null` when the day doesn't exist. */
+export declare function fromParts(parts: DateParts): ISODate | null;
+/** Splits a date into year, month and day. */
+export declare function toParts(date: ISODate): DateParts;
+/** Days since 1970-01-01 (negative before it). Useful for differences. */
+export declare function toDayNumber(date: ISODate): number;
+/** The date for a day number, or `null` outside years 0001 to 9999. */
+export declare function fromDayNumber(dayNumber: number): ISODate | null;
+/** Adds (or with a negative count, subtracts) whole days. `null` if out of range. */
+export declare function addDays(date: ISODate, days: number): ISODate | null;
+/**
+ * Adds whole months, clamping the day to the target month's length, so
+ * 2026-01-31 plus one month is 2026-02-28. `null` if out of range.
+ */
+export declare function addMonths(date: ISODate, months: number): ISODate | null;
+/** Negative if `a` is before `b`, 0 if equal, positive if after. */
+export declare function compareDates(a: ISODate, b: ISODate): number;
+/** Whole days from `a` to `b` (positive when `b` is later). */
+export declare function daysBetween(a: ISODate, b: ISODate): number;
+/** ISO weekday of a date: 1 = Monday ... 7 = Sunday. */
+export declare function weekday(date: ISODate): Weekday;
+/** First day of the date's month. */
+export declare function startOfMonth(date: ISODate): ISODate;
+
+// core/format.d.ts
+import { type ISODate, type Weekday } from "./date.ts";
+import type { DateRange } from "./range.ts";
+import { type Disambiguation, type ZonedDateTime } from "./zone.ts";
+/** A BCP 47 locale tag such as `pl-PL`, `en-US` or `ar-EG`. */
+export type Locale = string;
+export type TextDirection = "ltr" | "rtl";
+/** First day of the week for a locale (Poland: Monday = 1, United States: Sunday = 7). Falls back to Monday. */
+export declare function weekStart(locale: Locale): Weekday;
+/** Whether a locale writes right to left (Arabic, Hebrew, Persian, Urdu, ...). */
+export declare function textDirection(locale: Locale): TextDirection;
+/** The twelve month names, January first. */
+export declare function monthNames(locale: Locale, style?: "long" | "short" | "narrow"): readonly string[];
+/** The seven weekday names, starting on `first` (use {@link weekStart}). */
+export declare function weekdayNames(locale: Locale, first: Weekday, style?: "long" | "short" | "narrow"): readonly string[];
+/** A date for people, such as "24 grudnia 2026". Never shifted by the device's zone. */
+export declare function formatDate(date: ISODate, locale: Locale, options?: Intl.DateTimeFormatOptions): string;
+/** The calendar's caption, such as "December 2026" or "grudzień 2026". */
+export declare function formatMonthYear(year: number, month: number, locale: Locale): string;
+/** A range the way the locale writes ranges, such as "24–27 Dec 2026". */
+export declare function formatRange(range: DateRange, locale: Locale, options?: Intl.DateTimeFormatOptions): string;
+/**
+ * A zoned date and time with its zone shown, such as "24 Dec 2026, 18:00 CET".
+ * Returns `null` only if the wall time is rejected by `disambiguation`.
+ */
+export declare function formatZoned(zoned: ZonedDateTime, locale: Locale, disambiguation: Disambiguation, options?: Intl.DateTimeFormatOptions): string | null;
+
+// core/ics.d.ts
+import { type ISODate } from "./date.ts";
+import { type Location } from "./location.ts";
+import { type Disambiguation, type Instant, type ZonedDateTime } from "./zone.ts";
+interface EventDetails {
+    readonly title: string;
+    readonly description?: string;
+    readonly location?: Location;
+    /** A link about the event. Only http and https are written. */
+    readonly url?: string;
+    /**
+     * A stable id, so re-importing updates the event instead of duplicating it.
+     * When missing, one is derived from the title, times and place, so exporting
+     * the same event twice gives the same id.
+     */
+    readonly uid?: string;
+}
+/** An event at set times in a zone. */
+export interface TimedEvent extends EventDetails {
+    readonly allDay?: false;
+    readonly start: ZonedDateTime;
+    readonly end: ZonedDateTime;
+}
+/** An event that fills whole days. `end` is the last day, included. */
+export interface AllDayEvent extends EventDetails {
+    readonly allDay: true;
+    readonly start: ISODate;
+    readonly end: ISODate;
+}
+export type CalendarEvent = TimedEvent | AllDayEvent;
+export interface IcsOptions {
+    /** Written as PRODID. */
+    readonly productId?: string;
+    /** When the file is made, written as DTSTAMP. Passed in so the core never reads the clock. */
+    readonly now: Instant;
+    /** How to read wall times that daylight saving skips or repeats. */
+    readonly disambiguation: Disambiguation;
+}
+export type IcsProblem = "empty-title" | "end-before-start" | "time-rejected" | "out-of-range";
+export type IcsResult = {
+    readonly ok: true;
+    readonly ics: string;
+} | {
+    readonly ok: false;
+    readonly problem: IcsProblem;
+};
+/**
+ * An RFC 5545 calendar file with one event, ready to save as `.ics`.
+ * Timed events are written in UTC (the reader's calendar shows them in its own zone);
+ * all-day events as dates with an exclusive end, as the RFC requires.
+ */
+export declare function toICS(event: CalendarEvent, options: IcsOptions): IcsResult;
+export {};
+
+// core/index.d.ts
+export type { DateParts, ISODate, Weekday } from "./date.ts";
+export { addDays, addMonths, compareDates, daysBetween, daysInMonth, fromDayNumber, fromParts, isLeapYear, parseDate, startOfMonth, toDayNumber, toParts, weekday, } from "./date.ts";
+export type { DateConstraints, DateRange, RangeCheck, RangeProblem, RangeSelection, } from "./range.ts";
+export { checkRange, isDisabled, isSelectable, makeRange, rangeBetween, rangeContains, rangeLength, selectRangeDay, } from "./range.ts";
+export type { GridDay } from "./calendar.ts";
+export { monthGrid } from "./calendar.ts";
+export type { Disambiguation, Instant, TimeZone, WallTime, ZonedDateTime } from "./zone.ts";
+export { UTC } from "./brand.ts";
+export { fromInstant, listTimeZones, offsetAt, parseTimeZone, parseWallTime, toInstant, toInstantValue, toUtcStamp, } from "./zone.ts";
+export type { Locale, TextDirection } from "./format.ts";
+export { formatDate, formatMonthYear, formatRange, formatZoned, monthNames, textDirection, weekdayNames, weekStart, } from "./format.ts";
+export type { Coordinates, Location } from "./location.ts";
+export { coordinatesOf, locationText } from "./location.ts";
+export type { MapLinks } from "./maps.ts";
+export { directionsLinks, mapLinks } from "./maps.ts";
+export type { AllDayEvent, CalendarEvent, IcsOptions, IcsProblem, IcsResult, TimedEvent, } from "./ics.ts";
+export { toICS } from "./ics.ts";
+
+// core/location.d.ts
+/** A place an event happens. Give coordinates when known; they are the most precise. */
+export interface Location {
+    /** A short name, such as "Old Town Square". */
+    readonly name?: string;
+    /** A postal address or other free-text description. */
+    readonly address?: string;
+    /** Latitude in degrees, -90 to 90. */
+    readonly lat?: number;
+    /** Longitude in degrees, -180 to 180. */
+    readonly lon?: number;
+}
+/** Latitude and longitude, validated and rounded to 6 decimals (about 11 cm). */
+export interface Coordinates {
+    readonly lat: number;
+    readonly lon: number;
+}
+/** The location's coordinates if both are present and in range, else `null`. */
+export declare function coordinatesOf(location: Location): Coordinates | null;
+/** One line of text describing the place: "name, address", either part, or `null`. */
+export declare function locationText(location: Location): string | null;
+
+// core/maps.d.ts
+import { type Location } from "./location.ts";
+/** Links that open a place in Apple Maps and Google Maps. */
+export interface MapLinks {
+    readonly apple: string;
+    readonly google: string;
+}
+/**
+ * Links that show the place. Coordinates win over text when both are given.
+ * Returns `null` when the location has neither valid coordinates nor any text.
+ *
+ * Apple: unified Maps URLs (iOS 18.4 / macOS 15.4 and later; other devices get the Maps website).
+ * Google: Maps URLs with `api=1`.
+ */
+export declare function mapLinks(location: Location): MapLinks | null;
+/** Links that start directions to the place from the user's current location. `null` as for {@link mapLinks}. */
+export declare function directionsLinks(location: Location): MapLinks | null;
+
+// core/range.d.ts
+import { type DateRange } from "./brand.ts";
+import { type ISODate } from "./date.ts";
+export type { DateRange } from "./brand.ts";
+/** Limits on which days can be picked. Every field is optional. */
+export interface DateConstraints {
+    /** Earliest selectable day, inclusive. */
+    readonly min?: ISODate;
+    /** Latest selectable day, inclusive. */
+    readonly max?: ISODate;
+    /** Days that can't be picked, such as holidays or booked nights. */
+    readonly disabled?: ReadonlySet<ISODate> | ((date: ISODate) => boolean);
+    /**
+     * Whether a range may contain disabled days between its ends.
+     * Defaults to `false`: a hotel stay can't span a booked night.
+     */
+    readonly allowDisabledInside?: boolean;
+}
+/** Why a day or range was refused. */
+export type RangeProblem = "before-min" | "after-max" | "disabled-start" | "disabled-end" | "disabled-inside";
+export type RangeCheck = {
+    readonly ok: true;
+} | {
+    readonly ok: false;
+    readonly problem: RangeProblem;
+};
+/** A range from two dates, or `null` when `end` is before `start`. The only way to build a {@link DateRange}. */
+export declare function makeRange(start: ISODate, end: ISODate): DateRange | null;
+/** A range from two dates in either order. */
+export declare function rangeBetween(a: ISODate, b: ISODate): DateRange;
+/** Number of days in the range, counting both ends (a one-day range is 1). */
+export declare function rangeLength(range: DateRange): number;
+/** Whether `date` falls within the range, ends included. */
+export declare function rangeContains(range: DateRange, date: ISODate): boolean;
+/** Whether `date` is disabled by the constraints' `disabled` rule. */
+export declare function isDisabled(date: ISODate, constraints: DateConstraints): boolean;
+/** Whether a single day can be picked under the constraints. */
+export declare function isSelectable(date: ISODate, constraints: DateConstraints): boolean;
+/** Checks a whole range against the constraints and names the first problem. */
+export declare function checkRange(range: DateRange, constraints: DateConstraints): RangeCheck;
+/**
+ * The selection after the user picks `date`, the way a range picker works:
+ * no selection or a finished range → start a new range at `date`;
+ * a start only → finish the range, swapping ends if `date` is earlier.
+ */
+export type RangeSelection = {
+    readonly kind: "empty";
+} | {
+    readonly kind: "start";
+    readonly start: ISODate;
+} | {
+    readonly kind: "complete";
+    readonly range: DateRange;
+};
+export declare function selectRangeDay(selection: RangeSelection, date: ISODate): RangeSelection;
+
+// core/zone.d.ts
+import { type Instant, type TimeZone, type WallTime } from "./brand.ts";
+import { type ISODate } from "./date.ts";
+export type { Instant, TimeZone, WallTime } from "./brand.ts";
+/** A wall-clock date and time in a named zone. Stores the rule (zone), never a snapshot (offset). */
+export interface ZonedDateTime {
+    readonly date: ISODate;
+    readonly time: WallTime;
+    readonly timeZone: TimeZone;
+}
+/**
+ * What to do with a wall time that a daylight saving change skips or repeats.
+ * - `compatible`: a skipped time moves forward by the gap; a repeated time takes the earlier one.
+ *   Same as Temporal's default and as most calendar apps. Koyomi has no default.
+ * - `earlier` / `later`: pick that side in both cases.
+ * - `reject`: return `null` for skipped or repeated times.
+ */
+export type Disambiguation = "compatible" | "earlier" | "later" | "reject";
+/** Validates an IANA zone name, or returns `null` if the browser doesn't know it. */
+export declare function parseTimeZone(name: string): TimeZone | null;
+/** Every zone the browser knows, sorted, for a zone selector. Always includes `UTC`. */
+export declare function listTimeZones(): readonly TimeZone[];
+/** Validates `HH:MM` or `HH:MM:SS` (24-hour). */
+export declare function parseWallTime(input: string): WallTime | null;
+/** Wraps a number of milliseconds as an {@link Instant}, or `null` if not finite. */
+export declare function toInstantValue(ms: number): Instant | null;
+/** The zone's offset from UTC at `instant`, in minutes (Warsaw in winter: 60). */
+export declare function offsetAt(instant: Instant, timeZone: TimeZone): number;
+/** The wall-clock date and time in `timeZone` at `instant`. */
+export declare function fromInstant(instant: Instant, timeZone: TimeZone): ZonedDateTime;
+/**
+ * The exact moment a wall time happens in its zone. Daylight saving gaps
+ * and overlaps follow `disambiguation`, which has no default: every caller
+ * decides what a skipped or repeated time means. `null` only with `reject`.
+ */
+export declare function toInstant(zoned: ZonedDateTime, disambiguation: Disambiguation): Instant | null;
+/** Formats an instant as an RFC 5545 / ISO 8601 UTC stamp: `20261224T170000Z`. */
+export declare function toUtcStamp(instant: Instant): string;
