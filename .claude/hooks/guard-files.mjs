@@ -3,25 +3,10 @@
 // strictness, the CI script, these hooks). An agent that could loosen them
 // could pass any check by weakening it, so every change to them is asked.
 import { readFileSync } from "node:fs";
+import { GUARD_LIST } from "./guard-list.mjs";
 
 const B = String.raw`(?:^|[/\s"'=:])`; // start of a path segment
-const GUARDED = [
-    String.raw`scripts/`,
-    String.raw`test/fixtures/`,
-    String.raw`tsconfig[\w.-]*\.json`,
-    String.raw`vitest\.config\.ts`,
-    String.raw`package(?:-lock)?\.json`,
-    String.raw`\.claude/`,
-    String.raw`CLAUDE\.md`,
-    String.raw`src/core/brand\.ts`,
-    String.raw`biome\.json`,
-    String.raw`\.githooks/`,
-    String.raw`\.editorconfig`,
-    String.raw`design/`,
-    String.raw`knip\.json`,
-    String.raw`\.jscpd\.json`,
-    String.raw`\.npmrc`,
-].map((p) => new RegExp(B + p));
+const GUARDED = GUARD_LIST.map((entry) => new RegExp(B + entry.path));
 
 // Shell commands that rewrite files. Running a script (node scripts/lint.js) is fine.
 const WRITE_COMMAND =
@@ -66,6 +51,9 @@ if (process.argv[2] === "--self-test") {
         ["Edit", { file_path: "/repo/scripts/lint.js" }, true],
         ["Write", { file_path: "/repo/test/fixtures/ics/all-day.ics" }, true],
         ["Edit", { file_path: "/repo/src/core/brand.ts" }, true],
+        ["Edit", { file_path: "/repo/.claude/hooks/guard-list.mjs" }, true],
+        ["Edit", { file_path: "/repo/.claude/rules/core.md" }, true],
+        ["Edit", { file_path: "/repo/docs/decisions/0001-no-runtime-dependencies.md" }, false],
         ["Edit", { file_path: "/repo/src/core/date.ts" }, false],
         ["Edit", { file_path: "/repo/test/core/date.test.ts" }, false],
         ["Bash", { command: "node scripts/lint.js" }, false],
@@ -120,7 +108,7 @@ if (target !== null) {
             hookSpecificOutput: {
                 hookEventName: "PreToolUse",
                 permissionDecision: "ask",
-                permissionDecisionReason: `Guard file change needs the owner's approval: ${target}. Guard files define what passing means; see CLAUDE.md.`,
+                permissionDecisionReason: `Guard file change needs the owner's approval: ${target}. Guard files define what passing means; see .claude/hooks/guard-list.mjs.`,
             },
         }),
     );
