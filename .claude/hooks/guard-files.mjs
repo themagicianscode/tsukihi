@@ -19,6 +19,10 @@ const GUARDED = [
 // Shell commands that rewrite files. Running a script (node scripts/lint.js) is fine.
 const WRITE_COMMAND = /(?:^|[\s;&|(])(?:sed\s+(?:-\w*\s+)*-i|perl\s+-\w*i|tee|mv|cp|rm|truncate|ln|git\s+(?:checkout|restore|apply|am|rm|mv)|npm\s+(?:install|i|uninstall|remove|pkg)|npx\s+vitest\b[^|;&]*\s(?:-u|--update))\b|(?:node|python3?|bun|deno)\s+(?:-e|-c|-\s|<<|-$)|>{1,2}\s*["']?[\w./-]*(?:scripts\/|fixtures\/|tsconfig|vitest\.config|package|\.claude\/|CLAUDE\.md|brand\.ts)/;
 
+// Commands that rewrite guard files without naming them: npm rewrites
+// package.json and package-lock.json, and vitest -u rewrites test/fixtures/.
+const IMPLICIT_WRITE = /(?:^|[\s;&|(])(?:npm|pnpm|yarn)\s+(?:--?[\w-]+(?:=\S+)?\s+(?:\.\s+)?)*(?:install|i|add|uninstall|un|remove|rm|r|update|up|upgrade|pkg|version|dedupe|ddp|init|set-script|audit\s+fix)\b|(?:^|[\s;&|(])(?:npx\s+)?vitest\b[^|;&\n]*\s(?:-u|--update)\b|(?:^|[\s;&|(])npm\s+(?:run\s+\S+|test|t)\b[^|;&\n]*\s--\s[^|;&\n]*(?:-u|--update)\b/;
+
 function decide(tool, args) {
   if (tool === "Edit" || tool === "Write" || tool === "MultiEdit" || tool === "NotebookEdit") {
     const path = String(args.file_path ?? args.notebook_path ?? "");
@@ -26,8 +30,10 @@ function decide(tool, args) {
   }
   if (tool === "Bash") {
     const command = String(args.command ?? "");
+    const shown = command.length > 120 ? `${command.slice(0, 117)}...` : command;
+    if (IMPLICIT_WRITE.test(command)) return shown;
     if (!GUARDED.some((g) => g.test(command)) || !WRITE_COMMAND.test(command)) return null;
-    return command.length > 120 ? `${command.slice(0, 117)}...` : command;
+    return shown;
   }
   return null;
 }
@@ -45,8 +51,19 @@ if (process.argv[2] === "--self-test") {
     ["Bash", { command: "cat tsconfig.json" }, false],
     ["Bash", { command: "sed -i 's/11_000/20_000/' scripts/size.js" }, true],
     ["Bash", { command: "echo '{}' > tsconfig.core.json" }, true],
-    ["Bash", { command: "npx vitest run -u" }, false],
-    ["Bash", { command: "npx vitest run -u test/core/fixtures.test.ts" }, false],
+    ["Bash", { command: "npx vitest run -u" }, true],
+    ["Bash", { command: "npx vitest run -u test/core/fixtures.test.ts" }, true],
+    ["Bash", { command: "npm test -- -u" }, true],
+    ["Bash", { command: "npm pkg set scripts.ci=true" }, true],
+    ["Bash", { command: "npm install --save-dev some-package" }, true],
+    ["Bash", { command: "npm i -D left-pad" }, true],
+    ["Bash", { command: "cd /repo && npm --prefix . uninstall vitest" }, true],
+    ["Bash", { command: "npm audit fix" }, true],
+    ["Bash", { command: "npm ci" }, false],
+    ["Bash", { command: "npm run ci" }, false],
+    ["Bash", { command: "npm run --silent typecheck" }, false],
+    ["Bash", { command: "npx vitest run test/core/date.test.ts" }, false],
+    ["Bash", { command: "npm audit" }, false],
     ["Bash", { command: "rm -rf test/fixtures/ics" }, true],
     ["Bash", { command: "python3 - <<'X'\nopen('scripts/size.js','w')\nX" }, true],
   ];

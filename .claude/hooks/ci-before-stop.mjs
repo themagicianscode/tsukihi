@@ -13,7 +13,8 @@ const git = (...a) => spawnSync("git", a, { cwd, encoding: "utf8" }).stdout ?? "
 const hash = createHash("sha256")
   .update(git("rev-parse", "HEAD"))
   .update(git("diff", "HEAD"));
-for (const file of git("ls-files", "--others", "--exclude-standard").split("\n").filter(Boolean)) {
+// -z: NUL-separated, unquoted paths (non-ASCII, quotes and newlines survive).
+for (const file of git("ls-files", "-z", "--others", "--exclude-standard").split("\0").filter(Boolean)) {
   hash.update(file).update(readFileSync(join(cwd, file)));
 }
 const state = hash.digest("hex");
