@@ -34,3 +34,7 @@ House rules, enforced by the scripts above:
   `npx vitest run -u`.
 
 There is no hosted CI yet: `npm run ci` is run before every push.
+
+Agents: see CLAUDE.md. Claude Code hooks in `.claude/` run lint and typecheck
+after edits, `npm run ci` before a task is reported done, and ask the owner
+before guard files (lint rules, budgets, fixtures, configs) change.
