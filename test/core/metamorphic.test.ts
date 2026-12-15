@@ -5,56 +5,21 @@ import { describe, expect, it } from "vitest";
 import {
     addDays,
     daysBetween,
-    fromDayNumber,
     fromInstant,
     makeRange,
     offsetAt,
-    parseWallTime,
     rangeLength,
-    toDayNumber,
     toICS,
     toInstant,
     UTC,
     weekday,
-    type ISODate,
     type Instant,
     type TimedEvent,
-    type WallTime,
 } from "../../src/core/index.ts";
-import { d, tz, winterMarket } from "./helpers.ts";
+import { winterMarket } from "./helpers.ts";
+import { dates, instants, wallTimes, zones } from "./arbitraries.ts";
 
 const NOW = Date.parse("2026-12-15T11:00:00Z") as Instant;
-
-const zones = fc.constantFrom(
-    ...["Europe/Warsaw", "America/New_York", "Australia/Lord_Howe", "Asia/Kathmandu", "UTC"].map(
-        tz,
-    ),
-);
-
-const dates = fc
-    .integer({ min: toDayNumber(d("2000-01-01")), max: toDayNumber(d("2040-12-31")) })
-    .map((n): ISODate => {
-        const date = fromDayNumber(n);
-        if (date === null) throw new Error("unreachable");
-        return date;
-    });
-
-// Quarter hours hit the DST gaps and overlaps of every zone above
-// (Lord Howe shifts by 30 minutes).
-const wallTimes = fc
-    .tuple(fc.integer({ min: 0, max: 23 }), fc.constantFrom(0, 15, 30, 45))
-    .map(([h, m]): WallTime => {
-        const time = parseWallTime(`${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`);
-        if (time === null) throw new Error("unreachable");
-        return time;
-    });
-
-const instants = fc
-    .integer({
-        min: Date.parse("2000-01-01T00:00:00Z") / 60_000,
-        max: Date.parse("2040-12-31T00:00:00Z") / 60_000,
-    })
-    .map((minutes) => (minutes * 60_000) as Instant);
 
 describe("disambiguation modes agree with each other", () => {
     it("earlier <= later, compatible is one of them, and reject only when they differ", () => {
