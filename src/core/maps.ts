@@ -22,7 +22,7 @@ export function mapLinks(location: Location): MapLinks | null {
         const ll = `${coords.lat},${coords.lon}`;
         const apple = url("https://maps.apple.com/place", [
             ["coordinate", ll],
-            ["name", name !== undefined && name.length > 0 ? name : undefined],
+            ["name", name],
         ]);
         return {
             apple,

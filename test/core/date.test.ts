@@ -186,3 +186,16 @@ describe("weekday and month start", () => {
         expect(fromParts({ year: 2026, month: 1.5, day: 1 })).toBeNull();
     });
 });
+
+describe("day number edges", () => {
+    it("rejects day 0", () => {
+        expect(fromParts({ year: 2026, month: 1, day: 0 })).toBeNull();
+    });
+
+    it("round-trips the last day of a 400-year cycle", () => {
+        // 2000-02-29 is day 146096 of its cycle, the one case a wrong sign changes.
+        expect(fromDayNumber(toDayNumber(d("2000-02-29")))).toBe("2000-02-29");
+        expect(addDays(d("2000-02-28"), 1)).toBe("2000-02-29");
+        expect(addDays(d("2000-02-29"), 1)).toBe("2000-03-01");
+    });
+});

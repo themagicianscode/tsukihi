@@ -5,12 +5,10 @@ import {
     mapLinks,
     toICS,
     type CalendarEvent,
-    type Instant,
     type TimedEvent,
 } from "../../src/core/index.ts";
-import { d, t, tz, winterMarket } from "./helpers.ts";
+import { d, ics, NOW, t, tz, unfold, winterMarket } from "./helpers.ts";
 
-const NOW = Date.parse("2026-12-15T11:00:00Z") as Instant;
 const warsaw = tz("Europe/Warsaw");
 
 const market: TimedEvent = {
@@ -18,20 +16,6 @@ const market: TimedEvent = {
     uid: "market-2026@example.com",
     description: "Mulled apple juice; bring a mug, please.\nKids welcome.",
 };
-
-function ics(event: CalendarEvent): string {
-    const result = toICS(event, { now: NOW, disambiguation: "compatible" });
-    if (!result.ok) throw new Error(result.problem);
-    return result.ics;
-}
-
-/** Undoes RFC 5545 folding and splits into content lines. */
-function unfold(text: string): string[] {
-    return text
-        .replace(/\r\n /g, "")
-        .split("\r\n")
-        .filter((l) => l.length > 0);
-}
 
 describe("toICS", () => {
     it("writes a complete timed event in UTC", () => {

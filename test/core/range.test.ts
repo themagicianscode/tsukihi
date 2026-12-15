@@ -4,6 +4,7 @@ import {
     rangeBetween,
     addDays,
     checkRange,
+    isDisabled,
     isSelectable,
     makeRange,
     monthGrid,
@@ -163,5 +164,31 @@ describe("laws", () => {
                 expect(range.start <= range.end).toBe(true);
             }),
         );
+    });
+});
+
+describe("constraint edges", () => {
+    const min = d("2026-12-10");
+    const max = d("2026-12-20");
+
+    it("lets the min and max days be picked", () => {
+        expect(isSelectable(min, { min, max })).toBe(true);
+        expect(isSelectable(max, { min, max })).toBe(true);
+    });
+
+    it("accepts a range from exactly min to exactly max", () => {
+        expect(checkRange(r("2026-12-10", "2026-12-20"), { min, max })).toEqual({ ok: true });
+        expect(checkRange(r("2026-12-10", "2026-12-25"), { min })).toEqual({ ok: true });
+        expect(checkRange(r("2026-12-01", "2026-12-20"), { max })).toEqual({ ok: true });
+    });
+
+    it("disables nothing without a rule", () => {
+        expect(isDisabled(min, {})).toBe(false);
+        expect(isDisabled(min, { disabled: (day) => day === min })).toBe(true);
+    });
+
+    it("finds no problem inside when no inside day is disabled", () => {
+        const disabled = new Set([d("2026-12-30")]);
+        expect(checkRange(r("2026-12-10", "2026-12-12"), { disabled })).toEqual({ ok: true });
     });
 });
