@@ -87,18 +87,32 @@ and never changes the committed value.
 
 ## Events
 
-| Event                                        | From                                                                                 | Notes                                                                                                  |
-| -------------------------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
-| `OPEN`                                       | trigger button, Alt+Down, tap on phone                                               | focus goes to the selected day, else today, else the first enabled day                                 |
-| `CANCEL`                                     | Escape, click outside, phone sheet swipe down                                        | restores the committed value                                                                           |
-| `PICK(day)`                                  | click, tap, Enter or Space on a day cell                                             |                                                                                                        |
-| `HOVER(day)`                                 | pointer over a day cell, or keyboard focus while `awaitingEnd`                       | drives the preview band                                                                                |
-| `MOVE(dir)`                                  | arrows (day, week), Page Up/Down (month), Shift+Page Up/Down (year), Home/End (week) | moves keyboard focus, crosses months, skips nothing (disabled days stay focusable but can't be picked) |
-| `MONTH(prev / next)`                         | header buttons, swipe on phone                                                       |                                                                                                        |
-| `CLEAR`                                      | footer Clear                                                                         | empties the committed value immediately, and the picker stays open                                     |
-| `DONE`                                       | footer Done (phone, date-time)                                                       |                                                                                                        |
-| `TYPE(text)`                                 | the field                                                                            |                                                                                                        |
-| `ZONE_OPEN`, `ZONE_PICK(zone)`, `ZONE_CLOSE` | zone label / selector                                                                | opt-in                                                                                                 |
+| Event                                        | From                                                                                                        | Notes                                                                                                  |
+| -------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `OPEN`                                       | trigger button, Alt+Down, tap on phone                                                                      | focus goes to the selected day, else today, else the first enabled day                                 |
+| `CANCEL`                                     | Escape, click outside, phone sheet swipe down                                                               | restores the committed value                                                                           |
+| `PICK(day)`                                  | click, tap, Enter or Space on a day cell                                                                    |                                                                                                        |
+| `HOVER(day)`                                 | pointer over a day cell, or keyboard focus while `awaitingEnd`                                              | drives the preview band                                                                                |
+| `MOVE(dir)`                                  | arrows (day, week), Page Up/Down and the header buttons (month), Shift+Page Up/Down (year), Home/End (week) | moves keyboard focus, crosses months, skips nothing (disabled days stay focusable but can't be picked) |
+| `CLEAR`                                      | footer Clear                                                                                                | empties the committed value immediately, and the picker stays open                                     |
+| `DONE`                                       | footer Done (phone, date-time)                                                                              |                                                                                                        |
+| `TYPE(text)`                                 | the field                                                                                                   |                                                                                                        |
+| `ZONE_OPEN`, `ZONE_PICK(zone)`, `ZONE_CLOSE` | zone label / selector                                                                                       | opt-in                                                                                                 |
+
+## In the core
+
+`src/core/picker.ts` holds range and single-date mode as `nextPicker(state,
+event, config)`. Date-time mode and typed input come later. The types keep
+some rules true without a test:
+
+- `PickerState.view` has one `focus`, so exactly one day is focusable.
+- The visible month is `startOfMonth(focus)`, so it always holds the focus.
+- A single-date picker can't hold a range, and the preview day exists only
+  while a range waits for its end.
+
+`DONE` before a range is complete closes the picker and keeps the committed
+value. `test/core/picker-walk.test.ts` checks the other rules on every state
+it can reach.
 
 ## Rules the exhaustive state walk will check
 

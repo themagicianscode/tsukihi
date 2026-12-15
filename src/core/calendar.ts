@@ -1,4 +1,4 @@
-import { addDays, fromParts, weekday, type ISODate, type Weekday } from "./date.ts";
+import { addDays, daysFromWeekStart, fromParts, type ISODate, type Weekday } from "./date.ts";
 
 /** One cell of a month grid. */
 export interface GridDay {
@@ -20,7 +20,7 @@ export function monthGrid(
 ): readonly GridDay[] | null {
     const first = fromParts({ year, month, day: 1 });
     if (first === null) return null;
-    const lead = (weekday(first) - weekStart + 7) % 7;
+    const lead = daysFromWeekStart(first, weekStart);
     const gridStart = addDays(first, -lead);
     if (gridStart === null) return null;
     const days: GridDay[] = [];

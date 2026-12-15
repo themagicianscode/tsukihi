@@ -107,6 +107,11 @@ export function weekday(date: ISODate): Weekday {
     return unchecked.weekday(w + 1);
 }
 
+/** Days from the start of the date's week (0 to 6), for weeks that start on `weekStart`. */
+export function daysFromWeekStart(date: ISODate, weekStart: Weekday): number {
+    return (weekday(date) - weekStart + 7) % 7;
+}
+
 /** First day of the date's month. */
 export function startOfMonth(date: ISODate): ISODate {
     return unchecked.date(`${date.slice(0, 8)}01`);
