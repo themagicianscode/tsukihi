@@ -12,7 +12,9 @@ import { fileURLToPath } from "node:url";
  */
 const BUDGETS = {
     core: 11_000,
-    component: 1_000,
+    // env.ts plus the generated design tokens. Set again from the first build
+    // of the picker itself.
+    component: 1_500,
 };
 
 const dist = fileURLToPath(new URL("../dist/", import.meta.url));

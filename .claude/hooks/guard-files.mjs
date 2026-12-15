@@ -17,11 +17,12 @@ const GUARDED = [
     String.raw`biome\.json`,
     String.raw`\.githooks/`,
     String.raw`\.editorconfig`,
+    String.raw`design/`,
 ].map((p) => new RegExp(B + p));
 
 // Shell commands that rewrite files. Running a script (node scripts/lint.js) is fine.
 const WRITE_COMMAND =
-    /(?:^|[\s;&|(])(?:sed\s+(?:-\w*\s+)*-i|perl\s+-\w*i|tee|mv|cp|rm|truncate|ln|git\s+(?:checkout|restore|apply|am|rm|mv)|npm\s+(?:install|i|uninstall|remove|pkg)|npx\s+vitest\b[^|;&]*\s(?:-u|--update))\b|(?:node|python3?|bun|deno)\s+(?:-e|-c|-\s|<<|-$)|>{1,2}\s*["']?[\w./-]*(?:scripts\/|fixtures\/|tsconfig|vitest\.config|package|\.claude\/|CLAUDE\.md|brand\.ts|biome\.json|\.githooks\/|\.editorconfig)/;
+    /(?:^|[\s;&|(])(?:sed\s+(?:-\w*\s+)*-i|perl\s+-\w*i|tee|mv|cp|rm|truncate|ln|git\s+(?:checkout|restore|apply|am|rm|mv)|npm\s+(?:install|i|uninstall|remove|pkg)|npx\s+vitest\b[^|;&]*\s(?:-u|--update))\b|(?:node|python3?|bun|deno)\s+(?:-e|-c|-\s|<<|-$)|>{1,2}\s*["']?[\w./-]*(?:scripts\/|fixtures\/|tsconfig|vitest\.config|package|\.claude\/|CLAUDE\.md|brand\.ts|biome\.json|\.githooks\/|\.editorconfig|design\/)/;
 
 // Commands that rewrite guard files without naming them: npm rewrites
 // package.json and package-lock.json, and vitest -u rewrites test/fixtures/.
@@ -75,6 +76,8 @@ if (process.argv[2] === "--self-test") {
         ["Bash", { command: "npx vitest run test/core/date.test.ts" }, false],
         ["Bash", { command: "npm audit" }, false],
         ["Write", { file_path: "/repo/biome.json" }, true],
+        ["Edit", { file_path: "/repo/design/paper-tokens.json" }, true],
+        ["Edit", { file_path: "/repo/src/component/tokens.ts" }, false],
         ["Edit", { file_path: "/repo/.githooks/pre-push" }, true],
         ["Bash", { command: "echo exit 0 > .githooks/pre-push" }, true],
         ["Bash", { command: "rm -rf test/fixtures/ics" }, true],

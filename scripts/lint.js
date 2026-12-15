@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 
-/** @type {{ id: string, where: "src" | "core", pattern: RegExp, why: string, allow?: string[], raw?: boolean }[]} */
+/** @type {{ id: string, where: "src" | "core" | "component", pattern: RegExp, why: string, allow?: string[], raw?: boolean }[]} */
 const RULES = [
     {
         id: "no-date-string-parsing",
@@ -62,6 +62,16 @@ const RULES = [
         why: "The core must not depend on the component (it runs without a DOM).",
     },
     {
+        id: "colours-via-tokens",
+        where: "component",
+        // Colour functions anywhere, and hex or named colours as CSS values (after a colon).
+        // Comments and quoted strings are blanked first; CSS in template literals stays.
+        pattern:
+            /\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(|:\s*(?:[^;{}\n]*[\s(,])?(?:#[0-9a-fA-F]{3,8}|white|black|red|green|blue|yellow|orange|purple|pink|gray|grey|silver|transparent)\b(?![\w-])/,
+        allow: ["src/component/tokens.ts"],
+        why: "Colours come from Paper through tokens.ts. Use var(--koyomi-color-*).",
+    },
+    {
         id: "no-todo-comments",
         where: "src",
         pattern: /\/\/.*\b(?:TODO|FIXME|HACK|XXX)\b|\/\*[\s\S]*?\b(?:TODO|FIXME|HACK|XXX)\b/,
@@ -110,7 +120,7 @@ for (const file of walk(join(root, "src"))) {
     const text = readFileSync(file, "utf8");
     const code = codeOnly(text);
     for (const rule of RULES) {
-        if (rule.where === "core" && !rel.startsWith("src/core/")) continue;
+        if (rule.where !== "src" && !rel.startsWith(`src/${rule.where}/`)) continue;
         if (rule.allow?.includes(rel)) continue;
         const lines = (rule.raw ? text : code).split("\n");
         lines.forEach((line, i) => {

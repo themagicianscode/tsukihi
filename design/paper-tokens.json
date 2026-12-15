@@ -1,0 +1,136 @@
+{
+    "source": "Paper file \"koyomi\", get_tokens (json). Re-export from Paper; never edit by hand.",
+    "file": { "id": "01M9WNPYXTZS4QVBW1T3BR94XV", "name": "koyomi" },
+    "contentHash": { "tokens": "f0209ea4" },
+    "tokens": [
+        {
+            "name": "--color-surface",
+            "type": "color",
+            "value": "oklch(100% 0 0)",
+            "description": "Paper. Popover, sheet and field background."
+        },
+        {
+            "name": "--color-ink",
+            "type": "color",
+            "value": "oklch(19% 0 0)",
+            "description": "Primary text, today ring, focus ring, text on accent."
+        },
+        {
+            "name": "--color-muted",
+            "type": "color",
+            "value": "oklch(53% 0 0)",
+            "description": "Rail gray. Weekday labels, outside-month days, zone offset. 5.3:1 on surface."
+        },
+        {
+            "name": "--color-hairline",
+            "type": "color",
+            "value": "oklch(92% 0 0)",
+            "description": "Dividers and borders."
+        },
+        {
+            "name": "--color-subtle",
+            "type": "color",
+            "value": "oklch(97% 0 0)",
+            "description": "Hover fill on days and buttons."
+        },
+        {
+            "name": "--color-accent",
+            "type": "color",
+            "value": "oklch(86% 0.175 88)",
+            "description": "Chrome yellow. Selected day and range ends only. Ink text on top (~12:1)."
+        },
+        {
+            "name": "--color-accent-soft",
+            "type": "color",
+            "value": "oklch(96% 0.070 92)",
+            "description": "Pale yellow. Band between range ends and the hover preview band."
+        },
+        {
+            "name": "--color-danger",
+            "type": "color",
+            "value": "oklch(58% 0.210 29)",
+            "description": "Signal red. Invalid typed input only."
+        },
+        {
+            "name": "--color-scrim",
+            "type": "color",
+            "value": "oklch(19% 0 0 / 40%)",
+            "description": "Backdrop behind the phone sheet."
+        },
+        {
+            "name": "--color-on-accent",
+            "type": "color",
+            "value": "oklch(19% 0 0)",
+            "description": "Text on the chrome-yellow accent in both themes."
+        },
+        {
+            "name": "--color-dark-surface",
+            "type": "color",
+            "value": "oklch(17% 0 0)",
+            "description": "Dark theme: night departure board."
+        },
+        { "name": "--color-dark-ink", "type": "color", "value": "oklch(96% 0 0)" },
+        { "name": "--color-dark-muted", "type": "color", "value": "oklch(72% 0 0)" },
+        { "name": "--color-dark-hairline", "type": "color", "value": "oklch(32% 0 0)" },
+        { "name": "--color-dark-subtle", "type": "color", "value": "oklch(24% 0 0)" },
+        { "name": "--color-dark-accent", "type": "color", "value": "oklch(86% 0.175 88)" },
+        { "name": "--color-dark-accent-soft", "type": "color", "value": "oklch(34% 0.070 88)" },
+        { "name": "--color-dark-danger", "type": "color", "value": "oklch(70% 0.190 29)" },
+        { "name": "--color-dark-scrim", "type": "color", "value": "oklch(0% 0 0 / 60%)" },
+        {
+            "name": "--font-sans",
+            "type": "fontFamily",
+            "value": "\"Inter\"",
+            "description": "Stand-in. The shipped component inherits the host page font."
+        },
+        { "name": "--font-arabic", "type": "fontFamily", "value": "\"IBM Plex Sans Arabic\"" },
+        { "name": "--font-jp", "type": "fontFamily", "value": "\"Noto Sans JP\"" },
+        {
+            "name": "--text-label",
+            "type": "fontSize",
+            "value": "12px",
+            "description": "Uppercase labels only."
+        },
+        { "name": "--text-small", "type": "fontSize", "value": "14px" },
+        {
+            "name": "--text-body",
+            "type": "fontSize",
+            "value": "16px",
+            "description": "Day numbers and every text field (iOS zoom rule)."
+        },
+        { "name": "--text-time", "type": "fontSize", "value": "20px" },
+        { "name": "--text-title", "type": "fontSize", "value": "28px" },
+        { "name": "--font-weight-regular", "type": "fontWeight", "value": "400" },
+        { "name": "--font-weight-medium", "type": "fontWeight", "value": "500" },
+        { "name": "--font-weight-semibold", "type": "fontWeight", "value": "600" },
+        { "name": "--font-weight-bold", "type": "fontWeight", "value": "700" },
+        { "name": "--tracking-tight", "type": "letterSpacing", "value": "-0.02em" },
+        { "name": "--tracking-label", "type": "letterSpacing", "value": "0.08em" },
+        { "name": "--leading-label", "type": "lineHeight", "value": "16px" },
+        { "name": "--leading-body", "type": "lineHeight", "value": "24px" },
+        { "name": "--leading-title", "type": "lineHeight", "value": "32px" },
+        { "name": "--opacity-disabled", "type": "opacity", "value": "40%" },
+        {
+            "name": "--breakpoint-sheet",
+            "type": "breakpoint",
+            "value": "480px",
+            "description": "Below this width the picker opens as a bottom sheet."
+        },
+        { "name": "--container-popover", "type": "container", "value": "340px" },
+        { "name": "--spacing-1", "type": "spacing", "value": "4px" },
+        { "name": "--spacing-2", "type": "spacing", "value": "8px" },
+        { "name": "--spacing-3", "type": "spacing", "value": "12px" },
+        { "name": "--spacing-4", "type": "spacing", "value": "16px" },
+        { "name": "--spacing-6", "type": "spacing", "value": "24px" },
+        { "name": "--spacing-8", "type": "spacing", "value": "32px" },
+        {
+            "name": "--spacing-cell",
+            "type": "spacing",
+            "value": "44px",
+            "description": "Day cell and touch target size (WCAG 2.5.5 / Apple HIG 44pt)."
+        },
+        { "name": "--radius-cell", "type": "radius", "value": "4px" },
+        { "name": "--radius-popover", "type": "radius", "value": "8px" },
+        { "name": "--radius-sheet", "type": "radius", "value": "16px" }
+    ]
+}
