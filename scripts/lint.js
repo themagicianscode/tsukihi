@@ -22,13 +22,25 @@ function* walk(dir) {
     }
 }
 
-/** Blanks comments and the insides of string literals, keeping line numbers. */
+const blank = (s) => s.replace(/[^\n]/g, " ");
+
+/**
+ * Blanks comments, the insides of string literals and import or export name
+ * lists (where `a as b` is a rename, not a cast), keeping line numbers.
+ * Template literals keep their text, so CSS in them stays checkable, but lose
+ * their comments, double-quoted text and apostrophes, so an apostrophe can't
+ * open a fake string. Known limit: a backtick inside a regex literal opens a
+ * template here.
+ */
 function codeOnly(text) {
     return text.replace(
-        /\/\*[\s\S]*?\*\/|\/\/[^\n]*|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'/g,
+        /`(?:\\.|[^`\\])*`|\/\*[\s\S]*?\*\/|\/\/[^\n]*|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|\b(?:import|export)\s+(?:type\s+)?(?:\w+\s*,\s*)?\{[^}]*\}/g,
         (m) => {
-            if (m.startsWith("/")) return m.replace(/[^\n]/g, " ");
-            return m[0] + m.slice(1, -1).replace(/[^\n]/g, " ") + m[0];
+            if (m.startsWith("`"))
+                return m.replace(/\/\*[\s\S]*?\*\/|"[^"\n]*"/g, blank).replace(/'/g, " ");
+            if (m.startsWith("/")) return blank(m);
+            if (m.startsWith('"') || m.startsWith("'")) return m[0] + blank(m.slice(1, -1)) + m[0];
+            return m.replace(/\{[^}]*\}/, (list) => `{${blank(list.slice(1, -1))}}`);
         },
     );
 }
@@ -50,6 +62,10 @@ function selfTest() {
         const samples = SAMPLES[rule.id];
         if (!samples) {
             found.push(`${rule.id}: no samples in scripts/lint-samples.js`);
+            continue;
+        }
+        if (!(samples.bad?.length > 0 && samples.good?.length > 0)) {
+            found.push(`${rule.id}: samples need a non-empty bad list and good list`);
             continue;
         }
         for (const line of samples.bad.filter((l) => !flags(rule, l))) {

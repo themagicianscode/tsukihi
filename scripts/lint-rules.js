@@ -167,13 +167,14 @@ export const RULES = [
         id: "no-local-time-getters",
         where: "core",
         pattern:
-            /\.(?:get|set)(?:FullYear|Month|Date|Day|Hours|Minutes|Seconds|Milliseconds|TimezoneOffset)\s*\(/,
-        why: "Local getters read the device's zone, not the event's. Use the UTC variants or zone.ts.",
+            /\.(?:get|set)(?:FullYear|Year|Month|Date|Day|Hours|Minutes|Seconds|Milliseconds|TimezoneOffset)\s*\(|\.to(?:Locale(?:Date|Time)?|Date|Time)String\s*\(/,
+        why: "Local getters and toLocale*String read the device's zone, not the event's. Use the UTC variants, Intl with a timeZone, or zone.ts.",
     },
     {
         id: "no-clock-in-core",
         where: "core",
-        pattern: /\bDate\.now\s*\(|\bnew Date\s*\(\s*\)|\bperformance\.now\s*\(/,
+        pattern:
+            /\bDate\.now\s*\(|\bnew Date\s*\(\s*\)|\bnew Date\b(?!\s*\()|(?<![.\w$])Date\s*\(\s*\)|\bperformance\.now\s*\(/,
         why: "The core is deterministic: take the current instant as an argument.",
     },
     {
@@ -191,13 +192,14 @@ export const RULES = [
     {
         id: "no-any",
         where: "src",
-        pattern: /(?::|<|\bas|\|)\s*any\b|\bany\[\]/,
+        pattern: /(?:[:<,[&(|=]|=>|\bas|\bextends|\bkeyof)\s*any\b|\bany\[\]/,
         why: "any switches the type checker off. Use unknown and narrow it.",
     },
     {
         id: "no-casts",
         where: "src",
-        pattern: /(?<!^\s*(?:import|export)\s+(?:type\s+)?\{[^}]*|\*\s*)\bas\s+(?!const\b)[\w{([]/,
+        pattern:
+            /(?<!\*\s*|\bin\s+keyof\s+\w+\s+)\bas\s+(?!const\b)[\w{(["'`]|(?<![\w.$>\]])<[A-Z]\w*(?:\[\])?>\s*\w/,
         allow: ["src/core/brand.ts"],
         why: "Unchecked casts live only in src/core/brand.ts, where they can be reviewed together.",
     },
@@ -229,7 +231,7 @@ export const RULES = [
     {
         id: "no-todo-comments",
         where: "src",
-        pattern: /\/\/.*\b(?:TODO|FIXME|HACK|XXX)\b|\/\*[\s\S]*?\b(?:TODO|FIXME|HACK|XXX)\b/,
+        pattern: /(?:(?<!:)\/\/|\/\*|^\s*\*).*\b(?:TODO|FIXME|HACK|XXX)\b/,
         raw: true,
         why: "Turn it into an issue, a test or a clearer name; temporary comments go stale.",
     },
