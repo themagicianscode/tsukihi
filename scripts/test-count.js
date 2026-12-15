@@ -3,19 +3,30 @@
 //   npm run test:count            fail if tests were removed
 //   npm run test:count -- --raise record a higher count as the new baseline
 import { spawnSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const baselinePath = fileURLToPath(new URL("test-count.json", import.meta.url));
 const root = fileURLToPath(new URL("..", import.meta.url));
 const vitest = fileURLToPath(new URL("../node_modules/vitest/vitest.mjs", import.meta.url));
 
-const run = spawnSync(process.execPath, [vitest, "list", "--json"], {
-    cwd: root,
-    encoding: "utf8",
-});
-if (run.status !== 0) fail(`vitest list failed:\n${run.stderr}`);
-const count = JSON.parse(run.stdout).length;
+// Count passing cases from a real run: `vitest list` reports an it.each table
+// once, so rows could be deleted unnoticed. Skipped and todo tests don't count.
+const scratch = mkdtempSync(join(tmpdir(), "koyomi-test-count-"));
+const report = join(scratch, "report.json");
+const run = spawnSync(
+    process.execPath,
+    [vitest, "run", "--reporter=json", `--outputFile=${report}`],
+    {
+        cwd: root,
+        encoding: "utf8",
+    },
+);
+if (run.status !== 0) fail(`vitest run failed:\n${run.stderr}`);
+const count = JSON.parse(readFileSync(report, "utf8")).numPassedTests;
+rmSync(scratch, { recursive: true });
 const { tests: baseline } = JSON.parse(readFileSync(baselinePath, "utf8"));
 
 if (count < baseline) {

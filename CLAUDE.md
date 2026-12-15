@@ -94,11 +94,12 @@ just to get under it.
   parsing with `Date`, no `innerHTML`.
 - Tests run under five device time zones. A test that passes in only one is
   a bug.
-- The suite can't be quietly weakened: `.only`, `.skip`, `.todo` and
-  `process.exit` fail lint in `test/` (`no-weakened-tests`), Vitest fails a
-  test with no assertion and any `.only`, and `npm run test:count` fails if
-  the number of tests drops below `scripts/test-count.json`. Add tests with
-  `npm run test:count -- --raise` to move the baseline up.
+- The suite can't be quietly weakened: `.only`, `.skip`, `.todo`, `skip()`
+  and `process.exit` fail lint in `test/` (`no-weakened-tests`). Vitest
+  fails a test with no assertion and any `.only`. `npm run test:count` fails
+  if fewer tests pass than `scripts/test-count.json` says. The baseline is a
+  guard file: when you add tests, ask the person before you run
+  `npm run test:count -- --raise`.
 
 ### Fixtures and size
 

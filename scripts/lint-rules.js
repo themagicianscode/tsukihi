@@ -223,7 +223,7 @@ export const RULES = [
         id: "no-weakened-tests",
         where: "test",
         pattern:
-            /\b(?:it|test|describe)\.(?:only|skip|todo|fails|skipIf|runIf)\b|\bprocess\.exit\s*\(/,
+            /\b(?:it|test|describe|suite|bench)(?:\.\w+)*\.(?:only|skip|todo|fails|skipIf|runIf)\b|\bskip\s*\(|\bprocess\.exit\s*\(/,
         why: "Tests must all run and fail honestly. Delete a wrong test or fix it; ask the person if a test must go.",
     },
     {
