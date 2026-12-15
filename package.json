@@ -24,6 +24,7 @@
     "scripts": {
         "typecheck": "tsc -p tsconfig.core.json --noEmit && tsc -p tsconfig.component.json --noEmit && tsc -p tsconfig.json --noEmit",
         "lint": "node scripts/lint.js && biome lint",
+        "lint:prose": "node scripts/lint-prose.js",
         "test": "vitest run",
         "test:zones": "node scripts/test-in-zones.js",
         "test:watch": "vitest",
@@ -31,7 +32,7 @@
         "size": "node scripts/size.js",
         "check:deps": "node scripts/check-no-runtime-deps.js",
         "check:hooks": "node .claude/hooks/guard-files.mjs --self-test && node .claude/hooks/block-hook-bypass.mjs --self-test",
-        "ci": "npm run check:deps && npm run check:hooks && npm run check:commits && npm run format:check && npm run tokens:check && npm run lint && npm run deadcode && npm run dupes && npm run typecheck && npm run test:zones && npm run test:count && npm run build && npm run api:check && npm run size",
+        "ci": "npm run check:deps && npm run check:hooks && npm run check:commits && npm run format:check && npm run tokens:check && npm run lint && npm run lint:prose && npm run deadcode && npm run dupes && npm run typecheck && npm run test:zones && npm run test:count && npm run build && npm run api:check && npm run size",
         "format": "biome format --write",
         "format:check": "biome format",
         "prepare": "node scripts/install-git-hooks.js",

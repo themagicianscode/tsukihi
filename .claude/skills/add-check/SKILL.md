@@ -14,7 +14,7 @@ Stop the mistake at the highest layer that can stop it for good.
       required parameter, a narrower union).
     - Lint rule in `scripts/lint-rules.js`: a text pattern with `why` and a
       `fix` that names the file or function to use instead. Add `bad` and
-      `good` samples to `scripts/lint-samples.js`; the self-test runs them.
+      `good` samples to `scripts/lint-samples.js`. The self-test runs them.
     - Test: a property or an oracle in `test/`, when the mistake is in
       behaviour, not in text.
     - Hook in `.claude/hooks/`, with self-test cases, when the mistake is an

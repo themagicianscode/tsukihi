@@ -1,6 +1,6 @@
 # 0005: Zones through Intl, not Temporal
 
-Decided: 2026-12. Checked by: lint rule `no-temporal`; the Temporal oracle in
+Decided: 2026-12. Checked by: lint rule `no-temporal` and the Temporal oracle in
 `test/core/oracles.test.ts` checks the results.
 
 Safari has no Temporal, and a polyfill would be a runtime dependency. The
