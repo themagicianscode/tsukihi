@@ -10,25 +10,14 @@ import {
     type Instant,
     type Location,
 } from "../../src/core/index.ts";
-import { d, t, tz } from "./helpers.ts";
+import { d, t, tz, winterMarket } from "./helpers.ts";
 
 const NOW = Date.UTC(2026, 11, 15, 11, 0, 0) as Instant;
 const warsaw = tz("Europe/Warsaw");
 const tokyo = tz("Asia/Tokyo");
 
 const EVENTS: Record<string, CalendarEvent> = {
-    "timed-warsaw": {
-        title: "Winter market",
-        start: { date: d("2026-12-24"), time: t("18:00"), timeZone: warsaw },
-        end: { date: d("2026-12-24"), time: t("21:00"), timeZone: warsaw },
-        location: {
-            name: "Old Town Square",
-            address: "Rynek Starego Miasta, Warsaw",
-            lat: 52.2497,
-            lon: 21.0122,
-        },
-        url: "https://example.com/market",
-    },
+    "timed-warsaw": winterMarket,
     "all-day": {
         allDay: true,
         title: "Christmas holidays",

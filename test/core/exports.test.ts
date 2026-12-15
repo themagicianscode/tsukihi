@@ -6,25 +6,17 @@ import {
     toICS,
     type CalendarEvent,
     type Instant,
+    type TimedEvent,
 } from "../../src/core/index.ts";
-import { d, t, tz } from "./helpers.ts";
+import { d, t, tz, winterMarket } from "./helpers.ts";
 
 const NOW = Date.parse("2026-12-15T11:00:00Z") as Instant;
 const warsaw = tz("Europe/Warsaw");
 
-const market: CalendarEvent = {
+const market: TimedEvent = {
+    ...winterMarket,
     uid: "market-2026@example.com",
-    title: "Winter market",
     description: "Mulled apple juice; bring a mug, please.\nKids welcome.",
-    start: { date: d("2026-12-24"), time: t("18:00"), timeZone: warsaw },
-    end: { date: d("2026-12-24"), time: t("21:00"), timeZone: warsaw },
-    location: {
-        name: "Old Town Square",
-        address: "Rynek Starego Miasta, Warsaw",
-        lat: 52.2497,
-        lon: 21.0122,
-    },
-    url: "https://example.com/market",
 };
 
 function ics(event: CalendarEvent): string {

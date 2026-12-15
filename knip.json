@@ -1,0 +1,13 @@
+{
+    "$schema": "https://unpkg.com/knip@6/schema.json",
+    "entry": [
+        "src/core/index.ts",
+        "src/component/env.ts",
+        "src/component/tokens.ts",
+        "test/**/*.test.ts",
+        "scripts/*.js",
+        ".claude/hooks/*.mjs"
+    ],
+    "project": ["src/**/*.ts", "test/**/*.ts", "scripts/*.js", ".claude/hooks/*.mjs"],
+    "ignoreExportsUsedInFile": false
+}
