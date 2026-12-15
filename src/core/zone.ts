@@ -130,7 +130,7 @@ function wallMsOf(instant: Instant, timeZone: TimeZone): number {
     const get = (type: Intl.DateTimeFormatPartTypes): number =>
         Number(parts.find((p) => p.type === type)?.value ?? NaN);
     const era = parts.find((p) => p.type === "era")?.value;
-    const year = era === "BC" || era === "B" ? 1 - get("year") : get("year");
+    const year = era === "BC" ? 1 - get("year") : get("year");
     const utc = new Date(0);
     utc.setUTCFullYear(year, get("month") - 1, get("day"));
     utc.setUTCHours(get("hour"), get("minute"), get("second"), 0);
