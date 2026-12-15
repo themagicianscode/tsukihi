@@ -33,6 +33,17 @@ export {
     selectRangeDay,
 } from "./range.ts";
 
+export type {
+    FocusMove,
+    PickerConfig,
+    PickerEvent,
+    PickerState,
+    RangeDraft,
+    RangeView,
+    SingleView,
+} from "./picker.ts";
+export { nextPicker, rangePicker, singlePicker, visibleMonth } from "./picker.ts";
+
 export type { GridDay } from "./calendar.ts";
 export { monthGrid } from "./calendar.ts";
 
