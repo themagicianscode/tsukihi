@@ -12,8 +12,8 @@ export interface ZonedDateTime {
 
 /**
  * What to do with a wall time that a daylight saving change skips or repeats.
- * - `compatible` (default): a skipped time moves forward by the gap; a repeated time takes the earlier one.
- *   Same as Temporal's default and as most calendar apps.
+ * - `compatible`: a skipped time moves forward by the gap; a repeated time takes the earlier one.
+ *   Same as Temporal's default and as most calendar apps. Koyomi has no default.
  * - `earlier` / `later`: pick that side in both cases.
  * - `reject`: return `null` for skipped or repeated times.
  */
