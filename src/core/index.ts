@@ -36,3 +36,12 @@ export {
 
 export type { Locale, TextDirection } from "./format.ts";
 export { formatDate, formatMonthYear, formatRange, formatZoned, monthNames, textDirection, weekdayNames, weekStart } from "./format.ts";
+
+export type { Coordinates, Location } from "./location.ts";
+export { coordinatesOf, locationText } from "./location.ts";
+
+export type { MapLinks } from "./maps.ts";
+export { directionsLinks, mapLinks } from "./maps.ts";
+
+export type { AllDayEvent, CalendarEvent, IcsOptions, IcsProblem, IcsResult, TimedEvent } from "./ics.ts";
+export { toICS, toICSBlob } from "./ics.ts";
