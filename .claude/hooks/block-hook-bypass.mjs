@@ -10,7 +10,7 @@ const BYPASSES = [
     // git commit -n, alone or in a flag group such as -an.
     /\bgit\b[^;&|\n]*\bcommit\b[^;&|\n]*\s-[a-zA-Z]*n[a-zA-Z]*(?=\s|$)/,
     // Pointing git at another hooks folder, or unsetting it. Reading it is fine.
-    /core\.hooksPath(?![=\s]+["']?\.githooks\b)(?!\s*(?:$|[|;&>)\n]))/i,
+    /core\.hooksPath(?![=\s]+(["']?)\.githooks\1(?=\s|$|[;&|)]))(?!\s*(?:$|[|;&>)\n]))/i,
     /--unset(?:-all)?\s+core\.hooksPath/i,
 ];
 
@@ -32,6 +32,9 @@ if (process.argv[2] === "--self-test") {
         ["git config core.hooksPath /tmp/none", true],
         ["git config --unset core.hooksPath", true],
         ["git config core.hooksPath .githooks", false],
+        ['git config core.hooksPath ".githooks" && echo ok', false],
+        ["git -c core.hooksPath=.githooks/../missing commit -m x", true],
+        ["git config core.hooksPath .githooks-disabled", true],
         ["git config core.hooksPath", false],
         ["git config --get core.hooksPath && echo ok", false],
         ["git commit -q -F - <<'EOF'\nfix: handle -n in text\nEOF", false],

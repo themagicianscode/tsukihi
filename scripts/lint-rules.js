@@ -256,9 +256,8 @@ export const RULES = [
     {
         id: "no-package-imports",
         where: "src",
-        pattern:
-            /^\s*(?:import|export)\b[^;]*?\bfrom\s*["'](?![./])|^\s*\}\s*from\s*["'](?![./])|^\s*import\s*["'](?![./])|\bimport\s*\(\s*["'](?![./])/,
-        raw: true,
+        // Module specifiers survive the blanking of strings; comments and other strings don't.
+        pattern: /(?<![.\w$])(?:from|import)\s*\(?\s*["'](?![./])/,
         why: "Koyomi has no runtime dependencies. Dev packages are for tests and scripts only.",
         fix: "Write the code in src/, or import the package from test/ only.",
     },

@@ -34,8 +34,11 @@ function templateCode(template) {
     });
 }
 
+// Text right before a module specifier: `from "x"`, `import "x"`, `import("x")`.
+const MODULE_SPECIFIER_BEFORE = /(?<![.\w$])(?:from|import)\s*\(?\s*$/;
+
 /**
- * Blanks comments, the insides of string literals and import or export name
+ * Blanks comments, the insides of string literals (except module specifiers) and import or export name
  * lists (where `a as b` is a rename, not a cast), keeping line numbers.
  * Template literals keep their text, so CSS in them stays checkable, but lose
  * their comments, double-quoted text and apostrophes, so an apostrophe can't
@@ -45,9 +48,11 @@ function templateCode(template) {
 function codeOnly(text) {
     return text.replace(
         /`(?:\\.|[^`\\])*`|\/\*[\s\S]*?\*\/|\/\/[^\n]*|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|\b(?:import|export)\s+(?:type\s+)?(?:\w+\s*,\s*)?\{[^}]*\}/g,
-        (m) => {
+        (m, offset, whole) => {
             if (m.startsWith("`")) return templateCode(m);
             if (m.startsWith("/")) return blank(m);
+            if (MODULE_SPECIFIER_BEFORE.test(whole.slice(Math.max(0, offset - 20), offset)))
+                return m;
             if (m.startsWith('"') || m.startsWith("'")) return m[0] + blank(m.slice(1, -1)) + m[0];
             return m.replace(/\{[^}]*\}/, (list) => `{${blank(list.slice(1, -1))}}`);
         },

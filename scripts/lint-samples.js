@@ -154,6 +154,9 @@ export const SAMPLES = {
             'import type { ISODate } from "./brand.ts";',
             "// Data comes from 'Paper'.",
             'const m = await import("./lazy.ts");',
+            '// Tests use import("ical.js") and from "temporal-polyfill".',
+            'const help = "write import(\\"x\\") or from \\"y\\"";',
+            'const chars = Array.from("abc");',
         ],
     },
 };
