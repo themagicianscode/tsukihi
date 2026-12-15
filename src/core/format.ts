@@ -106,8 +106,8 @@ export function formatRange(
 export function formatZoned(
     zoned: ZonedDateTime,
     locale: Locale,
+    disambiguation: Disambiguation,
     options: Intl.DateTimeFormatOptions = { dateStyle: "medium", timeStyle: "short" },
-    disambiguation: Disambiguation = "compatible",
 ): string | null {
     const instant = toInstant(zoned, disambiguation);
     if (instant === null) return null;

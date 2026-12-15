@@ -72,12 +72,10 @@ export function fromInstant(instant: Instant, timeZone: TimeZone): ZonedDateTime
 
 /**
  * The exact moment a wall time happens in its zone. Daylight saving gaps
- * and overlaps follow `disambiguation`; `null` only with `reject`.
+ * and overlaps follow `disambiguation`, which has no default: every caller
+ * decides what a skipped or repeated time means. `null` only with `reject`.
  */
-export function toInstant(
-    zoned: ZonedDateTime,
-    disambiguation: Disambiguation = "compatible",
-): Instant | null {
+export function toInstant(zoned: ZonedDateTime, disambiguation: Disambiguation): Instant | null {
     const wall = wallMsOfLocal(zoned.date, zoned.time);
     const zone = zoned.timeZone;
     // Offsets a day either side bracket any single transition.

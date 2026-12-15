@@ -80,6 +80,7 @@ describe("zoned date-times", () => {
         const text = formatZoned(
             { date: d("2026-12-24"), time: t("18:00"), timeZone: tz("Europe/Warsaw") },
             "en-GB",
+            "compatible",
         );
         expect(text).toMatch(/^24 Dec 2026, 18:00 (CET|GMT\+1)$/);
     });
@@ -89,7 +90,6 @@ describe("zoned date-times", () => {
             formatZoned(
                 { date: d("2026-03-29"), time: t("02:30"), timeZone: tz("Europe/Warsaw") },
                 "en-GB",
-                undefined,
                 "reject",
             ),
         ).toBeNull();

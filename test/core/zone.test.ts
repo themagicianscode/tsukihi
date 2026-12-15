@@ -54,32 +54,32 @@ describe("offsets", () => {
 
 describe("wall time to instant", () => {
     it("converts a plain winter evening", () => {
-        expect(toInstant({ date: d("2026-12-24"), time: t("18:00"), timeZone: warsaw })).toBe(
-            iso("2026-12-24T17:00:00Z"),
-        );
+        expect(
+            toInstant({ date: d("2026-12-24"), time: t("18:00"), timeZone: warsaw }, "compatible"),
+        ).toBe(iso("2026-12-24T17:00:00Z"));
     });
 
     it("moves a skipped spring time forward by default (Warsaw 2026-03-29 02:30)", () => {
         const skipped = { date: d("2026-03-29"), time: t("02:30"), timeZone: warsaw };
-        expect(toInstant(skipped)).toBe(iso("2026-03-29T01:30:00Z")); // shows as 03:30
+        expect(toInstant(skipped, "compatible")).toBe(iso("2026-03-29T01:30:00Z")); // shows as 03:30
         expect(toInstant(skipped, "earlier")).toBe(iso("2026-03-29T00:30:00Z")); // shows as 01:30
         expect(toInstant(skipped, "reject")).toBeNull();
     });
 
     it("picks the first of a repeated autumn time by default (Warsaw 2026-10-25 02:30)", () => {
         const repeated = { date: d("2026-10-25"), time: t("02:30"), timeZone: warsaw };
-        expect(toInstant(repeated)).toBe(iso("2026-10-25T00:30:00Z"));
+        expect(toInstant(repeated, "compatible")).toBe(iso("2026-10-25T00:30:00Z"));
         expect(toInstant(repeated, "later")).toBe(iso("2026-10-25T01:30:00Z"));
         expect(toInstant(repeated, "reject")).toBeNull();
     });
 
     it("handles New York's transitions too", () => {
-        expect(toInstant({ date: d("2026-03-08"), time: t("02:30"), timeZone: newYork })).toBe(
-            iso("2026-03-08T07:30:00Z"),
-        );
-        expect(toInstant({ date: d("2026-11-01"), time: t("01:30"), timeZone: newYork })).toBe(
-            iso("2026-11-01T05:30:00Z"),
-        );
+        expect(
+            toInstant({ date: d("2026-03-08"), time: t("02:30"), timeZone: newYork }, "compatible"),
+        ).toBe(iso("2026-03-08T07:30:00Z"));
+        expect(
+            toInstant({ date: d("2026-11-01"), time: t("01:30"), timeZone: newYork }, "compatible"),
+        ).toBe(iso("2026-11-01T05:30:00Z"));
         expect(
             toInstant({ date: d("2026-11-01"), time: t("01:30"), timeZone: newYork }, "later"),
         ).toBe(iso("2026-11-01T06:30:00Z"));

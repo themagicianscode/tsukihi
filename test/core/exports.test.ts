@@ -20,7 +20,7 @@ const market: TimedEvent = {
 };
 
 function ics(event: CalendarEvent): string {
-    const result = toICS(event, { now: NOW });
+    const result = toICS(event, { now: NOW, disambiguation: "compatible" });
     if (!result.ok) throw new Error(result.problem);
     return result.ics;
 }
@@ -77,17 +77,22 @@ describe("toICS", () => {
     });
 
     it("refuses bad events with a named problem", () => {
-        expect(toICS({ ...market, title: "  " }, { now: NOW })).toEqual({
+        expect(
+            toICS({ ...market, title: "  " }, { now: NOW, disambiguation: "compatible" }),
+        ).toEqual({
             ok: false,
             problem: "empty-title",
         });
         expect(
-            toICS({ ...market, end: { ...market.end, date: d("2026-12-23") } }, { now: NOW }),
+            toICS(
+                { ...market, end: { ...market.end, date: d("2026-12-23") } },
+                { now: NOW, disambiguation: "compatible" },
+            ),
         ).toEqual({ ok: false, problem: "end-before-start" });
         expect(
             toICS(
                 { allDay: true, title: "x", start: d("2026-12-24"), end: d("2026-12-23") },
-                { now: NOW },
+                { now: NOW, disambiguation: "compatible" },
             ),
         ).toEqual({ ok: false, problem: "end-before-start" });
         const skipped = { date: d("2026-03-29"), time: t("02:30"), timeZone: warsaw };
@@ -144,7 +149,7 @@ describe("toICS", () => {
             fc.property(evil, evil, evil, (title, description, name) => {
                 const result = toICS(
                     { ...market, title: `x${title}`, description, location: { name } },
-                    { now: NOW },
+                    { now: NOW, disambiguation: "compatible" },
                 );
                 if (!result.ok) return;
                 const lines = unfold(result.ics);

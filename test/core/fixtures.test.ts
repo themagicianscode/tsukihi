@@ -48,7 +48,7 @@ const PLACES: Record<string, Location> = {
 
 describe("calendar file fixtures", () => {
     it.each(Object.entries(EVENTS))("%s.ics", async (name, event) => {
-        const result = toICS(event, { now: NOW });
+        const result = toICS(event, { now: NOW, disambiguation: "compatible" });
         if (!result.ok) throw new Error(result.problem);
         await expect(result.ics).toMatchFileSnapshot(`../fixtures/ics/${name}.ics`);
     });
