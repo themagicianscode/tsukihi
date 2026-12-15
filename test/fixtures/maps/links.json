@@ -1,0 +1,42 @@
+{
+  "coordinates": {
+    "show": {
+      "apple": "https://maps.apple.com/place?coordinate=52.2497%2C21.0122&name=Old%20Town%20Square",
+      "google": "https://www.google.com/maps/search/?api=1&query=52.2497%2C21.0122"
+    },
+    "directions": {
+      "apple": "https://maps.apple.com/directions?destination=52.2497%2C21.0122",
+      "google": "https://www.google.com/maps/dir/?api=1&destination=52.2497%2C21.0122"
+    }
+  },
+  "address": {
+    "show": {
+      "apple": "https://maps.apple.com/place?address=Rynek%20Starego%20Miasta%2C%20Warsaw",
+      "google": "https://www.google.com/maps/search/?api=1&query=Rynek%20Starego%20Miasta%2C%20Warsaw"
+    },
+    "directions": {
+      "apple": "https://maps.apple.com/directions?destination=Rynek%20Starego%20Miasta%2C%20Warsaw",
+      "google": "https://www.google.com/maps/dir/?api=1&destination=Rynek%20Starego%20Miasta%2C%20Warsaw"
+    }
+  },
+  "name-only": {
+    "show": {
+      "apple": "https://maps.apple.com/search?query=Palace%20of%20Culture%20and%20Science",
+      "google": "https://www.google.com/maps/search/?api=1&query=Palace%20of%20Culture%20and%20Science"
+    },
+    "directions": {
+      "apple": "https://maps.apple.com/directions?destination=Palace%20of%20Culture%20and%20Science",
+      "google": "https://www.google.com/maps/dir/?api=1&destination=Palace%20of%20Culture%20and%20Science"
+    }
+  },
+  "japanese": {
+    "show": {
+      "apple": "https://maps.apple.com/place?address=2-24-12%20Shibuya%2C%20Tokyo&name=%E6%B8%8B%E8%B0%B7%E3%82%B9%E3%82%AF%E3%83%A9%E3%83%B3%E3%83%96%E3%83%AB%E3%82%B9%E3%82%AF%E3%82%A8%E3%82%A2",
+      "google": "https://www.google.com/maps/search/?api=1&query=%E6%B8%8B%E8%B0%B7%E3%82%B9%E3%82%AF%E3%83%A9%E3%83%B3%E3%83%96%E3%83%AB%E3%82%B9%E3%82%AF%E3%82%A8%E3%82%A2%2C%202-24-12%20Shibuya%2C%20Tokyo"
+    },
+    "directions": {
+      "apple": "https://maps.apple.com/directions?destination=%E6%B8%8B%E8%B0%B7%E3%82%B9%E3%82%AF%E3%83%A9%E3%83%B3%E3%83%96%E3%83%AB%E3%82%B9%E3%82%AF%E3%82%A8%E3%82%A2%2C%202-24-12%20Shibuya%2C%20Tokyo",
+      "google": "https://www.google.com/maps/dir/?api=1&destination=%E6%B8%8B%E8%B0%B7%E3%82%B9%E3%82%AF%E3%83%A9%E3%83%B3%E3%83%96%E3%83%AB%E3%82%B9%E3%82%AF%E3%82%A8%E3%82%A2%2C%202-24-12%20Shibuya%2C%20Tokyo"
+    }
+  }
+}

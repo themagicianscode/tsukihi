@@ -1,0 +1,40 @@
+{
+  "name": "koyomi",
+  "version": "0.0.0",
+  "private": true,
+  "description": "A modular almanac for web interfaces: date, range and date-time pickers with time zones and calendar exports, with zero runtime dependencies.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./core": {
+      "types": "./dist/core/index.d.ts",
+      "default": "./dist/core/index.js"
+    },
+    "./component": {
+      "types": "./dist/component/env.d.ts",
+      "default": "./dist/component/env.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.core.json --noEmit && tsc -p tsconfig.component.json --noEmit && tsc -p tsconfig.json --noEmit",
+    "lint": "node scripts/lint.js",
+    "test": "vitest run",
+    "test:zones": "node scripts/test-in-zones.js",
+    "test:watch": "vitest",
+    "build": "tsc -p tsconfig.core.json && tsc -p tsconfig.component.json",
+    "size": "node scripts/size.js",
+    "check:deps": "node scripts/check-no-runtime-deps.js",
+    "ci": "npm run check:deps && npm run lint && npm run typecheck && npm run test:zones && npm run build && npm run size"
+  },
+  "devDependencies": {
+    "fast-check": "4.11.0",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}

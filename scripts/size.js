@@ -1,0 +1,39 @@
+// Fails when the gzipped build grows past its budget. "No dependencies" is a
+// promise about weight; this keeps it measurable.
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { gzipSync } from "node:zlib";
+
+/**
+ * Budgets in bytes, gzipped, of the unminified tsc output (JSDoc included).
+ * Set from the first real build (core 9.2 KB) plus about 20% headroom.
+ * Raise them on purpose in a reviewed change, never silently.
+ */
+const BUDGETS = {
+  core: 11_000,
+  component: 1_000,
+};
+
+const dist = new URL("../dist/", import.meta.url).pathname;
+
+function* jsFiles(dir) {
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) yield* jsFiles(path);
+    else if (entry.name.endsWith(".js")) yield path;
+  }
+}
+
+let failed = false;
+for (const [part, budget] of Object.entries(BUDGETS)) {
+  // Concatenate the part's modules, minus source map comments, and gzip them together.
+  const source = [...jsFiles(join(dist, part))]
+    .sort()
+    .map((f) => readFileSync(f, "utf8").replace(/\/\/# sourceMappingURL=.*$/m, ""))
+    .join("\n");
+  const size = gzipSync(source, { level: 9 }).length;
+  const ok = size <= budget;
+  failed ||= !ok;
+  console.log(`${ok ? "ok  " : "OVER"} ${part.padEnd(10)} ${size} B gzipped (budget ${budget} B)`);
+}
+if (failed) process.exit(1);

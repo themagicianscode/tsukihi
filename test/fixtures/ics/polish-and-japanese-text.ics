@@ -1,0 +1,16 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//koyomi//koyomi//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:2a1e2c1da8e611c7@koyomi
+DTSTAMP:20261215T110000Z
+DTSTART:20270115T010000Z
+DTEND:20270115T023000Z
+SUMMARY:Spotkanie zespołu / チーム会議
+DESCRIPTION:Zażółć gęślą jaźń; 東京で会いましょう\, see y
+ ou in Tokyo.\nAgenda: kalendarz\, strefy czasowe\, eksport .ics
+LOCATION:渋谷スクランブルスクエア\, 2-24-12 Shibuya\, Tokyo
+END:VEVENT
+END:VCALENDAR
