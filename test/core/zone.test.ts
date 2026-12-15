@@ -7,6 +7,7 @@ import {
     parseTimeZone,
     parseWallTime,
     toInstant,
+    toInstantValue,
     toUtcStamp,
     type Instant,
 } from "../../src/core/index.ts";
@@ -29,12 +30,24 @@ describe("parsing", () => {
         expect(zones).toContain("Europe/Warsaw");
         expect(zones).toContain("UTC");
         expect(zones.length).toBeGreaterThan(300);
+        expect(zones).toEqual([...zones].sort());
+    });
+
+    it("rejects names too long to be a zone", () => {
+        expect(parseTimeZone(`Europe/${"W".repeat(58)}`)).toBeNull();
+    });
+
+    it("wraps finite milliseconds as whole instants", () => {
+        expect(toInstantValue(1.9)).toBe(1);
+        expect(toInstantValue(-1.9)).toBe(-1);
+        expect(toInstantValue(Number.NaN)).toBeNull();
+        expect(toInstantValue(Number.POSITIVE_INFINITY)).toBeNull();
     });
 
     it("validates wall times", () => {
         expect(parseWallTime("18:00")).toBe("18:00");
         expect(parseWallTime("23:59:59")).toBe("23:59:59");
-        for (const bad of ["24:00", "7:00", "18:60", "18:00:60", "18:00 "])
+        for (const bad of ["24:00", "7:00", "x18:00", "18:60", "18:00:60", "18:00 "])
             expect(parseWallTime(bad)).toBeNull();
     });
 });
@@ -43,6 +56,11 @@ describe("offsets", () => {
     it("knows winter and summer in Warsaw", () => {
         expect(offsetAt(iso("2026-12-24T12:00:00Z"), warsaw)).toBe(60);
         expect(offsetAt(iso("2026-07-01T12:00:00Z"), warsaw)).toBe(120);
+    });
+
+    it("keeps whole minutes for instants with milliseconds", () => {
+        expect(offsetAt(iso("2026-12-24T12:00:00.500Z"), warsaw)).toBe(60);
+        expect(offsetAt(iso("1969-12-31T23:59:59.500Z"), tz("UTC"))).toBe(0);
     });
 
     it("handles quarter-hour and half-hour zones", () => {
@@ -104,6 +122,7 @@ describe("instant to wall time", () => {
     it("formats UTC stamps for .ics", () => {
         expect(toUtcStamp(iso("2026-12-24T17:00:00Z"))).toBe("20261224T170000Z");
         expect(toUtcStamp(iso("2026-12-24T17:00:05Z"))).toBe("20261224T170005Z");
+        expect(toUtcStamp(iso("2026-12-24T00:00:00Z"))).toBe("20261224T000000Z");
     });
 
     const zones = fc.constantFrom(
@@ -143,5 +162,18 @@ describe("instant to wall time", () => {
             }),
             { numRuns: 3000 },
         );
+    });
+});
+
+describe("years outside 0001-9999", () => {
+    it.each(["-000005-06-01T00:00:00Z", "0000-06-01T00:00:00Z", "+010000-06-01T00:00:00Z"])(
+        "refuses %s instead of returning a wrong date",
+        (stamp) => {
+            expect(() => fromInstant(iso(stamp), warsaw)).toThrow(/outside years 0001-9999/);
+        },
+    );
+
+    it("keeps year 1", () => {
+        expect(fromInstant(iso("0001-06-01T12:00:00Z"), tz("UTC")).date).toBe("0001-06-01");
     });
 });
