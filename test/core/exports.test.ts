@@ -47,7 +47,7 @@ describe("toICS", () => {
             "DTSTART:20261224T170000Z",
             "DTEND:20261224T200000Z",
             "SUMMARY:Winter market",
-            "DESCRIPTION:Mulled apple juice\; bring a mug\\, please.\\nKids welcome.",
+            "DESCRIPTION:Mulled apple juice\\; bring a mug\\, please.\\nKids welcome.",
             "LOCATION:Old Town Square\\, Rynek Starego Miasta\\, Warsaw",
             "GEO:52.2497;21.0122",
             "URL:https://example.com/market",
