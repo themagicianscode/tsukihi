@@ -1,6 +1,6 @@
 # koyomi-picker statechart
 
-Draft for review. The picker's behaviour as states and events, before any UI
+Agreed design. The picker's behaviour as states and events, before any UI
 code. Once agreed, it becomes a pure function in the core,
 `next(state, event) → state`, and the component only draws what it returns.
 
@@ -104,9 +104,9 @@ and never changes the committed value.
 - `CANCEL` from any state leaves the committed value exactly as it was before `OPEN`.
 - The visible month always contains the focused day.
 
-## Open questions for the owner
+## Decisions
 
-1. Escape while `awaitingEnd`: close and restore (proposed, matches the ARIA
-   dialog pattern), or step back to `awaitingStart` and stay open?
-2. Desktop range: close automatically on the second pick (proposed), or keep
-   it open until a Done button?
+1. Escape while `awaitingEnd` closes the picker and restores the committed
+   value, like Escape anywhere else (ARIA dialog pattern). Decided 2026-12-15.
+2. On desktop, a range picker closes on the second pick; there is no Done
+   button. The phone sheet and date-time mode keep Done. Decided 2026-12-15.
