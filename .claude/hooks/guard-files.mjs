@@ -22,7 +22,7 @@ const GUARDED = [
 
 // Shell commands that rewrite files. Running a script (node scripts/lint.js) is fine.
 const WRITE_COMMAND =
-    /(?:^|[\s;&|(])(?:sed\s+(?:-\w*\s+)*-i|perl\s+-\w*i|tee|mv|cp|rm|truncate|ln|git\s+(?:checkout|restore|apply|am|rm|mv)|npm\s+(?:install|i|uninstall|remove|pkg)|npx\s+vitest\b[^|;&]*\s(?:-u|--update))\b|(?:node|python3?|bun|deno)\s+(?:-e|-c|-\s|<<|-$)|>{1,2}\s*["']?[\w./-]*(?:scripts\/|fixtures\/|tsconfig|vitest\.config|package|\.claude\/|CLAUDE\.md|brand\.ts|biome\.json|\.githooks\/|\.editorconfig|design\/)/;
+    /(?:^|[\s;&|(])(?:sed\s+(?:-\w*\s+)*-i|perl\s+-\w*i|tee|mv|cp|rm|truncate|ln|git\s+(?:checkout|restore|apply|am|rm|mv)|npm\s+(?:install|i|uninstall|remove|pkg)|npx\s+vitest\b[^|;&]*\s(?:-u|--update))\b|(?:node|python3?|bun|deno)\s+(?:-e|-c|-\s|<<|-$)/;
 
 // Commands that rewrite guard files without naming them: npm rewrites
 // package.json and package-lock.json, and vitest -u rewrites test/fixtures/.
@@ -41,9 +41,17 @@ function editTarget(path) {
     return GUARDED.some((g) => g.test(path)) ? path : null;
 }
 
+// Targets of shell redirects (`> file`, `>> file`), checked against the same GUARDED list.
+const REDIRECT_TARGET = />{1,2}\s*["']?([^\s"';&|]+)/g;
+
+function redirectsIntoGuard(command) {
+    return [...command.matchAll(REDIRECT_TARGET)].some(([, target]) => editTarget(target) !== null);
+}
+
 function bashTarget(command) {
     const writes =
         IMPLICIT_WRITE.test(command) ||
+        redirectsIntoGuard(command) ||
         (GUARDED.some((g) => g.test(command)) && WRITE_COMMAND.test(command));
     if (!writes) return null;
     return command.length > 120 ? `${command.slice(0, 117)}...` : command;
@@ -77,6 +85,9 @@ if (process.argv[2] === "--self-test") {
         ["Bash", { command: "npm audit" }, false],
         ["Write", { file_path: "/repo/biome.json" }, true],
         ["Edit", { file_path: "/repo/design/paper-tokens.json" }, true],
+        ["Bash", { command: "echo '{}' > design/paper-tokens.json" }, true],
+        ["Bash", { command: "cat design/paper-tokens.json > /tmp/x.json" }, false],
+        ["Bash", { command: "npm run ci 2>&1 > /tmp/ci.log" }, false],
         ["Edit", { file_path: "/repo/src/component/tokens.ts" }, false],
         ["Edit", { file_path: "/repo/.githooks/pre-push" }, true],
         ["Bash", { command: "echo exit 0 > .githooks/pre-push" }, true],
