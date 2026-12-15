@@ -138,6 +138,11 @@ describe("picker: focus", () => {
         expect(focusOnOpen(rangePicker(), early)).toBe(d("2026-12-01"));
         const birthDate = { ...desktop, constraints: { max: d("2008-12-15") } };
         expect(focusOnOpen(singlePicker(), birthDate)).toBe(d("2008-12-15"));
+        const lastDayTaken = {
+            ...desktop,
+            constraints: { max: d("2008-12-15"), disabled: new Set([d("2008-12-15")]) },
+        };
+        expect(focusOnOpen(singlePicker(), lastDayTaken)).toBe(d("2008-12-14"));
         const noFreeDay = { ...desktop, today, constraints: { min: today, disabled: () => true } };
         expect(focusOnOpen(rangePicker(), noFreeDay)).toBe(today);
         const later = {

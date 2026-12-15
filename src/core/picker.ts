@@ -197,19 +197,24 @@ function hover(state: RangeState, view: RangeView, day: ISODate): RangeState {
 }
 
 /**
- * Today moved into `min` to `max`, then the first day from there that can
- * be picked. With none in a year, the moved day: the grid still opens on
- * the allowed span.
+ * Today moved into `min` to `max`, then the nearest day that can be picked:
+ * forward first, then back. With none within a year, the moved day, so the
+ * grid still opens on the allowed span.
  */
 function firstFocus({ today, constraints }: PickerConfig): ISODate {
     const start = clamp(today, constraints);
+    return freeDay(start, 1, constraints) ?? freeDay(start, -1, constraints) ?? start;
+}
+
+/** The first day from `start` in one direction that can be picked, within a year. */
+function freeDay(start: ISODate, step: 1 | -1, constraints: DateConstraints): ISODate | null {
     let day: ISODate | null = start;
     // A year is enough: a picker with no free day in a year has bigger problems.
-    for (let i = 0; i < 366 && day !== null; i += 1) {
+    for (let i = 0; i < 366 && day !== null && clamp(day, constraints) === day; i += 1) {
         if (isSelectable(day, constraints)) return day;
-        day = addDays(day, 1);
+        day = addDays(day, step);
     }
-    return start;
+    return null;
 }
 
 function clamp(day: ISODate, { min, max }: DateConstraints): ISODate {
