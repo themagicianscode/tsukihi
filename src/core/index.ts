@@ -20,3 +20,16 @@ export { checkRange, isDisabled, isSelectable, makeRange, rangeContains, rangeLe
 
 export type { GridDay } from "./calendar.ts";
 export { monthGrid } from "./calendar.ts";
+
+export type { Disambiguation, Instant, TimeZone, WallTime, ZonedDateTime } from "./zone.ts";
+export {
+  fromInstant,
+  listTimeZones,
+  offsetAt,
+  parseTimeZone,
+  parseWallTime,
+  systemTimeZone,
+  toInstant,
+  toInstantValue,
+  toUtcStamp,
+} from "./zone.ts";
