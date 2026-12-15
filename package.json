@@ -30,7 +30,7 @@
         "build": "tsc -p tsconfig.core.json && tsc -p tsconfig.component.json",
         "size": "node scripts/size.js",
         "check:deps": "node scripts/check-no-runtime-deps.js",
-        "ci": "npm run check:deps && npm run check:commits && npm run format:check && npm run tokens:check && npm run lint && npm run deadcode && npm run dupes && npm run typecheck && npm run test:zones && npm run test:count && npm run build && npm run size",
+        "ci": "npm run check:deps && npm run check:commits && npm run format:check && npm run tokens:check && npm run lint && npm run deadcode && npm run dupes && npm run typecheck && npm run test:zones && npm run test:count && npm run build && npm run api:check && npm run size",
         "format": "biome format --write",
         "format:check": "biome format",
         "prepare": "node scripts/install-git-hooks.js",
@@ -40,7 +40,9 @@
         "dupes": "jscpd",
         "release": "node scripts/release.js",
         "check:commits": "node scripts/conventional.js --self-test && node scripts/check-commit-msg.js --branch",
-        "test:count": "node scripts/test-count.js"
+        "test:count": "node scripts/test-count.js",
+        "api": "node scripts/api.js",
+        "api:check": "node scripts/api.js --check"
     },
     "devDependencies": {
         "@biomejs/biome": "2.6.11",
