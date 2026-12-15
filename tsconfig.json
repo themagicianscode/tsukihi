@@ -1,9 +1,9 @@
 {
-  // Editor and test view of the whole repo. The core and component are also
-  // checked on their own (tsconfig.core.json, tsconfig.component.json).
-  "extends": "./tsconfig.base.json",
-  "compilerOptions": {
-    "lib": ["es2023", "dom", "dom.iterable"]
-  },
-  "include": ["src", "test"]
+    // Editor and test view of the whole repo. The core and component are also
+    // checked on their own (tsconfig.core.json, tsconfig.component.json).
+    "extends": "./tsconfig.base.json",
+    "compilerOptions": {
+        "lib": ["es2023", "dom", "dom.iterable"]
+    },
+    "include": ["src", "test"]
 }

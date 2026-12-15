@@ -1,0 +1,48 @@
+{
+    "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+    "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+    "files": { "includes": ["**", "!dist", "!test/fixtures", "!package-lock.json"] },
+    "formatter": {
+        "enabled": true,
+        "indentStyle": "space",
+        "indentWidth": 4,
+        "lineWidth": 100,
+        "lineEnding": "lf"
+    },
+    "assist": { "enabled": false },
+    "linter": {
+        "enabled": true,
+        "rules": {
+            "preset": "none",
+            "complexity": {
+                "noExcessiveCognitiveComplexity": {
+                    "level": "error",
+                    "options": { "maxAllowedComplexity": 10 }
+                },
+                "noExcessiveLinesPerFunction": {
+                    "level": "error",
+                    "options": { "maxLines": 40, "skipBlankLines": true }
+                },
+                "noExcessiveNestedCallbacks": { "level": "error", "options": { "max": 4 } }
+            },
+            "style": {
+                "noExcessiveLinesPerFile": {
+                    "level": "error",
+                    "options": { "maxLines": 300, "skipBlankLines": false }
+                },
+                "noNestedTernary": "error"
+            },
+            "nursery": {
+                "noExcessiveNestedBlocks": { "level": "error", "options": { "max": 3 } }
+            }
+        }
+    },
+    "overrides": [
+        {
+            "includes": ["test/**"],
+            "linter": {
+                "rules": { "complexity": { "noExcessiveLinesPerFunction": "off" } }
+            }
+        }
+    ]
+}

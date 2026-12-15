@@ -14,7 +14,8 @@ Requires Node 22.12 or later.
 npm install
 npm run ci          # everything below, in order
 npm run check:deps  # fails if any runtime dependency sneaks in
-npm run lint        # Koyomi's own rules (scripts/lint.js)
+npm run format:check # Biome: 4 spaces, 100 columns (`npm run format` fixes)
+npm run lint        # Koyomi's own rules (scripts/lint.js), then Biome's limits
 npm run typecheck   # core without the DOM, component with it, then tests
 npm run test:zones  # the test suite under five device time zones
 npm run build       # compiles src/ to dist/
@@ -33,7 +34,11 @@ House rules, enforced by the scripts above:
   change in output shows up as a diff. Update them on purpose with
   `npx vitest run -u`.
 
-There is no hosted CI yet: `npm run ci` is run before every push.
+- Biome limits each function to 40 lines, cognitive complexity 10 and nesting
+  depth 3, and each file to 300 lines (`biome.json`).
+
+`npm install` points git at `.githooks/`: pre-commit checks formatting and
+lint, pre-push runs `npm run ci`. There is no hosted CI yet.
 
 Agents: see CLAUDE.md. Claude Code hooks in `.claude/` run lint and typecheck
 after edits, `npm run ci` before a task is reported done, and ask the owner

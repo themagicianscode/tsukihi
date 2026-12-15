@@ -1,0 +1,6 @@
+#!/bin/sh
+# Fast checks before each commit (a few seconds): formatting, then the lint rules.
+# Fix formatting with `npm run format`. Installed by `npm install` (scripts/install-git-hooks.js).
+set -e
+npm run --silent format:check
+npm run --silent lint
