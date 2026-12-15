@@ -24,6 +24,8 @@ change.
 
 - `npm run ci` must pass before you report done or push. There is no
   hosted CI. The Stop hook and the git pre-push hook run it.
+- Run `/finish` before you report a change done. Run `/add-check` when a
+  mistake comes back.
 - Every check names its fix. Read the message, fix the cause, run again.
 
 ## Guard files
