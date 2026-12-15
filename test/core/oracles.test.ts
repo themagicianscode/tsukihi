@@ -16,7 +16,7 @@ import {
     type TimeZone,
     type WallTime,
 } from "../../src/core/index.ts";
-import { readEvent, winterMarket } from "./helpers.ts";
+import { readEvent, tz, winterMarket } from "./helpers.ts";
 import { dates, instants, wallTimes, zones } from "./arbitraries.ts";
 
 const NOW = Date.parse("2026-12-15T11:00:00Z") as Instant;
@@ -126,6 +126,9 @@ describe(".ics files read back with ical.js", () => {
                         },
                         { now: NOW, disambiguation: "compatible" },
                     );
+                    // Across a backward DST change both ends can resolve to the earlier
+                    // pass, so the end lands before the start. toICS rightly refuses that.
+                    if (!result.ok && result.problem === "end-before-start") return;
                     if (!result.ok) throw new Error(result.problem);
                     const event = readEvent(result.ics);
                     expect([event.summary, event.description, event.location]).toEqual([
@@ -138,7 +141,20 @@ describe(".ics files read back with ical.js", () => {
                     expect(event.startDate.toUnixTime() * 1000).toBe(back);
                 },
             ),
-            { numRuns: 1000 },
+            {
+                numRuns: 1000,
+                // Codex's case: 02:50 and 02:10 Warsaw wall times, both in the repeated hour.
+                examples: [
+                    [
+                        "xx",
+                        "xx",
+                        "xx",
+                        Date.parse("2026-10-25T00:50:00Z") as Instant,
+                        20,
+                        tz("Europe/Warsaw"),
+                    ],
+                ],
+            },
         );
     });
 });
