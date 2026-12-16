@@ -24,6 +24,8 @@ const LOCALES = [
     "ja-JP-u-hc-h11",
     "zh-SG",
     "ar-EG",
+    // Every numbering system Intl knows, through one locale each.
+    ...Intl.supportedValuesOf("numberingSystem").map((nu) => `zh-CN-u-nu-${nu}`),
 ];
 
 /** What Intl writes for a date in the locale, with a Gregorian year. */

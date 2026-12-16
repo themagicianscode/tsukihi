@@ -64,6 +64,7 @@ const DATE = /^(\D*)(\d+)(\D+)(\d+)(\D+)(\d+)(\D*)$/;
 const TIME = /^(\D*)(\d{1,2})(?:(\D+)(\d{1,2}))?(\D*)$/;
 const OTHER_DIGIT = /(?![0-9])\p{Nd}/gu;
 const DIGIT = /\p{Nd}/u;
+const HANIDEC = "〇一二三四五六七八九";
 const YEAR_FIRST: readonly DateField[] = ["year", "month", "day"];
 const NOT_PARSED = { ok: false, problem: { kind: "format" } } as const;
 
@@ -212,7 +213,11 @@ function clean(text: string): string {
 
 /** Replaces each decimal digit from another script with 0 to 9. */
 function toAsciiDigits(text: string): string {
-    return text.replace(OTHER_DIGIT, (digit) => {
+    // Chinese positional digits (Intl "hanidec") aren't Unicode decimal digits.
+    const hanidec = text.replace(/[〇一二三四五六七八九]/gu, (digit) =>
+        String(HANIDEC.indexOf(digit)),
+    );
+    return hanidec.replace(OTHER_DIGIT, (digit) => {
         const code = digit.codePointAt(0) ?? 0;
         // Unicode keeps decimal digits in runs of ten, zero first, and some
         // runs sit next to each other (mathematical digits). So the value is
