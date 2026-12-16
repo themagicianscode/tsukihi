@@ -144,11 +144,7 @@ function nextRange(state: RangeState, event: PickerEvent, config: PickerConfig):
         case "CLEAR":
             return { ...state, committed: null, view: { ...view, draft: EMPTY, problem: null } };
         case "DONE":
-            return {
-                committed: draftRange(view.draft) ?? state.committed,
-                mode: "range",
-                view: null,
-            };
+            return doneRange(state, view, config);
         case "PICK":
             return pickRange(state, view, event.day, config);
         case "HOVER":
@@ -168,6 +164,18 @@ function setRange(state: RangeState, range: DateRange, config: PickerConfig): Ra
     const draft: RangeDraft = { kind: "complete", range };
     const view = state.view && { focus: range.start, draft, problem: null };
     return { ...state, committed: range, view };
+}
+
+/**
+ * Commits a complete draft and closes. The constraints can change while the
+ * sheet is open (new disabled days), so the draft is checked again here.
+ */
+function doneRange(state: RangeState, view: RangeView, config: PickerConfig): RangeState {
+    const range = draftRange(view.draft);
+    if (range === null) return { ...state, view: null };
+    const check = checkRange(range, config.constraints);
+    if (!check.ok) return { ...state, view: { ...view, problem: check.problem } };
+    return { ...state, committed: range, view: null };
 }
 
 function draftRange(draft: RangeDraft): DateRange | null {

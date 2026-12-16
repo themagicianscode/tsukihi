@@ -116,13 +116,15 @@ exists). The types keep some rules true without a test:
   while a range waits for its end.
 
 `DONE` before a range is complete closes the picker and keeps the committed
-value.
+value. `DONE` checks the picked days against the current constraints again,
+because `min`, `max` or the disabled days can change while the picker is
+open. If the check fails, the picker stays open and shows the problem.
 
 In date-time mode, `PANEL(grid / time / zones)` moves focus between the
 grid, the time field and the zone list (only with the zone selector on). `TIME(time)` sets the time. `DONE` refuses with a problem
 and stays open when it can't commit:
 
-- `no-day`: no day picked yet.
+- `no-day`: no day picked yet, or the picked day is no longer selectable.
 - `no-time`: no time set yet.
 - `skipped-time`: the clocks skip that time in that zone (daylight saving).
   A repeated time commits: the code that turns it into an instant picks a

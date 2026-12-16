@@ -88,7 +88,7 @@ function zonedFieldText({ date, time }: ZonedDateTime, locale: Locale): string {
 export function headerText(focus: ISODate, locale: Locale): HeaderText {
     const at = utcMs(focus);
     const format = (options: Intl.DateTimeFormatOptions) =>
-        formatter(locale, { ...UTC_FORMAT, ...options });
+        formatter(locale, { ...UTC_FORMAT, calendar: "gregory", ...options });
     const order = format({ year: "numeric", month: "long" })
         .formatToParts(at)
         .map((p) => p.type);
@@ -104,7 +104,7 @@ export function headerText(focus: ISODate, locale: Locale): HeaderText {
 /** The day number in the locale's digits, and the full date for screen readers. */
 export function dayWords(locale: Locale): (date: ISODate) => { label: string; name: string } {
     const digits = new Intl.NumberFormat(locale, { useGrouping: false });
-    const full = formatter(locale, { ...UTC_FORMAT, dateStyle: "full" });
+    const full = formatter(locale, { ...UTC_FORMAT, calendar: "gregory", dateStyle: "full" });
     return (date) => ({ label: digits.format(toParts(date).day), name: full.format(utcMs(date)) });
 }
 

@@ -214,3 +214,16 @@ describe("picker: typed values", () => {
         expect(run(single, [{ type: "SET_RANGE", range: stay }])).toBe(single);
     });
 });
+
+describe("picker: constraints that change while open", () => {
+    it("refuses DONE on a draft that now spans a disabled day", () => {
+        const open = run(rangePicker(), [OPEN, pick("2026-12-10"), pick("2026-12-12")], phone);
+        const stricter = {
+            ...phone,
+            constraints: { ...phone.constraints, disabled: new Set([d("2026-12-11")]) },
+        };
+        const state = runPicker(open, [{ type: "DONE" }], stricter);
+        expect(state.committed).toBeNull();
+        expect(rangeView(state).problem).toBe("disabled-inside");
+    });
+});

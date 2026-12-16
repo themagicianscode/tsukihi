@@ -57,7 +57,7 @@ export function nextDateTime(
     const { view } = state;
     if (event.type === "SET_DATETIME") return setDateTime(state, event.value, config);
     if (view === null) return event.type === "OPEN" ? openDateTime(state, config) : state;
-    if (event.type === "DONE") return done(state, view);
+    if (event.type === "DONE") return done(state, view, config);
     const changes = event.type === "CLEAR" ? CLEARED : editOf(state, view, event, config);
     if (changes === null) return state;
     const committed = event.type === "CLEAR" ? null : state.committed;
@@ -122,15 +122,21 @@ function setDateTime(
     return { ...state, committed: value, view: shown };
 }
 
-function done(state: DateTimeState, view: DateTimeView): DateTimeState {
-    const result = commitOf(view);
+function done(state: DateTimeState, view: DateTimeView, config: PickerConfig): DateTimeState {
+    const result = commitOf(view, config);
     if (typeof result === "string") return { ...state, view: { ...view, problem: result } };
     return { ...state, committed: result, view: null };
 }
 
-/** The value `DONE` commits, or why it can't. */
-function commitOf({ date, time, timeZone }: DateTimeView): ZonedDateTime | DateTimeProblem {
-    if (date === null) return "no-day";
+/**
+ * The value `DONE` commits, or why it can't. A day that stopped being
+ * allowed since it was picked (new disabled days) counts as no day.
+ */
+function commitOf(
+    { date, time, timeZone }: DateTimeView,
+    config: PickerConfig,
+): ZonedDateTime | DateTimeProblem {
+    if (date === null || !isSelectable(date, config.constraints)) return "no-day";
     if (time === null) return "no-time";
     const zoned = { date, time, timeZone };
     return wallTimeExists(zoned) ? zoned : "skipped-time";

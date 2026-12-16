@@ -20,6 +20,25 @@ function mount(attrs: Readonly<Record<string, string>>): KoyomiPicker {
     return picker;
 }
 
+const mountWarsaw = (): KoyomiPicker =>
+    mount({
+        mode: "datetime",
+        value: "2031-03-10T09:00[Europe/Warsaw]",
+        "time-zone": "Europe/Warsaw",
+        locale: "en-GB",
+    });
+
+/** A single-date picker inside a disabled fieldset, once it shows as disabled. */
+async function mountDisabled(): Promise<KoyomiPicker> {
+    const picker = mount({ value: "2031-03-10", locale: "en-GB" });
+    const fieldset = document.createElement("fieldset");
+    picker.closest("form")?.append(fieldset);
+    fieldset.append(picker);
+    fieldset.disabled = true;
+    await expect.poll(() => part(picker, "input", HTMLInputElement).disabled).toBe(true);
+    return picker;
+}
+
 function part<T extends Element>(picker: KoyomiPicker, selector: string, type: new () => T): T {
     const node = picker.shadowRoot?.querySelector(selector);
     if (!(node instanceof type)) throw new Error(`no ${selector}`);
@@ -104,12 +123,7 @@ describe("koyomi-picker", () => {
     });
 
     it("commits a date and time on Done, in the picker's zone", async () => {
-        const picker = mount({
-            mode: "datetime",
-            value: "2031-03-10T09:00[Europe/Warsaw]",
-            "time-zone": "Europe/Warsaw",
-            locale: "en-GB",
-        });
+        const picker = mountWarsaw();
         expect(part(picker, "input", HTMLInputElement).value).toBe("10/03/2031, 09:00");
         await open(picker);
         await userEvent.keyboard("{ArrowRight}{Enter}");
@@ -147,12 +161,7 @@ describe("koyomi-picker", () => {
     });
 
     it("commits with Enter in the time field, and Clear empties the time too", async () => {
-        const picker = mount({
-            mode: "datetime",
-            value: "2031-03-10T09:00[Europe/Warsaw]",
-            "time-zone": "Europe/Warsaw",
-            locale: "en-GB",
-        });
+        const picker = mountWarsaw();
         await open(picker);
         await userEvent.click(part(picker, "[data-action='CLEAR']", HTMLButtonElement));
         const time = part(picker, ".time-field input", HTMLInputElement);
@@ -186,12 +195,7 @@ describe("koyomi-picker", () => {
     });
 
     it("can't be used inside a disabled fieldset", async () => {
-        const picker = mount({ value: "2031-03-10", locale: "en-GB" });
-        const fieldset = document.createElement("fieldset");
-        picker.closest("form")?.append(fieldset);
-        fieldset.append(picker);
-        fieldset.disabled = true;
-        await expect.poll(() => part(picker, "input", HTMLInputElement).disabled).toBe(true);
+        const picker = await mountDisabled();
         expect(part(picker, "button[aria-label='Open calendar']", HTMLButtonElement).disabled).toBe(
             true,
         );
@@ -206,5 +210,45 @@ describe("koyomi-picker", () => {
             "Add the end date.",
         );
         expect(picker.value).toBe("2031-03-10/2031-03-12");
+    });
+
+    it("keeps the panel open when Done is pressed with a time that doesn't parse", async () => {
+        const picker = mountWarsaw();
+        await open(picker);
+        await userEvent.keyboard("{ArrowRight}{Enter}");
+        await userEvent.fill(part(picker, ".time-field input", HTMLInputElement), "25:00");
+        await userEvent.click(part(picker, "[data-action='DONE']", HTMLButtonElement));
+        expect(panelOpen(picker)).toBe(true);
+        expect(picker.value).toBe("2031-03-10T09:00[Europe/Warsaw]");
+    });
+
+    it("changes the month from the time field of a date-time picker", async () => {
+        const picker = mount({ mode: "datetime", value: "2031-03-10T09:00[UTC]", locale: "en-GB" });
+        await open(picker);
+        await userEvent.click(part(picker, ".time-field input", HTMLInputElement));
+        await userEvent.click(part(picker, "[data-move='month-next']", HTMLButtonElement));
+        expect(part(picker, ".title", HTMLElement).textContent).toBe("April 2031");
+    });
+
+    it("stays disabled when a new mode rebuilds it", async () => {
+        const picker = await mountDisabled();
+        picker.setAttribute("mode", "range");
+        for (const input of picker.shadowRoot?.querySelectorAll("input") ?? []) {
+            expect(input.disabled).toBe(true);
+        }
+    });
+
+    it("reads the mode attribute for a value set before connecting", async () => {
+        const picker = document.createElement("koyomi-picker");
+        picker.setAttribute("mode", "range");
+        picker.value = "2031-03-10/2031-03-12";
+        document.body.append(picker);
+        expect(picker.value).toBe("2031-03-10/2031-03-12");
+    });
+
+    it("shows Gregorian months in locales with another default calendar", async () => {
+        const picker = mount({ value: "2031-03-10", locale: "fa-IR" });
+        await open(picker);
+        expect(part(picker, ".title", HTMLElement).textContent).toContain("۲۰۳۱");
     });
 });

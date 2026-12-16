@@ -156,3 +156,13 @@ describe("picker: typed date and time", () => {
         expect(run(start, [set("2026-02-28", "10:00")])).toBe(start);
     });
 });
+
+describe("picker: date-time constraints that change while open", () => {
+    it("refuses DONE on a picked day that is now disabled", () => {
+        const open = run(dateTimePicker(warsaw, false), [OPEN, pick("2026-03-28"), time("18:30")]);
+        const stricter = { ...config, constraints: { disabled: new Set([d("2026-03-28")]) } };
+        const state = runPicker(open, [DONE], stricter);
+        expect(state.committed).toBeNull();
+        expect(view(state).problem).toBe("no-day");
+    });
+});

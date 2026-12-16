@@ -1,6 +1,5 @@
 import {
     nextPicker,
-    parseDate,
     parseTypedTime,
     textDirection,
     type DateConstraints,
@@ -13,6 +12,7 @@ import { gridKey } from "./keys.ts";
 import { timeMessage } from "./messages.ts";
 import { dayOf, focusKey, showMessage, type FieldParts } from "./parts.ts";
 import { buildDom, type PickerHandlers } from "./picker-dom.ts";
+import { clickEvents, disableControls, panelOf, timeOf } from "./panel-events.ts";
 import { fieldTexts, timeText } from "./picker-text.ts";
 import { fillFrame, panelFrame, panelParts, type PanelFrame } from "./render.ts";
 import { ATTRIBUTES, configOf, readSettings, stateOf, type Settings } from "./settings.ts";
@@ -41,6 +41,8 @@ export class KoyomiPicker extends HTMLElement {
     #time: FieldParts | null = null;
     #frame: PanelFrame = panelFrame(null);
     #disabled: DateConstraints["disabled"];
+    /** Whether a disabled fieldset or form disables the element. */
+    #formDisabled = false;
     /** Whether the value changed since the value attribute set it. */
     #dirty = false;
 
@@ -75,6 +77,8 @@ export class KoyomiPicker extends HTMLElement {
     }
 
     set value(text: string) {
+        // Attribute changes aren't built while detached, so read the mode now.
+        if (!this.isConnected) this.#settings = readSettings(this);
         this.#dirty = true;
         this.#replace(stateOf(this.#settings, text));
     }
@@ -95,10 +99,9 @@ export class KoyomiPicker extends HTMLElement {
     }
 
     formDisabledCallback(disabled: boolean): void {
+        this.#formDisabled = disabled;
         if (disabled && this.#panel.matches(":popover-open")) this.#panel.hidePopover();
-        for (const control of this.#root.querySelectorAll("input, button")) {
-            control.toggleAttribute("disabled", disabled);
-        }
+        disableControls(this.#root, disabled);
     }
 
     #config(): PickerConfig {
@@ -115,6 +118,7 @@ export class KoyomiPicker extends HTMLElement {
         this.#time = dom.time;
         this.#frame = dom.frame;
         this.#root.replaceChildren(dom.row, this.#panel);
+        disableControls(this.#root, this.#formDisabled);
         if (this.dir === "") this.dir = textDirection(this.#settings.locale);
         const same = before === this.#settings.mode;
         this.#replace(stateOf(this.#settings, same ? kept : (this.getAttribute("value") ?? "")));
@@ -201,17 +205,15 @@ export class KoyomiPicker extends HTMLElement {
     }
 
     #onPanelClick(e: Event): void {
-        const target = e.target instanceof Element ? e.target.closest("button") : null;
-        const { date, move, action } = target?.dataset ?? {};
-        if (date !== undefined) this.#pickDay(date);
-        else if (move === "month-prev" || move === "month-next")
-            this.#dispatch({ type: "MOVE", move });
-        else if (action === "CLEAR" || action === "DONE") this.#dispatch({ type: action });
+        const events = clickEvents(e.target, this.#state);
+        // Done with time text that doesn't parse shows the time's message instead.
+        if (events.some((event) => event.type === "DONE") && !this.#timeReady()) return;
+        for (const event of events) this.#dispatch(event);
     }
 
-    #pickDay(text: string): void {
-        const day = parseDate(text);
-        if (day !== null) this.#dispatch({ type: "PICK", day });
+    /** Whether the time field is empty or holds a time that parses (and was sent). */
+    #timeReady(): boolean {
+        return this.#time === null || this.#time.input.value.trim() === "" || this.#onTimeTyped();
     }
 
     #onHover(e: PointerEvent): void {
@@ -277,21 +279,4 @@ export class KoyomiPicker extends HTMLElement {
         if (typed.ok) this.#dispatch({ type: "TIME", time: typed.value });
         return typed.ok;
     }
-}
-
-/**
- * The date-time panel that `target` belongs to. Focus on a button (Done, the
- * month arrows) changes no panel, so a click doesn't re-render under it.
- */
-function panelOf(
-    target: EventTarget | null,
-    time: HTMLInputElement | null,
-): "grid" | "time" | null {
-    if (target !== null && target === time) return "time";
-    return target instanceof HTMLElement && target.classList.contains("day") ? "grid" : null;
-}
-
-/** The time an open date-time picker shows, to know when the time field needs new text. */
-function timeOf(state: PickerState): string | null {
-    return state.mode === "datetime" ? (state.view?.time ?? null) : null;
 }
