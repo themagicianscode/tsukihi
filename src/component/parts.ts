@@ -1,6 +1,7 @@
 import { parseDate, type ISODate } from "../core/index.ts";
 import type { DayCellModel } from "./day-look.ts";
 import { el, icon } from "./dom.ts";
+import { ZONE_WORDS } from "./messages.ts";
 
 // The reusable parts, one per component in the Paper file (CalendarHeader,
 // MonthGrid, DayCell, IconButton, Button, Field, TimeField, ZoneLabel). Each
@@ -12,6 +13,8 @@ export const ICONS = {
     next: "M10 6l6 6-6 6",
     calendar:
         "M5.5 5.5h13a1.5 1.5 0 0 1 1.5 1.5v11a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18V7a1.5 1.5 0 0 1 1.5-1.5zM4 10h16M8.5 3.5v4M15.5 3.5v4",
+    check: "M5 12.5l4.5 4.5L19 7.5",
+    search: "M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13zM15.5 15.5L20 20",
     globe: "M4 12a8 8 0 1 0 16 0a8 8 0 1 0-16 0zM4 12h16M12 4c2.4 2.2 3.5 5 3.5 8s-1.1 5.8-3.5 8c-2.4-2.2-3.5-5-3.5-8s1.1-5.8 3.5-8z",
 } as const;
 
@@ -141,15 +144,27 @@ export interface ZoneText {
     readonly zone: string;
 }
 
-/** ZoneLabel: the city, the offset and the IANA name of the value's zone. */
-export function zoneLabel(text: ZoneText): HTMLElement {
+/**
+ * ZoneLabel: the city, the offset and the IANA name of the value's zone,
+ * with a globe button that opens the zone list when the selector is on.
+ */
+export function zoneLabel(text: ZoneText, selector: boolean): HTMLElement {
     const cityRow = el(
         "span",
         { class: "zone-city-row" },
         el("span", { class: "zone-city" }, text.city),
         el("span", { class: "zone-offset" }, text.offset),
     );
-    return el("div", { class: "zone" }, cityRow, el("span", { class: "zone-id" }, text.zone));
+    const names = el(
+        "div",
+        { class: "zone" },
+        cityRow,
+        el("span", { class: "zone-id" }, text.zone),
+    );
+    if (!selector) return names;
+    const globe = iconButton("globe", ZONE_WORDS.open);
+    globe.dataset["panel"] = "zones";
+    return el("div", { class: "zone-label" }, names, globe);
 }
 
 /** Shows `text` under a field as an error, or clears it with `null`. */
@@ -173,7 +188,8 @@ export function dayOf(target: EventTarget | null): ISODate | null {
 export function focusKey(active: Element | null): string | null {
     if (!(active instanceof HTMLElement)) return null;
     if (active.classList.contains("day")) return ".day[tabindex='0']";
-    const { move, action } = active.dataset;
+    const { move, action, panel } = active.dataset;
     if (move !== undefined) return `[data-move='${move}']`;
+    if (panel !== undefined) return `[data-panel='${panel}']`;
     return action === undefined ? null : `[data-action='${action}']`;
 }
