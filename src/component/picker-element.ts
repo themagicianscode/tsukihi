@@ -45,6 +45,12 @@ export class KoyomiPicker extends HTMLElement {
     #formDisabled = false;
     /** Whether the value changed since the value attribute set it. */
     #dirty = false;
+    /** Attributes changed while detached. */
+    #stale = false;
+    /** The dir set from the locale, not by the page. */
+    #autoDir = "";
+    /** Untouched time text keeps the exact time (seconds too). */
+    #timeShown = "";
 
     constructor() {
         super();
@@ -63,12 +69,14 @@ export class KoyomiPicker extends HTMLElement {
     }
 
     connectedCallback(): void {
-        if (this.#fields.length === 0) this.#build();
+        if (this.#fields.length === 0 || this.#stale) this.#build();
     }
 
     attributeChangedCallback(name: string): void {
         // Like an input, the value attribute only sets the value until the user or a script changes it.
-        if (this.isConnected && !(name === "value" && this.#dirty)) this.#build();
+        if (name === "value" && this.#dirty) return;
+        if (this.isConnected) this.#build();
+        else this.#stale = this.#fields.length > 0;
     }
 
     /** The committed value as text: `2026-12-24`, `2026-12-24/2026-12-28` or `2026-12-24T18:00[Europe/Warsaw]`. */
@@ -119,7 +127,11 @@ export class KoyomiPicker extends HTMLElement {
         this.#frame = dom.frame;
         this.#root.replaceChildren(dom.row, this.#panel);
         disableControls(this.#root, this.#formDisabled);
-        if (this.dir === "") this.dir = textDirection(this.#settings.locale);
+        this.#stale = false;
+        if (this.dir === "" || this.dir === this.#autoDir) {
+            this.#autoDir = textDirection(this.#settings.locale);
+            this.dir = this.#autoDir;
+        }
         const same = before === this.#settings.mode;
         this.#replace(stateOf(this.#settings, same ? kept : (this.getAttribute("value") ?? "")));
     }
@@ -175,7 +187,8 @@ export class KoyomiPicker extends HTMLElement {
     #fillTime(): void {
         if (this.#time === null || this.#state.mode !== "datetime") return;
         const time = this.#state.view?.time;
-        this.#time.input.value = time ? timeText(time, this.#settings.locale) : "";
+        this.#timeShown = time ? timeText(time, this.#settings.locale) : "";
+        this.#time.input.value = this.#timeShown;
         showMessage(this.#time, null);
     }
 
@@ -274,6 +287,7 @@ export class KoyomiPicker extends HTMLElement {
     /** Sends the typed time. Returns whether it parsed. */
     #onTimeTyped(): boolean {
         if (this.#time === null) return false;
+        if (this.#time.input.value === this.#timeShown && this.#timeShown !== "") return true;
         const typed = parseTypedTime(this.#time.input.value, this.#settings.words);
         showMessage(this.#time, typed.ok ? null : timeMessage(typed.problem));
         if (typed.ok) this.#dispatch({ type: "TIME", time: typed.value });

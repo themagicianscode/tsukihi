@@ -251,4 +251,38 @@ describe("koyomi-picker", () => {
         await open(picker);
         expect(part(picker, ".title", HTMLElement).textContent).toContain("۲۰۳۱");
     });
+
+    it("follows a new locale's direction unless the page set one", async () => {
+        const picker = mount({ value: "2031-03-10", locale: "en-GB" });
+        expect(picker.dir).toBe("ltr");
+        picker.setAttribute("locale", "ar-EG");
+        expect(picker.matches(":dir(rtl)")).toBe(true);
+        picker.dir = "ltr";
+        picker.setAttribute("locale", "he-IL");
+        expect(picker.dir).toBe("ltr");
+    });
+
+    it("applies attribute changes made while detached when it connects again", async () => {
+        const picker = mount({ value: "2031-03-10", locale: "en-GB" });
+        picker.remove();
+        picker.setAttribute("mode", "range");
+        document.body.append(picker);
+        expect(picker.shadowRoot?.querySelectorAll(".field input")).toHaveLength(2);
+    });
+
+    it("keeps the seconds of a time when Done confirms it untouched", async () => {
+        const picker = mount({
+            mode: "datetime",
+            value: "2031-03-10T09:15:42[Europe/Warsaw]",
+            "time-zone": "Europe/Warsaw",
+            locale: "en-GB",
+        });
+        const changes: string[] = [];
+        picker.addEventListener("change", () => changes.push(picker.value));
+        await open(picker);
+        await userEvent.click(part(picker, "[data-action='DONE']", HTMLButtonElement));
+        expect(panelOpen(picker)).toBe(false);
+        expect(picker.value).toBe("2031-03-10T09:15:42[Europe/Warsaw]");
+        expect(changes).toEqual([]);
+    });
 });
