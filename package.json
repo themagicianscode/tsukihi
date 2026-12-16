@@ -11,8 +11,8 @@
             "default": "./dist/core/index.js"
         },
         "./component": {
-            "types": "./dist/component/env.d.ts",
-            "default": "./dist/component/env.js"
+            "types": "./dist/component/index.d.ts",
+            "default": "./dist/component/index.js"
         }
     },
     "files": [
@@ -27,12 +27,13 @@
         "lint:prose": "node scripts/lint-prose.js",
         "test": "vitest run",
         "test:zones": "node scripts/test-in-zones.js",
+        "test:browser": "vitest run --project browser",
         "test:watch": "vitest",
         "build": "tsc -p tsconfig.core.json && tsc -p tsconfig.component.json",
         "size": "node scripts/size.js",
         "check:deps": "node scripts/check-no-runtime-deps.js",
         "check:hooks": "node .claude/hooks/guard-files.mjs --self-test && node .claude/hooks/block-hook-bypass.mjs --self-test",
-        "ci": "npm run check:deps && npm run check:hooks && npm run check:commits && npm run format:check && npm run tokens:check && npm run lint && npm run lint:prose && npm run deadcode && npm run dupes && npm run typecheck && npm run test:zones && npm run test:count && npm run build && npm run api:check && npm run size",
+        "ci": "npm run check:deps && npm run check:hooks && npm run check:commits && npm run format:check && npm run tokens:check && npm run lint && npm run lint:prose && npm run deadcode && npm run dupes && npm run typecheck && npm run test:zones && npm run test:browser && npm run test:count && npm run build && npm run api:check && npm run size",
         "format": "biome format --write",
         "format:check": "biome format",
         "prepare": "node scripts/install-git-hooks.js",
@@ -51,10 +52,12 @@
         "@biomejs/biome": "2.6.11",
         "@stryker-mutator/core": "10.1.1",
         "@stryker-mutator/vitest-runner": "10.1.1",
+        "@vitest/browser-playwright": "5.1.2",
         "fast-check": "4.11.0",
         "ical.js": "2.2.1",
         "jscpd": "5.4.3",
         "knip": "6.56.0",
+        "playwright": "1.63.0",
         "temporal-polyfill": "1.0.9",
         "typescript": "7.0.2",
         "vitest": "5.1.2"

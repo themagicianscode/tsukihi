@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Koyomi demo</title>
+    <style>
+        body { font-family: system-ui, sans-serif; margin: 32px; max-width: 760px; line-height: 1.5; }
+        section { margin-block: 40px; }
+        output { display: block; margin-top: 8px; font-family: ui-monospace, monospace; font-size: 14px; }
+    </style>
+    <script type="module" src="../dist/component/index.js"></script>
+</head>
+<body>
+    <h1>Koyomi</h1>
+    <p>Build first with <code>npm run build</code>, then serve the repository root.</p>
+    <form id="booking">
+        <section>
+            <h2>Single date</h2>
+            <koyomi-picker name="day" label="Delivery day" min="2026-12-15"></koyomi-picker>
+        </section>
+        <section>
+            <h2>Range</h2>
+            <koyomi-picker name="stay" mode="range" label="Arrival" end-label="Departure"
+                value="2026-12-24/2026-12-28"></koyomi-picker>
+        </section>
+        <section>
+            <h2>Date and time</h2>
+            <koyomi-picker name="starts" mode="datetime" label="Winter market starts"
+                time-zone="Europe/Warsaw" value="2026-12-24T18:00[Europe/Warsaw]"></koyomi-picker>
+        </section>
+        <section lang="ar-EG">
+            <h2>Arabic (right to left)</h2>
+            <koyomi-picker name="arabic" mode="range" label="الوصول" end-label="المغادرة"></koyomi-picker>
+        </section>
+        <section lang="ja">
+            <h2>Japanese</h2>
+            <koyomi-picker name="japanese" mode="datetime" label="開始" time-zone="Asia/Tokyo"></koyomi-picker>
+        </section>
+        <button type="submit">Show form data</button>
+        <output id="result"></output>
+    </form>
+    <script type="module">
+        const form = document.getElementById("booking");
+        form.addEventListener("submit", (event) => {
+            event.preventDefault();
+            const data = Object.fromEntries(new FormData(form));
+            document.getElementById("result").textContent = JSON.stringify(data);
+        });
+    </script>
+</body>
+</html>
