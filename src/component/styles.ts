@@ -15,6 +15,8 @@ export const pickerCss: string = `
 }
 :host([hidden]) { display: none; }
 * { box-sizing: border-box; }
+/* Squircle corners, as in Paper. Browsers without corner-shape keep plain rounded corners. */
+.box, .icon-button, .panel, .day, .zone-option, .button { corner-shape: squircle; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 svg { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
 
@@ -26,7 +28,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: roun
     padding-inline: 14px 2px;
     background: var(--koyomi-color-surface);
     border: 1.5px solid var(--koyomi-color-hairline);
-    border-radius: var(--koyomi-radius-popover);
+    border-radius: var(--koyomi-radius-control);
 }
 .box:focus-within { border-color: var(--koyomi-color-ink); box-shadow: 0 0 0 3px var(--koyomi-color-accent-soft); }
 .input {
@@ -155,7 +157,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: roun
 .footer { display: flex; align-items: center; justify-content: space-between; gap: var(--koyomi-spacing-2); padding-top: var(--koyomi-spacing-3); border-top: 1px solid var(--koyomi-color-hairline); }
 .footer:empty { display: none; }
 .button {
-    height: var(--koyomi-spacing-cell); padding-inline: 18px; border-radius: var(--koyomi-radius-popover);
+    height: var(--koyomi-spacing-cell); padding-inline: 18px; border-radius: var(--koyomi-radius-control);
     font-weight: var(--koyomi-font-weight-semibold); line-height: var(--koyomi-leading-body);
 }
 .button.primary { background: var(--koyomi-color-ink); color: var(--koyomi-color-surface); }
