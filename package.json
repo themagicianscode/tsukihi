@@ -4,7 +4,9 @@
     "private": true,
     "description": "A modular almanac for web interfaces: date, range and date-time pickers with time zones and calendar exports, with zero runtime dependencies.",
     "type": "module",
-    "sideEffects": false,
+    "sideEffects": [
+        "./dist/component/index.js"
+    ],
     "exports": {
         "./core": {
             "types": "./dist/core/index.d.ts",

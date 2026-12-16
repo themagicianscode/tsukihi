@@ -67,6 +67,20 @@ export declare function rangeMessage(problem: RangeProblem, constraints: DateCon
 /** Why Done didn't commit a date and time, as a sentence. */
 export declare function dateTimeMessage(problem: DateTimeProblem): string;
 
+// component/panel-events.d.ts
+import { type PickerEvent, type PickerState } from "../core/index.ts";
+/** The events for a click on the panel: a day, a month arrow, Clear or Done. */
+export declare function clickEvents(target: EventTarget | null, state: PickerState): readonly PickerEvent[];
+/**
+ * The date-time panel that `target` belongs to. Focus on a button (Done, the
+ * month arrows) changes no panel, so a click doesn't re-render under it.
+ */
+export declare function panelOf(target: EventTarget | null, time: HTMLInputElement | null): "grid" | "time" | null;
+/** The time an open date-time picker shows, to know when the time field needs new text. */
+export declare function timeOf(state: PickerState): string | null;
+/** Disables or enables every input and button in `root` (a disabled fieldset or form). */
+export declare function disableControls(root: ParentNode, disabled: boolean): void;
+
 // component/parts.d.ts
 import { type ISODate } from "../core/index.ts";
 import type { DayCellModel } from "./day-look.ts";
