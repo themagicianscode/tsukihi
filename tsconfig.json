@@ -3,7 +3,7 @@
     // checked on their own (tsconfig.core.json, tsconfig.component.json).
     "extends": "./tsconfig.base.json",
     "compilerOptions": {
-        "lib": ["es2023", "dom", "dom.iterable"]
+        "lib": ["es2023", "esnext.temporal", "dom", "dom.iterable"]
     },
     "include": ["src", "test"]
 }

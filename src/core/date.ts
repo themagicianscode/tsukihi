@@ -11,9 +11,7 @@ export interface DateParts {
 
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 
-/** First and last day numbers that fit in years 0001 to 9999. */
-const MIN_DAY = daysFromCivil(1, 1, 1);
-const MAX_DAY = daysFromCivil(9999, 12, 31);
+const EPOCH = Temporal.PlainDate.from("1970-01-01");
 
 /** Whether `year` is a leap year in the Gregorian calendar. */
 export function isLeapYear(year: number): boolean {
@@ -59,14 +57,14 @@ export function toParts(date: ISODate): DateParts {
 
 /** Days since 1970-01-01 (negative before it). Useful for differences. */
 export function toDayNumber(date: ISODate): number {
-    const { year, month, day } = toParts(date);
-    return daysFromCivil(year, month, day);
+    return EPOCH.until(Temporal.PlainDate.from(date)).days;
 }
 
 /** The date for a day number, or `null` outside years 0001 to 9999. */
 export function fromDayNumber(dayNumber: number): ISODate | null {
-    if (!Number.isInteger(dayNumber) || dayNumber < MIN_DAY || dayNumber > MAX_DAY) return null;
-    return fromParts(civilFromDays(dayNumber));
+    // A safe bound well past year 9999 either way, so `add` never throws.
+    if (!Number.isInteger(dayNumber) || Math.abs(dayNumber) > 3_000_000) return null;
+    return fromPlain(EPOCH.add({ days: dayNumber }));
 }
 
 /** Adds (or with a negative count, subtracts) whole days. `null` if out of range. */
@@ -79,13 +77,8 @@ export function addDays(date: ISODate, days: number): ISODate | null {
  * 2026-01-31 plus one month is 2026-02-28. `null` if out of range.
  */
 export function addMonths(date: ISODate, months: number): ISODate | null {
-    if (!Number.isInteger(months)) return null;
-    const { year, month, day } = toParts(date);
-    const index = year * 12 + (month - 1) + months;
-    const y = Math.floor(index / 12);
-    const m = index - y * 12 + 1;
-    if (y < 1 || y > 9999) return null;
-    return fromParts({ year: y, month: m, day: Math.min(day, daysInMonth(y, m)) });
+    if (!Number.isInteger(months) || Math.abs(months) > 120_000) return null;
+    return fromPlain(Temporal.PlainDate.from(date).add({ months }));
 }
 
 /** Negative if `a` is before `b`, 0 if equal, positive if after. */
@@ -102,9 +95,7 @@ export function daysBetween(a: ISODate, b: ISODate): number {
 
 /** ISO weekday of a date: 1 = Monday ... 7 = Sunday. */
 export function weekday(date: ISODate): Weekday {
-    // 1970-01-01 was a Thursday (4).
-    const w = (((toDayNumber(date) + 3) % 7) + 7) % 7;
-    return unchecked.weekday(w + 1);
+    return unchecked.weekday(Temporal.PlainDate.from(date).dayOfWeek);
 }
 
 /** Days from the start of the date's week (0 to 6), for weeks that start on `weekStart`. */
@@ -121,29 +112,7 @@ function pad(value: number, width: number): string {
     return String(value).padStart(width, "0");
 }
 
-// Calendar arithmetic after Howard Hinnant's "days_from_civil" and
-// "civil_from_days" (http://howardhinnant.github.io/date_algorithms.html).
-// Pure integer math, so it works for every year without touching Date.
-function daysFromCivil(year: number, month: number, day: number): number {
-    const y = month <= 2 ? year - 1 : year;
-    const era = Math.floor(y / 400);
-    const yoe = y - era * 400;
-    const doy = Math.floor((153 * (month + (month > 2 ? -3 : 9)) + 2) / 5) + day - 1;
-    const doe = yoe * 365 + Math.floor(yoe / 4) - Math.floor(yoe / 100) + doy;
-    return era * 146097 + doe - 719468;
-}
-
-function civilFromDays(days: number): DateParts {
-    const z = days + 719468;
-    const era = Math.floor(z / 146097);
-    const doe = z - era * 146097;
-    const yoe = Math.floor(
-        (doe - Math.floor(doe / 1460) + Math.floor(doe / 36524) - Math.floor(doe / 146096)) / 365,
-    );
-    const doy = doe - (365 * yoe + Math.floor(yoe / 4) - Math.floor(yoe / 100));
-    const mp = Math.floor((5 * doy + 2) / 153);
-    const day = doy - Math.floor((153 * mp + 2) / 5) + 1;
-    const month = mp < 10 ? mp + 3 : mp - 9;
-    const year = yoe + era * 400 + (month <= 2 ? 1 : 0);
-    return { year, month, day };
+/** The ISO date for a Temporal date, or `null` outside years 0001 to 9999. */
+function fromPlain({ year, month, day }: Temporal.PlainDate): ISODate | null {
+    return fromParts({ year, month, day });
 }
