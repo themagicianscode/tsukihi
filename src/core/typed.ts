@@ -195,7 +195,11 @@ function consume(
     while (rest !== "") {
         const word = sorted.find((w) => rest.startsWith(w));
         if (word === undefined) return undefined;
-        if (periods.includes(word)) period = word;
+        if (periods.includes(word)) {
+            // Two AM or PM words ("am pm") are no time.
+            if (period !== null) return undefined;
+            period = word;
+        }
         rest = rest.slice(word.length);
     }
     return period;

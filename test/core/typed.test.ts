@@ -211,7 +211,16 @@ describe("typed times", () => {
     });
 
     it("refuses text that isn't a time", () => {
-        for (const text of ["", "noon", "18:30:00", "6:30 xm", "am 6 pm", "123"])
+        for (const text of [
+            "",
+            "noon",
+            "18:30:00",
+            "6:30 xm",
+            "am 6 pm",
+            "6:30 am pm",
+            "6:30 pmam",
+            "123",
+        ])
             expect(typedTime(text, "en-US")).toEqual({
                 ok: false,
                 problem: { kind: "format" },
