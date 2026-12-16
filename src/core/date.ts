@@ -11,8 +11,6 @@ export interface DateParts {
 
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 
-const EPOCH = Temporal.PlainDate.from("1970-01-01");
-
 /** Whether `year` is a leap year in the Gregorian calendar. */
 export function isLeapYear(year: number): boolean {
     return (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
@@ -57,14 +55,14 @@ export function toParts(date: ISODate): DateParts {
 
 /** Days since 1970-01-01 (negative before it). Useful for differences. */
 export function toDayNumber(date: ISODate): number {
-    return EPOCH.until(Temporal.PlainDate.from(date)).days;
+    return epoch().until(Temporal.PlainDate.from(date)).days;
 }
 
 /** The date for a day number, or `null` outside years 0001 to 9999. */
 export function fromDayNumber(dayNumber: number): ISODate | null {
     // A safe bound well past year 9999 either way, so `add` never throws.
     if (!Number.isInteger(dayNumber) || Math.abs(dayNumber) > 3_000_000) return null;
-    return fromPlain(EPOCH.add({ days: dayNumber }));
+    return fromPlain(epoch().add({ days: dayNumber }));
 }
 
 /** Adds (or with a negative count, subtracts) whole days. `null` if out of range. */
@@ -110,6 +108,12 @@ export function startOfMonth(date: ISODate): ISODate {
 
 function pad(value: number, width: number): string {
     return String(value).padStart(width, "0");
+}
+
+// Built on each call, not when the module loads: importing the core must
+// not throw on an engine without Temporal, so the component can check first.
+function epoch(): Temporal.PlainDate {
+    return new Temporal.PlainDate(1970, 1, 1);
 }
 
 /** The ISO date for a Temporal date, or `null` outside years 0001 to 9999. */
