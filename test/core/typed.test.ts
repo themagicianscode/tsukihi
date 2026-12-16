@@ -11,28 +11,14 @@ import {
 import { dates } from "./arbitraries.ts";
 import { d } from "./helpers.ts";
 
-// The spec's test locales, plus ones whose Intl output has caught the parser
-// out: AM and PM word first (ko), words around the time (bg, mk, es, fr-CA),
-// a non-Gregorian default calendar (th, fa), year-day-month (ky), words
-// between hour and minute (dz).
-const LOCALES = [
-    "en-GB",
-    "en-US",
-    "pl-PL",
-    "de-DE",
-    "ja-JP",
-    "ar-EG",
-    "ar",
-    "ko-KR",
-    "bg-BG",
-    "mk-MK",
-    "es-ES",
-    "fr-CA",
-    "th-TH",
-    "fa-IR",
-    "ky-KG",
-    "dz",
-] as const;
+// About 110 locales, so the round-trip properties meet the ways Intl writes
+// dates and times: AM and PM word first, words around or inside the time,
+// words after the year, non-Gregorian default calendars, year-day-month.
+const LOCALES = (
+    "af am ar ar-EG as az be bg bn bo br bs ca ce cs cy da de dz el en-GB en-IN en-US eo es es-MX et eu fa ff fi fil fo fr fr-CA ga gd gl gu ha" +
+    " he hi hr hsb hu hy id ig is it ja ka kk km kn ko ks ku ky lb lo lt lv mi mk ml mn mr ms mt my nb ne nl nn or pa pl ps pt" +
+    " pt-PT qu rm ro ru sd se si sk sl so sq sr sr-Latn sv sw ta te tg th ti tk to tr tt ug uk ur uz vi wo xh yo yue zh zh-TW zu"
+).split(" ");
 
 function typedDate(text: string, locale: string, constraints: DateConstraints = {}) {
     return parseTypedDate(text, datePattern(locale), constraints);
@@ -86,9 +72,10 @@ describe("date pattern", () => {
 
 describe("time words", () => {
     it("reads the locale's AM and PM words and hour separator, without dots or spaces", () => {
-        expect(timeWords("en-US")).toEqual({ am: "am", pm: "pm", separator: ":" });
-        expect(timeWords("ko-KR")).toEqual({ am: "오전", pm: "오후", separator: ":" });
-        expect(timeWords("fr-CA")).toEqual({ am: "am", pm: "pm", separator: "h" });
+        expect(timeWords("en-US")).toEqual({ am: "am", pm: "pm", separator: ":", plain: "" });
+        expect(timeWords("ko-KR")).toEqual({ am: "오전", pm: "오후", separator: ":", plain: "" });
+        expect(timeWords("fr-CA")).toEqual({ am: "am", pm: "pm", separator: "h", plain: "" });
+        expect(timeWords("hsb").plain).toBe("hodź");
     });
 });
 

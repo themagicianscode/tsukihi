@@ -22,6 +22,8 @@ export interface TimeWords {
     readonly pm: string;
     /** The words between hour and minute, such as "h" in French Canada. */
     readonly separator: string;
+    /** The words around a 24-hour time, such as "hodź" in Upper Sorbian. */
+    readonly plain: string;
 }
 
 /**
@@ -87,20 +89,23 @@ export function datePattern(locale: Locale): DatePattern {
 
 /** The words of the locale's 12-hour times. Read them once per locale, not per keystroke. */
 export function timeWords(locale: Locale): TimeWords {
-    const format = new Intl.DateTimeFormat(locale, {
-        hour: "numeric",
-        minute: "2-digit",
-        hour12: true,
-        timeZone: "UTC",
-    });
-    const parts = (hour: number) =>
-        TIME.exec(clean(format.format(Date.UTC(2026, 0, 1, hour)))) ?? [];
-    const [, amBefore = "", , amSeparator = "", , amAfter = ""] = parts(9);
-    const [, pmBefore = "", , , , pmAfter = ""] = parts(21);
+    const parts = (hour: number, hour12: boolean) => {
+        const format = new Intl.DateTimeFormat(locale, {
+            hour: "numeric",
+            minute: "2-digit",
+            hour12,
+            timeZone: "UTC",
+        });
+        const [, before = "", , separator = "", , after = ""] =
+            TIME.exec(clean(format.format(Date.UTC(2026, 0, 1, hour)))) ?? [];
+        return { words: wordKey(before + after), separator: wordKey(separator) };
+    };
+    const am = parts(9, true);
     return {
-        am: wordKey(amBefore + amAfter),
-        pm: wordKey(pmBefore + pmAfter),
-        separator: wordKey(amSeparator),
+        am: am.words,
+        pm: parts(21, true).words,
+        separator: am.separator,
+        plain: parts(21, false).words,
     };
 }
 
@@ -197,7 +202,7 @@ function plausible(parts: DateParts): DateParts | null {
 /** `null` for no AM or PM word, `undefined` for a word that is neither. */
 function dayPeriod(word: string, words: TimeWords): "am" | "pm" | null | undefined {
     const w = wordKey(word);
-    if (w === "") return null;
+    if (w === "" || w === words.plain) return null;
     if (w === "am" || w === words.am) return "am";
     if (w === "pm" || w === words.pm) return "pm";
     return undefined;

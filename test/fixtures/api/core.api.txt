@@ -482,6 +482,8 @@ export interface TimeWords {
     readonly pm: string;
     /** The words between hour and minute, such as "h" in French Canada. */
     readonly separator: string;
+    /** The words around a 24-hour time, such as "hodź" in Upper Sorbian. */
+    readonly plain: string;
 }
 /**
  * Why typed date text isn't a date the picker accepts. The component turns
