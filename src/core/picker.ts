@@ -1,12 +1,6 @@
-import {
-    addDays,
-    addMonths,
-    compareDates,
-    daysFromWeekStart,
-    startOfMonth,
-    type ISODate,
-    type Weekday,
-} from "./date.ts";
+import { startOfMonth, type ISODate, type Weekday } from "./date.ts";
+import { firstFocus, focusAfter, type FocusMove } from "./focus.ts";
+import { nextDateTime, type DateTimeEvent, type DateTimeState } from "./picker-datetime.ts";
 import {
     checkRange,
     isSelectable,
@@ -17,7 +11,7 @@ import {
 } from "./range.ts";
 
 // The picker statechart (docs/picker-statechart.md) as a pure function.
-// Date-time mode and typed input come in a later change.
+// Date-time mode lives in picker-datetime.ts. Typed input comes later.
 
 /** Settings that stay fixed while the picker runs. */
 export interface PickerConfig {
@@ -69,23 +63,11 @@ export type PickerState =
           readonly mode: "range";
           readonly committed: DateRange | null;
           readonly view: RangeView | null;
-      };
+      }
+    | DateTimeState;
 
 type SingleState = Extract<PickerState, { mode: "single" }>;
 type RangeState = Extract<PickerState, { mode: "range" }>;
-
-/** Where a `MOVE` sends keyboard focus. The header's month buttons send `month-prev` and `month-next`. */
-export type FocusMove =
-    | "day-prev"
-    | "day-next"
-    | "week-prev"
-    | "week-next"
-    | "month-prev"
-    | "month-next"
-    | "year-prev"
-    | "year-next"
-    | "week-start"
-    | "week-end";
 
 /** Everything that can happen to the picker. */
 export type PickerEvent =
@@ -95,7 +77,8 @@ export type PickerEvent =
     | { readonly type: "DONE" }
     | { readonly type: "PICK"; readonly day: ISODate }
     | { readonly type: "HOVER"; readonly day: ISODate }
-    | { readonly type: "MOVE"; readonly move: FocusMove };
+    | { readonly type: "MOVE"; readonly move: FocusMove }
+    | DateTimeEvent;
 
 const EMPTY: RangeDraft = { kind: "empty" };
 
@@ -117,9 +100,14 @@ export function nextPicker(
 ): PickerState {
     if (event.type === "MOVE") return moveFocus(state, event.move, config.weekStart);
     if (event.type === "CANCEL") return state.view === null ? state : { ...state, view: null };
-    return state.mode === "single"
-        ? nextSingle(state, event, config)
-        : nextRange(state, event, config);
+    switch (state.mode) {
+        case "single":
+            return nextSingle(state, event, config);
+        case "range":
+            return nextRange(state, event, config);
+        case "datetime":
+            return nextDateTime(state, event, config);
+    }
 }
 
 /** The first day of the month the grid shows, or `null` while closed. */
@@ -130,7 +118,10 @@ export function visibleMonth(state: PickerState): ISODate | null {
 function nextSingle(state: SingleState, event: PickerEvent, config: PickerConfig): SingleState {
     if (state.view === null) {
         if (event.type !== "OPEN") return state;
-        return { ...state, view: { focus: state.committed ?? firstFocus(config) } };
+        return {
+            ...state,
+            view: { focus: state.committed ?? firstFocus(config) },
+        };
     }
     if (event.type === "CLEAR") return { ...state, committed: null };
     if (event.type !== "PICK" || !isSelectable(event.day, config.constraints)) return state;
@@ -196,66 +187,18 @@ function hover(state: RangeState, view: RangeView, day: ISODate): RangeState {
     return { ...state, view: { ...view, draft: { ...draft, hover: day } } };
 }
 
-/**
- * Today moved into `min` to `max`, then the nearest day that can be picked:
- * forward first, then back. With none within a year, the moved day, so the
- * grid still opens on the allowed span.
- */
-function firstFocus({ today, constraints }: PickerConfig): ISODate {
-    const start = clamp(today, constraints);
-    return freeDay(start, 1, constraints) ?? freeDay(start, -1, constraints) ?? start;
-}
-
-/** The first day from `start` in one direction that can be picked, within a year. */
-function freeDay(start: ISODate, step: 1 | -1, constraints: DateConstraints): ISODate | null {
-    let day: ISODate | null = start;
-    // A year is enough: a picker with no free day in a year has bigger problems.
-    for (let i = 0; i < 366 && day !== null && clamp(day, constraints) === day; i += 1) {
-        if (isSelectable(day, constraints)) return day;
-        day = addDays(day, step);
-    }
-    return null;
-}
-
-function clamp(day: ISODate, { min, max }: DateConstraints): ISODate {
-    if (min !== undefined && compareDates(day, min) < 0) return min;
-    if (max !== undefined && compareDates(day, max) > 0) return max;
-    return day;
-}
-
 /** Moves keyboard focus. A range waiting for its end previews up to the new focus. */
 function moveFocus(state: PickerState, move: FocusMove, weekStart: Weekday): PickerState {
     if (state.view === null) return state;
     const focus = focusAfter(state.view.focus, move, weekStart) ?? state.view.focus;
     if (focus === state.view.focus) return state;
-    if (state.mode === "single") return { ...state, view: { focus } };
+    if (state.mode === "single") return { ...state, view: { ...state.view, focus } };
+    if (state.mode === "datetime") {
+        // Arrow keys belong to the time field or the zone list while they have focus.
+        if (state.view.panel !== "grid") return state;
+        return { ...state, view: { ...state.view, focus } };
+    }
     const { draft } = state.view;
     const moved: RangeDraft = draft.kind === "start" ? { ...draft, hover: focus } : draft;
     return { ...state, view: { ...state.view, focus, draft: moved } };
-}
-
-/** The day a key moves focus to, or `null` past years 0001 to 9999. */
-function focusAfter(focus: ISODate, move: FocusMove, weekStart: Weekday): ISODate | null {
-    switch (move) {
-        case "day-prev":
-            return addDays(focus, -1);
-        case "day-next":
-            return addDays(focus, 1);
-        case "week-prev":
-            return addDays(focus, -7);
-        case "week-next":
-            return addDays(focus, 7);
-        case "month-prev":
-            return addMonths(focus, -1);
-        case "month-next":
-            return addMonths(focus, 1);
-        case "year-prev":
-            return addMonths(focus, -12);
-        case "year-next":
-            return addMonths(focus, 12);
-        case "week-start":
-            return addDays(focus, -daysFromWeekStart(focus, weekStart));
-        case "week-end":
-            return addDays(focus, 6 - daysFromWeekStart(focus, weekStart));
-    }
 }
