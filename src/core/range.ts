@@ -52,11 +52,21 @@ export function isDisabled(date: ISODate, constraints: DateConstraints): boolean
     return typeof rule === "function" ? rule(date) : rule.has(date);
 }
 
+/** Why a single day can't be picked under the constraints. */
+export type DayProblem = "before-min" | "after-max" | "disabled";
+
+/** The reason a single day can't be picked, or `null` when it can. */
+export function dayProblem(date: ISODate, constraints: DateConstraints): DayProblem | null {
+    if (constraints.min !== undefined && compareDates(date, constraints.min) < 0)
+        return "before-min";
+    if (constraints.max !== undefined && compareDates(date, constraints.max) > 0)
+        return "after-max";
+    return isDisabled(date, constraints) ? "disabled" : null;
+}
+
 /** Whether a single day can be picked under the constraints. */
 export function isSelectable(date: ISODate, constraints: DateConstraints): boolean {
-    if (constraints.min !== undefined && compareDates(date, constraints.min) < 0) return false;
-    if (constraints.max !== undefined && compareDates(date, constraints.max) > 0) return false;
-    return !isDisabled(date, constraints);
+    return dayProblem(date, constraints) === null;
 }
 
 /** Checks a whole range against the constraints and names the first problem. */

@@ -103,6 +103,8 @@ export declare function weekday(date: ISODate): Weekday;
 export declare function daysFromWeekStart(date: ISODate, weekStart: Weekday): number;
 /** First day of the date's month. */
 export declare function startOfMonth(date: ISODate): ISODate;
+/** Zero-pads a whole number to `width` digits. */
+export declare function pad(value: number, width: number): string;
 
 // core/focus.d.ts
 import { type ISODate, type Weekday } from "./date.ts";
@@ -208,13 +210,15 @@ export {};
 // core/index.d.ts
 export type { DateParts, ISODate, Weekday } from "./date.ts";
 export { addDays, addMonths, compareDates, daysBetween, daysInMonth, fromDayNumber, fromParts, isLeapYear, parseDate, startOfMonth, toDayNumber, toParts, weekday, } from "./date.ts";
-export type { DateConstraints, DateRange, RangeCheck, RangeProblem, RangeSelection, } from "./range.ts";
-export { checkRange, isDisabled, isSelectable, makeRange, rangeBetween, rangeContains, rangeLength, selectRangeDay, } from "./range.ts";
+export type { DateConstraints, DateRange, DayProblem, RangeCheck, RangeProblem, RangeSelection, } from "./range.ts";
+export { checkRange, dayProblem, isDisabled, isSelectable, makeRange, rangeBetween, rangeContains, rangeLength, selectRangeDay, } from "./range.ts";
 export type { FocusMove } from "./focus.ts";
 export type { DateTimeEvent, DateTimePanel, DateTimeProblem, DateTimeState, DateTimeView, } from "./picker-datetime.ts";
 export { dateTimePicker } from "./picker-datetime.ts";
 export type { PickerConfig, PickerEvent, PickerState, RangeDraft, RangeView, SingleView, } from "./picker.ts";
 export { nextPicker, rangePicker, singlePicker, visibleMonth } from "./picker.ts";
+export type { DateField, DatePattern, Typed, TypedDateProblem, TypedTimeProblem, TimeWords, } from "./typed.ts";
+export { datePattern, parseTypedDate, parseTypedTime, timeWords } from "./typed.ts";
 export type { GridDay } from "./calendar.ts";
 export { monthGrid } from "./calendar.ts";
 export type { Disambiguation, Instant, TimeZone, WallTime, ZonedDateTime } from "./zone.ts";
@@ -433,6 +437,10 @@ export declare function rangeLength(range: DateRange): number;
 export declare function rangeContains(range: DateRange, date: ISODate): boolean;
 /** Whether `date` is disabled by the constraints' `disabled` rule. */
 export declare function isDisabled(date: ISODate, constraints: DateConstraints): boolean;
+/** Why a single day can't be picked under the constraints. */
+export type DayProblem = "before-min" | "after-max" | "disabled";
+/** The reason a single day can't be picked, or `null` when it can. */
+export declare function dayProblem(date: ISODate, constraints: DateConstraints): DayProblem | null;
 /** Whether a single day can be picked under the constraints. */
 export declare function isSelectable(date: ISODate, constraints: DateConstraints): boolean;
 /** Checks a whole range against the constraints and names the first problem. */
@@ -452,6 +460,90 @@ export type RangeSelection = {
     readonly range: DateRange;
 };
 export declare function selectRangeDay(selection: RangeSelection, date: ISODate): RangeSelection;
+
+// core/typed.d.ts
+import { type ISODate } from "./date.ts";
+import type { Locale } from "./format.ts";
+import { type DateConstraints, type DayProblem } from "./range.ts";
+import type { WallTime } from "./zone.ts";
+/** A date field in the order the locale writes it. */
+export type DateField = "day" | "month" | "year";
+/** How a locale writes a numeric date: `["day", "month", "year"]` and `/` for en-GB. */
+export interface DatePattern {
+    readonly order: readonly DateField[];
+    /** The first separator, for the "Use DD/MM/YYYY" message. */
+    readonly separator: string;
+    /** The locale's words between and after the fields ("年", "г"), compared as keys. */
+    readonly words: readonly string[];
+}
+/** The words a locale writes in times, compared as keys (lower case, no dots or spaces). */
+export interface TimeWords {
+    /** AM words; some locales use another word around midnight or noon. */
+    readonly am: readonly string[];
+    readonly pm: readonly string[];
+    /** The other words around and inside times ("h" in French Canada, "hodź" in Upper Sorbian). */
+    readonly words: readonly string[];
+    /** Whether the 24-hour clock runs from 1 to 24 (`hc-h24`). */
+    readonly h24: boolean;
+}
+/**
+ * Why typed date text isn't a date the picker accepts. The component turns
+ * it into a message, with the pattern and constraints it already holds.
+ */
+export type TypedDateProblem = 
+/** "Use DD/MM/YYYY, e.g. 24/12/2026." */
+{
+    readonly kind: "format";
+}
+/** "February has 28 days in 2026." */
+ | {
+    readonly kind: "no-such-day";
+    readonly year: number;
+    readonly month: number;
+    readonly days: number;
+}
+/** "Pick 15 December 2026 or later." */
+ | {
+    readonly kind: DayProblem;
+};
+/** Why typed time text isn't a time. */
+export type TypedTimeProblem = {
+    readonly kind: "format";
+}
+/** "Hours go from 00 to 23." or "Hours go from 1 to 12." */
+ | {
+    readonly kind: "hour-range";
+    readonly first: number;
+    readonly last: number;
+}
+/** "Minutes go from 00 to 59." */
+ | {
+    readonly kind: "minute-range";
+};
+/** The result of reading typed text: a value, or the reason it isn't one. */
+export type Typed<T, P> = {
+    readonly ok: true;
+    readonly value: T;
+} | {
+    readonly ok: false;
+    readonly problem: P;
+};
+/** The field order, separator and words a locale uses for numeric dates. */
+export declare function datePattern(locale: Locale): DatePattern;
+/** The words of the locale's times. Read them once per locale, not per keystroke. */
+export declare function timeWords(locale: Locale): TimeWords;
+/**
+ * Reads a date the user typed: the pattern's order with the locale's words
+ * or any of `. / - space` between the parts, or year first (ISO
+ * `2026-12-24`). Digits from other scripts and full-width input count. The
+ * day must pass `constraints`.
+ */
+export declare function parseTypedDate(text: string, pattern: DatePattern, constraints: DateConstraints): Typed<ISODate, TypedDateProblem>;
+/**
+ * Reads a time the user typed: `18:30`, `9`, `9.05`, or 12-hour with the
+ * locale's AM or PM word. Gives a 24-hour {@link WallTime}.
+ */
+export declare function parseTypedTime(text: string, words: TimeWords): Typed<WallTime, TypedTimeProblem>;
 
 // core/zone.d.ts
 import { type Instant, type TimeZone, type WallTime } from "./brand.ts";

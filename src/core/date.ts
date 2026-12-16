@@ -106,7 +106,8 @@ export function startOfMonth(date: ISODate): ISODate {
     return unchecked.date(`${date.slice(0, 8)}01`);
 }
 
-function pad(value: number, width: number): string {
+/** Zero-pads a whole number to `width` digits. */
+export function pad(value: number, width: number): string {
     return String(value).padStart(width, "0");
 }
 
