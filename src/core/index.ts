@@ -18,12 +18,14 @@ export {
 export type {
     DateConstraints,
     DateRange,
+    DayProblem,
     RangeCheck,
     RangeProblem,
     RangeSelection,
 } from "./range.ts";
 export {
     checkRange,
+    dayProblem,
     isDisabled,
     isSelectable,
     makeRange,
@@ -51,6 +53,16 @@ export type {
     SingleView,
 } from "./picker.ts";
 export { nextPicker, rangePicker, singlePicker, visibleMonth } from "./picker.ts";
+
+export type {
+    DateField,
+    DatePattern,
+    DayPeriods,
+    Typed,
+    TypedDateProblem,
+    TypedTimeProblem,
+} from "./typed.ts";
+export { datePattern, dayPeriods, parseTypedDate, parseTypedTime } from "./typed.ts";
 
 export type { GridDay } from "./calendar.ts";
 export { monthGrid } from "./calendar.ts";
