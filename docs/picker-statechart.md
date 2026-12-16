@@ -83,7 +83,9 @@ stateDiagram-v2
 ```
 
 Typing in the field parses in the user's locale. `invalid` shows a message
-and never changes the committed value.
+and never changes the committed value. A value that parses commits at
+once, also while the picker is open, so `CANCEL` keeps it. This is how a
+native input commits on change.
 
 ## Events
 
@@ -96,14 +98,17 @@ and never changes the committed value.
 | `MOVE(dir)`       | arrows (day, week), Page Up/Down and the header buttons (month), Shift+Page Up/Down (year), Home/End (week) | moves keyboard focus, crosses months, skips nothing (disabled days stay focusable but can't be picked) |
 | `CLEAR`           | footer Clear                                                                                                | empties the committed value immediately, and the picker stays open                                     |
 | `DONE`            | footer Done (phone, date-time)                                                                              |                                                                                                        |
-| `TYPE(text)`      | the field                                                                                                   |                                                                                                        |
+| `TYPE(text)`      | the field                                                                                                   | the component parses it. A value that parses arrives as `SET_DATE`, `SET_RANGE` or `SET_DATETIME`      |
 | `ZONE_PICK(zone)` | zone selector                                                                                               | opt-in. `PANEL(zones)` opens the list, `PANEL(time)` closes it                                         |
 
 ## In the core
 
 `src/core/picker.ts` holds range and single-date mode as `nextPicker(state,
-event, config)`. Date-time mode is in `src/core/picker-datetime.ts`. Typed
-input comes later. The types keep some rules true without a test:
+event, config)`. Date-time mode is in `src/core/picker-datetime.ts`. `src/core/typed.ts` parses typed text (`parseTypedDate`,
+`parseTypedTime`). The component keeps the field's text and message, and
+sends a value that parses as a `SET_*` event. The reducer commits it only
+when the constraints allow it (and, for a date and time, when the wall time
+exists). The types keep some rules true without a test:
 
 - `PickerState.view` has one `focus`, so exactly one day is focusable.
 - The visible month is `startOfMonth(focus)`, so it always holds the focus.

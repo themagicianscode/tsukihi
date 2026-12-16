@@ -181,3 +181,36 @@ describe("picker: focus", () => {
         expect(run(open, [{ type: "MOVE", move: "month-next" }], config)).toBe(open);
     });
 });
+
+describe("picker: typed values", () => {
+    const setDate = (day: string): PickerEvent => ({ type: "SET_DATE", day: d(day) });
+
+    it("commits a typed day while closed, and refuses one the constraints don't allow", () => {
+        expect(run(singlePicker(), [setDate("2026-12-24")]).committed).toBe(d("2026-12-24"));
+        const refused = run(singlePicker(d("2026-12-24")), [setDate("2026-12-20")]);
+        expect(refused.committed).toBe(d("2026-12-24"));
+    });
+
+    it("moves focus to a typed day while open, and CANCEL keeps it", () => {
+        const open = run(singlePicker(), [OPEN, setDate("2027-01-05")]);
+        expect(visibleMonth(open)).toBe(d("2027-01-01"));
+        expect(run(open, [{ type: "CANCEL" }]).committed).toBe(d("2027-01-05"));
+    });
+
+    it("commits a typed range only when checkRange passes", () => {
+        const typed = (range: ReturnType<typeof rangeBetween>): PickerEvent => ({
+            type: "SET_RANGE",
+            range,
+        });
+        expect(run(rangePicker(), [typed(stay)]).committed).toEqual(stay);
+        const overDisabled = rangeBetween(d("2026-12-19"), d("2026-12-21"));
+        expect(run(rangePicker(stay), [typed(overDisabled)]).committed).toEqual(stay);
+        const open = run(rangePicker(), [OPEN, typed(stay)]);
+        expect(rangeView(open).draft).toEqual({ kind: "complete", range: stay });
+    });
+
+    it("ignores a typed value of another mode", () => {
+        const single = singlePicker();
+        expect(run(single, [{ type: "SET_RANGE", range: stay }])).toBe(single);
+    });
+});

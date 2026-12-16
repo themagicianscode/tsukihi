@@ -33,6 +33,8 @@ export interface DateTimeState {
 /** Date-time mode's own events, on top of the shared ones. */
 export type DateTimeEvent =
     | { readonly type: "TIME"; readonly time: WallTime }
+    /** A date and time typed in the fields. Commits it when the day is allowed and the time exists. */
+    | { readonly type: "SET_DATETIME"; readonly value: ZonedDateTime }
     /** `zones` opens the zone list, and only with the zone selector on. */
     | { readonly type: "PANEL"; readonly panel: DateTimePanel }
     | { readonly type: "ZONE_PICK"; readonly timeZone: TimeZone };
@@ -53,6 +55,7 @@ export function nextDateTime(
     config: PickerConfig,
 ): DateTimeState {
     const { view } = state;
+    if (event.type === "SET_DATETIME") return setDateTime(state, event.value, config);
     if (view === null) return event.type === "OPEN" ? openDateTime(state, config) : state;
     if (event.type === "DONE") return done(state, view);
     const changes = event.type === "CLEAR" ? CLEARED : editOf(state, view, event, config);
@@ -106,6 +109,17 @@ function openDateTime(state: DateTimeState, config: PickerConfig): DateTimeState
         problem: null,
     };
     return { ...state, view };
+}
+
+function setDateTime(
+    state: DateTimeState,
+    value: ZonedDateTime,
+    config: PickerConfig,
+): DateTimeState {
+    if (!isSelectable(value.date, config.constraints) || !wallTimeExists(value)) return state;
+    const { view } = state;
+    const shown = view && { ...view, ...value, focus: value.date, problem: null };
+    return { ...state, committed: value, view: shown };
 }
 
 function done(state: DateTimeState, view: DateTimeView): DateTimeState {
