@@ -11,9 +11,9 @@ import { fileURLToPath } from "node:url";
  */
 const BUDGETS = {
     // Built-in Temporal took the core from 11.9 to 10.7 KB, and typed-input
-    // parsing to 12.9 KB (2026-12-16). The rest covers wiring typed input
-    // into the picker, the last core piece.
-    core: 13_500,
+    // parsing for every Intl locale to 13.6 KB (2026-12-16). The rest covers
+    // wiring typed input into the picker, the last core piece.
+    core: 14_500,
     // env.ts plus the generated design tokens. Set again from the first build
     // of the picker itself.
     component: 1_500,
