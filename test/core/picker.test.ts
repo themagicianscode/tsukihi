@@ -60,10 +60,14 @@ describe("picker: range mode", () => {
         });
     });
 
-    it("ignores a pick on a disabled or before-min day", () => {
+    it("refuses a pick on a disabled or before-min day, and only moves focus there", () => {
         const start = run(rangePicker(), [OPEN]);
-        expect(nextPicker(start, pick("2026-12-20"), desktop)).toBe(start);
-        expect(nextPicker(start, pick("2026-11-30"), desktop)).toBe(start);
+        for (const day of ["2026-12-20", "2026-11-30"]) {
+            const after = nextPicker(start, pick(day), desktop);
+            expect(rangeView(after)).toEqual({ ...rangeView(start), focus: d(day) });
+            expect(after.committed).toBe(start.committed);
+            expect(nextPicker(after, pick(day), desktop)).toBe(after);
+        }
     });
 
     it("previews the band only while it waits for an end", () => {

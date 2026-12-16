@@ -77,7 +77,7 @@ function editOf(
         case "PICK":
             return isSelectable(event.day, config.constraints)
                 ? { focus: event.day, date: event.day, panel: "grid" }
-                : null;
+                : refusedPick(view, event.day);
         case "TIME":
             return event.time === view.time ? null : { time: event.time };
         case "PANEL":
@@ -87,6 +87,11 @@ function editOf(
         default:
             return null;
     }
+}
+
+/** A refused pick moves focus only: the DOM focus is on that day already. */
+function refusedPick(view: DateTimeView, day: ISODate): Partial<DateTimeView> | null {
+    return view.focus === day ? null : { focus: day };
 }
 
 /** Whether `PANEL` moves to `panel`: a change, and the zone list only when it is on. */

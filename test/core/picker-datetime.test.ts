@@ -103,9 +103,11 @@ describe("picker: date-time mode", () => {
         expect(view(state)).toMatchObject({ date: null, time: null, panel: "grid" });
     });
 
-    it("ignores a pick before min and events that change nothing", () => {
+    it("refuses a pick before min, and ignores events that change nothing", () => {
         const opened = run(dateTimePicker(warsaw, false), [OPEN]);
-        expect(run(opened, [pick("2026-02-28")])).toBe(opened);
+        const refused = run(opened, [pick("2026-02-28")]);
+        expect(view(refused)).toEqual({ ...view(opened), focus: d("2026-02-28") });
+        expect(run(refused, [pick("2026-02-28")])).toBe(refused);
         expect(run(opened, [{ type: "PANEL", panel: "grid" }])).toBe(opened);
         expect(run(opened, [{ type: "PANEL", panel: "zones" }])).toBe(opened);
         expect(run(opened, [{ type: "ZONE_PICK", timeZone: tokyo }])).toBe(opened);

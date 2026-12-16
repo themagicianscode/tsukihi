@@ -133,7 +133,8 @@ function nextSingle(state: SingleState, event: PickerEvent, config: PickerConfig
         };
     }
     if (event.type === "CLEAR") return { ...state, committed: null };
-    if (event.type !== "PICK" || !isSelectable(event.day, config.constraints)) return state;
+    if (event.type !== "PICK") return state;
+    if (!isSelectable(event.day, config.constraints)) return focusOn(state, state.view, event.day);
     return { ...state, committed: event.day, view: null };
 }
 
@@ -195,7 +196,7 @@ function pickRange(
     day: ISODate,
     config: PickerConfig,
 ): RangeState {
-    if (!isSelectable(day, config.constraints)) return state;
+    if (!isSelectable(day, config.constraints)) return focusOn(state, view, day);
     const selection = selectRangeDay(view.draft, day);
     if (selection.kind === "start") {
         return {
@@ -208,6 +209,18 @@ function pickRange(
     if (!check.ok) return { ...state, view: { ...view, problem: check.problem } };
     if (config.closeOnComplete) return { ...state, committed: selection.range, view: null };
     return { ...state, view: { focus: day, draft: selection, problem: null } };
+}
+
+/**
+ * A refused pick still moves focus to its day. The day has focus in the DOM
+ * (disabled days stay focusable), so Enter must not act on another day.
+ */
+function focusOn<S extends SingleState | RangeState>(
+    state: S,
+    view: NonNullable<S["view"]>,
+    day: ISODate,
+): S {
+    return view.focus === day ? state : { ...state, view: { ...view, focus: day } };
 }
 
 function hover(state: RangeState, view: RangeView, day: ISODate): RangeState {

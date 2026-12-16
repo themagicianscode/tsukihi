@@ -33,8 +33,9 @@ stateDiagram-v2
   leaves the picker open in `awaitingStart`.
 - **swap**: picking an end before the start swaps them (core:
   `selectRangeDay`). A range can't be inverted.
-- **disabled days**: `PICK` on a disabled, before-min or after-max day is
-  ignored. `PICK` that would make a range span a disabled day is refused
+- **disabled days**: `PICK` on a disabled, before-min or after-max day
+  only moves focus to that day. Disabled days stay focusable, so a later
+  Enter must act on the day that has focus. `PICK` that would make a range span a disabled day is refused
   with the problem from `checkRange` (shown as a message, state unchanged).
 
 ## Single-date mode

@@ -1,65 +1,17 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import "../../src/component/index.ts";
-import type { KoyomiPicker } from "../../src/component/index.ts";
+import {
+    mount,
+    mountWarsaw,
+    mountDisabled,
+    part,
+    panelOpen,
+    focusedDate,
+    open,
+    typeInto,
+} from "./browser.ts";
 
 // The element in a real browser engine: popover, focus, keyboard, forms.
-// Dates are far from today, so the device clock doesn't change the results.
-
-afterEach(async () => {
-    document.body.replaceChildren();
-    await page.viewport(1024, 768);
-});
-
-function mount(attrs: Readonly<Record<string, string>>): KoyomiPicker {
-    const form = document.createElement("form");
-    const picker = document.createElement("koyomi-picker");
-    for (const [name, value] of Object.entries(attrs)) picker.setAttribute(name, value);
-    form.append(picker);
-    document.body.append(form);
-    return picker;
-}
-
-const mountWarsaw = (): KoyomiPicker =>
-    mount({
-        mode: "datetime",
-        value: "2031-03-10T09:00[Europe/Warsaw]",
-        "time-zone": "Europe/Warsaw",
-        locale: "en-GB",
-    });
-
-/** A single-date picker inside a disabled fieldset, once it shows as disabled. */
-async function mountDisabled(): Promise<KoyomiPicker> {
-    const picker = mount({ value: "2031-03-10", locale: "en-GB" });
-    const fieldset = document.createElement("fieldset");
-    picker.closest("form")?.append(fieldset);
-    fieldset.append(picker);
-    fieldset.disabled = true;
-    await expect.poll(() => part(picker, "input", HTMLInputElement).disabled).toBe(true);
-    return picker;
-}
-
-function part<T extends Element>(picker: KoyomiPicker, selector: string, type: new () => T): T {
-    const node = picker.shadowRoot?.querySelector(selector);
-    if (!(node instanceof type)) throw new Error(`no ${selector}`);
-    return node;
-}
-
-const panelOpen = (picker: KoyomiPicker) =>
-    part(picker, ".panel", HTMLElement).matches(":popover-open");
-const focusedDate = (picker: KoyomiPicker) =>
-    picker.shadowRoot?.activeElement?.getAttribute("data-date") ?? null;
-
-async function open(picker: KoyomiPicker): Promise<void> {
-    await userEvent.click(part(picker, "button[aria-label='Open calendar']", HTMLButtonElement));
-    await expect.poll(() => panelOpen(picker)).toBe(true);
-}
-
-async function typeInto(input: HTMLInputElement, text: string): Promise<void> {
-    await userEvent.clear(input);
-    if (text !== "") await userEvent.type(input, text);
-    await userEvent.keyboard("{Enter}");
-}
 
 describe("koyomi-picker", () => {
     it("opens on the committed day, picks with the keyboard and closes", async () => {
@@ -210,79 +162,5 @@ describe("koyomi-picker", () => {
             "Add the end date.",
         );
         expect(picker.value).toBe("2031-03-10/2031-03-12");
-    });
-
-    it("keeps the panel open when Done is pressed with a time that doesn't parse", async () => {
-        const picker = mountWarsaw();
-        await open(picker);
-        await userEvent.keyboard("{ArrowRight}{Enter}");
-        await userEvent.fill(part(picker, ".time-field input", HTMLInputElement), "25:00");
-        await userEvent.click(part(picker, "[data-action='DONE']", HTMLButtonElement));
-        expect(panelOpen(picker)).toBe(true);
-        expect(picker.value).toBe("2031-03-10T09:00[Europe/Warsaw]");
-    });
-
-    it("changes the month from the time field of a date-time picker", async () => {
-        const picker = mount({ mode: "datetime", value: "2031-03-10T09:00[UTC]", locale: "en-GB" });
-        await open(picker);
-        await userEvent.click(part(picker, ".time-field input", HTMLInputElement));
-        await userEvent.click(part(picker, "[data-move='month-next']", HTMLButtonElement));
-        expect(part(picker, ".title", HTMLElement).textContent).toBe("April 2031");
-    });
-
-    it("stays disabled when a new mode rebuilds it", async () => {
-        const picker = await mountDisabled();
-        picker.setAttribute("mode", "range");
-        for (const input of picker.shadowRoot?.querySelectorAll("input") ?? []) {
-            expect(input.disabled).toBe(true);
-        }
-    });
-
-    it("reads the mode attribute for a value set before connecting", async () => {
-        const picker = document.createElement("koyomi-picker");
-        picker.setAttribute("mode", "range");
-        picker.value = "2031-03-10/2031-03-12";
-        document.body.append(picker);
-        expect(picker.value).toBe("2031-03-10/2031-03-12");
-    });
-
-    it("shows Gregorian months in locales with another default calendar", async () => {
-        const picker = mount({ value: "2031-03-10", locale: "fa-IR" });
-        await open(picker);
-        expect(part(picker, ".title", HTMLElement).textContent).toContain("۲۰۳۱");
-    });
-
-    it("follows a new locale's direction unless the page set one", async () => {
-        const picker = mount({ value: "2031-03-10", locale: "en-GB" });
-        expect(picker.dir).toBe("ltr");
-        picker.setAttribute("locale", "ar-EG");
-        expect(picker.matches(":dir(rtl)")).toBe(true);
-        picker.dir = "ltr";
-        picker.setAttribute("locale", "he-IL");
-        expect(picker.dir).toBe("ltr");
-    });
-
-    it("applies attribute changes made while detached when it connects again", async () => {
-        const picker = mount({ value: "2031-03-10", locale: "en-GB" });
-        picker.remove();
-        picker.setAttribute("mode", "range");
-        document.body.append(picker);
-        expect(picker.shadowRoot?.querySelectorAll(".field input")).toHaveLength(2);
-    });
-
-    it("keeps the seconds of a time when Done confirms it untouched", async () => {
-        const picker = mount({
-            mode: "datetime",
-            value: "2031-03-10T09:15:42[Europe/Warsaw]",
-            "time-zone": "Europe/Warsaw",
-            locale: "en-GB",
-        });
-        const changes: string[] = [];
-        picker.addEventListener("change", () => changes.push(picker.value));
-        await open(picker);
-        await userEvent.click(part(picker, "[data-action='DONE']", HTMLButtonElement));
-        expect(panelOpen(picker)).toBe(false);
-        expect(picker.value).toBe("2031-03-10T09:15:42[Europe/Warsaw]");
-        expect(changes).toEqual([]);
     });
 });
