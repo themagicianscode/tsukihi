@@ -1,7 +1,7 @@
 {
     "source": "Paper file \"koyomi\", get_tokens (json). Re-export from Paper; never edit by hand.",
     "file": { "id": "01M9WNPYXTZS4QVBW1T3BR94XV", "name": "koyomi" },
-    "contentHash": { "tokens": "cfcca240" },
+    "contentHash": { "tokens": "a461c5c7" },
     "tokens": [
         {
             "name": "--color-surface",
@@ -132,25 +132,25 @@
         {
             "name": "--radius-cell",
             "type": "radius",
-            "value": "12px",
+            "value": "20px",
             "description": "Day cells, icon buttons, zone rows, time segments. Squircle corners."
         },
         {
             "name": "--radius-popover",
             "type": "radius",
-            "value": "28px",
+            "value": "48px",
             "description": "Desktop popover panel. Squircle corners."
         },
         {
             "name": "--radius-sheet",
             "type": "radius",
-            "value": "38px",
+            "value": "60px",
             "description": "Top corners of the phone sheet, close to the iPhone screen corners. Squircle corners."
         },
         {
             "name": "--radius-control",
             "type": "radius",
-            "value": "14px",
+            "value": "26px",
             "description": "Fields, time field and buttons. Squircle corners."
         }
     ]
