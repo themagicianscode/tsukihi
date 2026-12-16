@@ -304,6 +304,11 @@ export type DateTimeEvent = {
     readonly type: "TIME";
     readonly time: WallTime;
 }
+/** A date and time typed in the fields. Commits it when the day is allowed and the time exists. */
+ | {
+    readonly type: "SET_DATETIME";
+    readonly value: ZonedDateTime;
+}
 /** `zones` opens the zone list, and only with the zone selector on. */
  | {
     readonly type: "PANEL";
@@ -391,6 +396,16 @@ export type PickerEvent = {
 } | {
     readonly type: "MOVE";
     readonly move: FocusMove;
+}
+/** A day typed in the field. Commits it when the constraints allow it. */
+ | {
+    readonly type: "SET_DATE";
+    readonly day: ISODate;
+}
+/** A range typed in the fields. Commits it when `checkRange` passes. */
+ | {
+    readonly type: "SET_RANGE";
+    readonly range: DateRange;
 } | DateTimeEvent;
 /** A closed single-date picker holding `committed`. */
 export declare function singlePicker(committed?: ISODate | null): PickerState;

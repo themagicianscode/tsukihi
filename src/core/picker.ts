@@ -11,7 +11,8 @@ import {
 } from "./range.ts";
 
 // The picker statechart (docs/picker-statechart.md) as a pure function.
-// Date-time mode lives in picker-datetime.ts. Typed input comes later.
+// Date-time mode lives in picker-datetime.ts. Typed text is parsed in
+// typed.ts, and a value that parses arrives here as a SET event.
 
 /** Settings that stay fixed while the picker runs. */
 export interface PickerConfig {
@@ -78,6 +79,10 @@ export type PickerEvent =
     | { readonly type: "PICK"; readonly day: ISODate }
     | { readonly type: "HOVER"; readonly day: ISODate }
     | { readonly type: "MOVE"; readonly move: FocusMove }
+    /** A day typed in the field. Commits it when the constraints allow it. */
+    | { readonly type: "SET_DATE"; readonly day: ISODate }
+    /** A range typed in the fields. Commits it when `checkRange` passes. */
+    | { readonly type: "SET_RANGE"; readonly range: DateRange }
     | DateTimeEvent;
 
 const EMPTY: RangeDraft = { kind: "empty" };
@@ -100,6 +105,10 @@ export function nextPicker(
 ): PickerState {
     if (event.type === "MOVE") return moveFocus(state, event.move, config.weekStart);
     if (event.type === "CANCEL") return state.view === null ? state : { ...state, view: null };
+    if (event.type === "SET_DATE" && state.mode === "single")
+        return setDate(state, event.day, config);
+    if (event.type === "SET_RANGE" && state.mode === "range")
+        return setRange(state, event.range, config);
     switch (state.mode) {
         case "single":
             return nextSingle(state, event, config);
@@ -147,6 +156,18 @@ function nextRange(state: RangeState, event: PickerEvent, config: PickerConfig):
         default:
             return state;
     }
+}
+
+function setDate(state: SingleState, day: ISODate, config: PickerConfig): SingleState {
+    if (!isSelectable(day, config.constraints)) return state;
+    return { ...state, committed: day, view: state.view && { focus: day } };
+}
+
+function setRange(state: RangeState, range: DateRange, config: PickerConfig): RangeState {
+    if (!checkRange(range, config.constraints).ok) return state;
+    const draft: RangeDraft = { kind: "complete", range };
+    const view = state.view && { focus: range.start, draft, problem: null };
+    return { ...state, committed: range, view };
 }
 
 function draftRange(draft: RangeDraft): DateRange | null {

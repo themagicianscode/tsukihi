@@ -58,6 +58,11 @@ const shared: readonly PickerEvent[] = [
         { type: "PICK", day },
         { type: "HOVER", day },
     ]),
+    // Typed values: one allowed, one the constraints refuse.
+    { type: "SET_DATE", day: d("2026-03-31") },
+    { type: "SET_DATE", day: d("2026-03-30") },
+    { type: "SET_RANGE", range: rangeBetween(d("2026-03-26"), d("2026-03-27")) },
+    { type: "SET_RANGE", range: rangeBetween(d("2026-03-29"), d("2026-03-31")) },
 ];
 
 const warsaw = tz("Europe/Warsaw");
@@ -71,6 +76,9 @@ const dateTimeEvents: readonly PickerEvent[] = [
     { type: "PANEL", panel: "zones" },
     { type: "ZONE_PICK", timeZone: warsaw },
     { type: "ZONE_PICK", timeZone: tz("America/New_York") },
+    { type: "SET_DATETIME", value: { date: d("2026-03-31"), time: t("09:00"), timeZone: warsaw } },
+    // 02:30 doesn't exist in Warsaw that day.
+    { type: "SET_DATETIME", value: { date: d("2026-03-29"), time: t("02:30"), timeZone: warsaw } },
 ];
 
 const config = (closeOnComplete: boolean): PickerConfig => ({
@@ -138,15 +146,27 @@ function checkState(state: PickerState): void {
     if (draft?.kind === "complete") expect(checkRange(draft.range, constraints).ok).toBe(true);
 }
 
-/** While open, the committed value changes only on CLEAR or on the step that closes. */
+/**
+ * The committed value changes only on a typed value (SET_*), which it then
+ * holds, and while open on CLEAR or on the step that closes.
+ */
 function checkStep(before: PickerState, event: PickerEvent, after: PickerState): void {
-    if (before.view === null) {
+    const typed = typedValue(event);
+    if (typed !== undefined) {
+        if (after.committed !== before.committed) expect(after.committed).toEqual(typed);
+    } else if (before.view === null) {
         expect(after.committed).toBe(before.committed);
     } else if (event.type === "CLEAR") {
         expect(after.committed).toBeNull();
     } else if (event.type === "CANCEL" || after.view !== null) {
         expect(after.committed).toBe(before.committed);
     }
+}
+
+function typedValue(event: PickerEvent): unknown {
+    if (event.type === "SET_DATE") return event.day;
+    if (event.type === "SET_RANGE") return event.range;
+    return event.type === "SET_DATETIME" ? event.value : undefined;
 }
 
 /** The states one event away from `state` that weren't seen before. */

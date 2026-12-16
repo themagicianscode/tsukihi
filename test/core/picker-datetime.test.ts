@@ -128,3 +128,31 @@ describe("picker: date-time mode", () => {
         expect(view(run(inTime, [pick("2026-03-28")])).panel).toBe("grid");
     });
 });
+
+describe("picker: typed date and time", () => {
+    const set = (date: string, value: string): PickerEvent => ({
+        type: "SET_DATETIME",
+        value: { date: d(date), time: t(value), timeZone: warsaw },
+    });
+
+    it("commits a typed date and time, open or closed", () => {
+        const closed = run(dateTimePicker(warsaw, false), [set("2026-03-28", "18:30")]);
+        expect(closed.committed).toEqual({
+            date: d("2026-03-28"),
+            time: t("18:30"),
+            timeZone: warsaw,
+        });
+        const open = run(dateTimePicker(warsaw, false), [OPEN, set("2026-03-28", "18:30")]);
+        expect(view(open)).toMatchObject({
+            focus: d("2026-03-28"),
+            date: d("2026-03-28"),
+            time: t("18:30"),
+        });
+    });
+
+    it("refuses a skipped wall time and a day before min", () => {
+        const start = dateTimePicker(warsaw, false);
+        expect(run(start, [set("2026-03-29", "02:30")])).toBe(start);
+        expect(run(start, [set("2026-02-28", "10:00")])).toBe(start);
+    });
+});
