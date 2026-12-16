@@ -2,6 +2,7 @@ import { el } from "./dom.ts";
 import { placeholderOf } from "./messages.ts";
 import { field, iconButton, timeField, type FieldParts } from "./parts.ts";
 import { panelFrame, type PanelFrame } from "./render.ts";
+import { ZoneSearch } from "./zone-search.ts";
 import type { Settings } from "./settings.ts";
 
 // The element's fixed nodes for its settings: the fields, the trigger, the
@@ -10,6 +11,8 @@ import type { Settings } from "./settings.ts";
 export interface PickerDom {
     readonly fields: readonly FieldParts[];
     readonly time: FieldParts | null;
+    /** The zone search, only with the zone selector on. */
+    readonly search: ZoneSearch | null;
     readonly frame: PanelFrame;
     /** The row of fields: the popover's anchor. */
     readonly row: HTMLElement;
@@ -21,6 +24,7 @@ export interface PickerHandlers {
     readonly fieldKey: (e: KeyboardEvent) => void;
     readonly timeTyped: () => void;
     readonly timeKey: (e: KeyboardEvent) => void;
+    readonly zoneSearched: () => void;
 }
 
 /** Builds the nodes for `settings` and puts the frame into `panel`. */
@@ -44,12 +48,17 @@ export function buildDom(
     const time = mode === "datetime" ? timeField("Time", `${id}-time`) : null;
     time?.input.addEventListener("change", on.timeTyped);
     time?.input.addEventListener("keydown", on.timeKey);
-    const frame = panelFrame(time?.root ?? null);
+    const search =
+        mode === "datetime" && settings.zoneSelector
+            ? new ZoneSearch(`${id}-zones`, on.zoneSearched)
+            : null;
+    const frame = panelFrame(time?.root ?? null, search);
     panel.replaceChildren(...frame.nodes);
     panel.setAttribute("aria-labelledby", `${id}-title`);
     return {
         fields,
         time,
+        search,
         frame,
         row: el("div", { class: "fields" }, ...fields.map((f) => f.root)),
     };

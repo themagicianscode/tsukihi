@@ -8,11 +8,10 @@ import {
     type PickerState,
 } from "../core/index.ts";
 import { el } from "./dom.ts";
-import { gridKey } from "./keys.ts";
 import { timeMessage } from "./messages.ts";
-import { dayOf, focusKey, showMessage, type FieldParts } from "./parts.ts";
+import { focusKey, showMessage, type FieldParts } from "./parts.ts";
 import { buildDom, type PickerHandlers } from "./picker-dom.ts";
-import { clickEvents, disableControls, panelOf, timeOf } from "./panel-events.ts";
+import * as on from "./panel-events.ts";
 import { fieldTexts, timeText } from "./picker-text.ts";
 import { fillFrame, panelFrame, panelParts, type PanelFrame } from "./render.ts";
 import { ATTRIBUTES, configOf, readSettings, stateOf, type Settings } from "./settings.ts";
@@ -20,6 +19,7 @@ import { pickerCss } from "./styles.ts";
 import { tokensCss } from "./tokens.ts";
 import { typedContextOf, typedFor, type TypedResult } from "./typed-input.ts";
 import { valueText } from "./value.ts";
+import type { ZoneSearch } from "./zone-search.ts";
 
 // <koyomi-picker>: the reducer from the core, drawn with the Paper parts.
 // Every user action becomes a PickerEvent. nextPicker returns the new state,
@@ -39,7 +39,8 @@ export class KoyomiPicker extends HTMLElement {
     #state: PickerState = stateOf(this.#settings, "");
     #fields: readonly FieldParts[] = [];
     #time: FieldParts | null = null;
-    #frame: PanelFrame = panelFrame(null);
+    #search: ZoneSearch | null = null;
+    #frame: PanelFrame = panelFrame(null, null);
     #disabled: DateConstraints["disabled"];
     /** Whether a disabled fieldset or form disables the element. */
     #formDisabled = false;
@@ -58,9 +59,15 @@ export class KoyomiPicker extends HTMLElement {
         sheet.replaceSync(tokensCss + pickerCss);
         this.#root.adoptedStyleSheets = [sheet];
         this.#panel.addEventListener("click", (e) => this.#onPanelClick(e));
-        this.#panel.addEventListener("pointerover", (e) => this.#onHover(e));
-        this.#panel.addEventListener("keydown", (e) => this.#onPanelKey(e));
-        this.#panel.addEventListener("focusin", (e) => this.#onPanelFocus(e));
+        this.#panel.addEventListener("pointerover", (e) =>
+            this.#send(on.hoverEvent(e.target, this.#state)),
+        );
+        this.#panel.addEventListener("keydown", (e) =>
+            this.#send(on.keyEvent(e, this.#state, this.matches(":dir(rtl)"))),
+        );
+        this.#panel.addEventListener("focusin", (e) =>
+            this.#send(on.focusEvent(e.target, this.#state, this.#time?.input ?? null)),
+        );
         this.#panel.addEventListener("beforetoggle", (e) => {
             if (e.newState === "open" && this.#state.view === null)
                 this.#dispatch({ type: "OPEN" });
@@ -109,7 +116,7 @@ export class KoyomiPicker extends HTMLElement {
     formDisabledCallback(disabled: boolean): void {
         this.#formDisabled = disabled;
         if (disabled && this.#panel.matches(":popover-open")) this.#panel.hidePopover();
-        disableControls(this.#root, disabled);
+        on.disableControls(this.#root, disabled);
     }
 
     #config(): PickerConfig {
@@ -124,9 +131,10 @@ export class KoyomiPicker extends HTMLElement {
         const dom = buildDom(this.#id, this.#settings, this.#panel, this.#handlers);
         this.#fields = dom.fields;
         this.#time = dom.time;
+        this.#search = dom.search;
         this.#frame = dom.frame;
         this.#root.replaceChildren(dom.row, this.#panel);
-        disableControls(this.#root, this.#formDisabled);
+        on.disableControls(this.#root, this.#formDisabled);
         this.#stale = false;
         if (this.dir === "" || this.dir === this.#autoDir) {
             this.#autoDir = textDirection(this.#settings.locale);
@@ -145,6 +153,7 @@ export class KoyomiPicker extends HTMLElement {
             e.preventDefault();
             if (this.#onTimeTyped()) this.#dispatch({ type: "DONE" });
         },
+        zoneSearched: () => this.#render(),
     };
 
     /** Sets the state from outside the reducer: attributes, `value`, a reset or a typed clear. */
@@ -152,6 +161,10 @@ export class KoyomiPicker extends HTMLElement {
         const before = this.#state;
         this.#state = state;
         this.#sync(before, quiet);
+    }
+
+    #send(event: PickerEvent | null): void {
+        if (event !== null) this.#dispatch(event);
     }
 
     #dispatch(event: PickerEvent): void {
@@ -170,8 +183,11 @@ export class KoyomiPicker extends HTMLElement {
             if (this.#panel.matches(":popover-open")) this.#panel.hidePopover();
             return;
         }
-        if (before.view === null || timeOf(before) !== timeOf(this.#state)) this.#fillTime();
+        if (before.view === null || on.timeOf(before) !== on.timeOf(this.#state)) this.#fillTime();
+        const step = on.zoneStep(before, this.#state);
+        if (step === "enter") this.#search?.clear();
         this.#render();
+        on.zoneFocus(step, this.#panel, this.#search);
     }
 
     #showCommitted(): void {
@@ -198,6 +214,8 @@ export class KoyomiPicker extends HTMLElement {
             config: this.#config(),
             locale: this.#settings.locale,
             titleId: `${this.#id}-title`,
+            zoneSearch: this.#search?.text ?? "",
+            rtl: this.matches(":dir(rtl)"),
         });
         if (parts === null) return;
         const focused = focusKey(this.#root.activeElement);
@@ -218,37 +236,19 @@ export class KoyomiPicker extends HTMLElement {
     }
 
     #onPanelClick(e: Event): void {
-        const events = clickEvents(e.target, this.#state);
-        // Done with time text that doesn't parse shows the time's message instead.
-        if (events.some((event) => event.type === "DONE") && !this.#timeReady()) return;
+        const events = on.clickEvents(e.target, this.#state);
+        // Done with time text that doesn't parse shows the time's message instead,
+        // so it leaves the zone list, which hides the time field.
+        if (events.some((event) => event.type === "DONE") && !this.#timeReady()) {
+            this.#dispatch({ type: "PANEL", panel: "time" });
+            return;
+        }
         for (const event of events) this.#dispatch(event);
     }
 
     /** Whether the time field is empty or holds a time that parses (and was sent). */
     #timeReady(): boolean {
         return this.#time === null || this.#time.input.value.trim() === "" || this.#onTimeTyped();
-    }
-
-    #onHover(e: PointerEvent): void {
-        const day = dayOf(e.target);
-        if (day !== null && this.#state.mode === "range") this.#dispatch({ type: "HOVER", day });
-    }
-
-    #onPanelKey(e: KeyboardEvent): void {
-        if (!(e.target instanceof HTMLElement) || !e.target.classList.contains("day")) return;
-        const view = this.#state.view;
-        if (view === null) return;
-        const event = gridKey(e, view.focus, this.matches(":dir(rtl)") ? "rtl" : "ltr");
-        if (event === null) return;
-        e.preventDefault();
-        this.#dispatch(event);
-    }
-
-    #onPanelFocus(e: FocusEvent): void {
-        if (this.#state.mode !== "datetime" || this.#state.view === null) return;
-        const panel = panelOf(e.target, this.#time?.input ?? null);
-        if (panel !== null && this.#state.view.panel !== panel)
-            this.#dispatch({ type: "PANEL", panel });
     }
 
     #onFieldKey(e: KeyboardEvent): void {

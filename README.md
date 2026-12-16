@@ -28,14 +28,16 @@ The element takes part in forms like an input. It submits one text value:
 
 Attributes: `mode`, `value` (the first value, also after a form reset),
 `min`, `max`, `label`, `end-label` (range), `time-zone` (date-time, default:
-the device's zone), `locale` (default: the nearest `lang`) and `name`. Set
-`disabledDates` in JavaScript to a `Set` of ISO dates or a function. The
+the device's zone), `locale` (default: the nearest `lang`) and `name`. In
+date-time mode, `zone-selector` adds a globe button that opens a list of time
+zones with a search field. Set `disabledDates` in JavaScript to a `Set` of ISO dates or a function. The
 element fires `change` when its value changes.
 
 People can type a date in their own format, such as `24/12/2026` in en-GB or
 `2026/12/24` in Japanese. A value that doesn't parse stays in the field with a
 message under it, and the value doesn't change. On screens 480px wide or less,
-the calendar opens as a bottom sheet with a Done button.
+the calendar opens as a bottom sheet with a Done button. A range picker on
+the sheet shows the picked range and its number of nights above the calendar.
 
 All colours, sizes and radii are `--koyomi-*` custom properties on the
 element (`src/component/tokens.ts`, generated from the Paper design). A page

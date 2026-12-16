@@ -66,16 +66,36 @@ export declare function timeMessage(problem: TypedTimeProblem): string;
 export declare function rangeMessage(problem: RangeProblem, constraints: DateConstraints, locale: Locale): string;
 /** Why Done didn't commit a date and time, as a sentence. */
 export declare function dateTimeMessage(problem: DateTimeProblem): string;
+/** The zone selector's words. */
+export declare const ZONE_WORDS: {
+    readonly title: "Time zone";
+    readonly back: "Back to the time";
+    readonly open: "Change time zone";
+    readonly search: "Search zones";
+    readonly placeholder: "City or region";
+    readonly current: "Current";
+    readonly all: "All zones";
+    readonly results: (text: string) => string;
+    readonly none: (text: string) => string;
+};
+/** The phone sheet summary's note: the nights in a range, or what is missing. */
+export declare function nightsText(nights: number | null): string;
 
 // component/panel-events.d.ts
 import { type PickerEvent, type PickerState } from "../core/index.ts";
-/** The events for a click on the panel: a day, a month arrow, Clear or Done. */
+import type { ZoneSearch } from "./zone-search.ts";
+/** The events for a click on the panel: a day, a month arrow, a zone, Clear or Done. */
 export declare function clickEvents(target: EventTarget | null, state: PickerState): readonly PickerEvent[];
-/**
- * The date-time panel that `target` belongs to. Focus on a button (Done, the
- * month arrows) changes no panel, so a click doesn't re-render under it.
- */
-export declare function panelOf(target: EventTarget | null, time: HTMLInputElement | null): "grid" | "time" | null;
+/** A key on a focused day: moves focus, or picks the day on Enter or Space. */
+export declare function keyEvent(e: KeyboardEvent, state: PickerState, rtl: boolean): PickerEvent | null;
+/** A pointer over a day previews the range that ends there. */
+export declare function hoverEvent(target: EventTarget | null, state: PickerState): PickerEvent | null;
+/** Focus on the grid or the time field makes it the date-time panel in use. */
+export declare function focusEvent(target: EventTarget | null, state: PickerState, time: HTMLInputElement | null): PickerEvent | null;
+/** Whether an event opened (`enter`) or closed (`leave`) the zone list. */
+export declare function zoneStep(before: PickerState, after: PickerState): "enter" | "leave" | null;
+/** Focus follows the zone list: into its search, then back to the globe button. */
+export declare function zoneFocus(step: "enter" | "leave" | null, panel: HTMLElement, search: ZoneSearch | null): void;
 /** The time an open date-time picker shows, to know when the time field needs new text. */
 export declare function timeOf(state: PickerState): string | null;
 /** Disables or enables every input and button in `root` (a disabled fieldset or form). */
@@ -89,6 +109,8 @@ export declare const ICONS: {
     readonly prev: "M14 6l-6 6 6 6";
     readonly next: "M10 6l6 6-6 6";
     readonly calendar: "M5.5 5.5h13a1.5 1.5 0 0 1 1.5 1.5v11a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18V7a1.5 1.5 0 0 1 1.5-1.5zM4 10h16M8.5 3.5v4M15.5 3.5v4";
+    readonly check: "M5 12.5l4.5 4.5L19 7.5";
+    readonly search: "M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13zM15.5 15.5L20 20";
     readonly globe: "M4 12a8 8 0 1 0 16 0a8 8 0 1 0-16 0zM4 12h16M12 4c2.4 2.2 3.5 5 3.5 8s-1.1 5.8-3.5 8c-2.4-2.2-3.5-5-3.5-8s1.1-5.8 3.5-8z";
 };
 /** IconButton: a 44px square button with an icon and an accessible name. */
@@ -138,8 +160,11 @@ export interface ZoneText {
     /** The IANA name, such as "Europe/Warsaw". */
     readonly zone: string;
 }
-/** ZoneLabel: the city, the offset and the IANA name of the value's zone. */
-export declare function zoneLabel(text: ZoneText): HTMLElement;
+/**
+ * ZoneLabel: the city, the offset and the IANA name of the value's zone,
+ * with a globe button that opens the zone list when the selector is on.
+ */
+export declare function zoneLabel(text: ZoneText, selector: boolean): HTMLElement;
 /** Shows `text` under a field as an error, or clears it with `null`. */
 export declare function showMessage(f: FieldParts, text: string | null): void;
 /** The day of the day button at or around `target`, or `null`. */
@@ -153,10 +178,13 @@ export declare function focusKey(active: Element | null): string | null;
 // component/picker-dom.d.ts
 import { type FieldParts } from "./parts.ts";
 import { type PanelFrame } from "./render.ts";
+import { ZoneSearch } from "./zone-search.ts";
 import type { Settings } from "./settings.ts";
 export interface PickerDom {
     readonly fields: readonly FieldParts[];
     readonly time: FieldParts | null;
+    /** The zone search, only with the zone selector on. */
+    readonly search: ZoneSearch | null;
     readonly frame: PanelFrame;
     /** The row of fields: the popover's anchor. */
     readonly row: HTMLElement;
@@ -167,6 +195,7 @@ export interface PickerHandlers {
     readonly fieldKey: (e: KeyboardEvent) => void;
     readonly timeTyped: () => void;
     readonly timeKey: (e: KeyboardEvent) => void;
+    readonly zoneSearched: () => void;
 }
 /** Builds the nodes for `settings` and puts the frame into `panel`. */
 export declare function buildDom(id: string, settings: Settings, panel: HTMLElement, on: PickerHandlers): PickerDom;
@@ -195,6 +224,8 @@ import { type ISODate, type Locale, type PickerState, type TimeZone, type WallTi
 import type { HeaderText, ZoneText } from "./parts.ts";
 /** A day as the field shows it, such as `24/12/2026` in en-GB. */
 export declare function dayText(date: ISODate, locale: Locale): string;
+/** A short day for the range summary, such as `24 Dec` in en-GB. */
+export declare function shortDayText(date: ISODate, locale: Locale): string;
 /** A wall time as the field shows it, such as `18:00`, or `6:00 PM` in en-US. */
 export declare function timeText(time: WallTime, locale: Locale): string;
 /** The text of each field for the committed value: one field, or two for a range. */
@@ -209,6 +240,8 @@ export declare function dayWords(locale: Locale): (date: ISODate) => {
 /** The weekday row, without the dots some locales add ("pon." becomes "pon"). */
 export declare function weekdayRow(locale: Locale, weekStart: Weekday): readonly string[];
 /** The zone label's words for `zone` on `date` at `time` (noon when no time is set). */
+/** The exemplar city of an IANA name: `Europe/Warsaw` gives `Warsaw`. */
+export declare function cityOf(zone: TimeZone): string;
 export declare function zoneText(zone: TimeZone, date: ISODate, time: WallTime | null): ZoneText;
 
 // component/render.d.ts
@@ -219,15 +252,23 @@ export interface PanelContext {
     readonly locale: Locale;
     /** The id of the panel's title, for aria-labelledby. */
     readonly titleId: string;
+    /** The text in the zone search field. */
+    readonly zoneSearch: string;
+    /** The element's resolved direction, which a page's `dir` can set. */
+    readonly rtl: boolean;
 }
 /**
  * The parts of the open panel that change with the state. The time field
  * isn't here: the element keeps it in place, so typing in it keeps focus.
  */
 export interface PanelParts {
+    /** The range summary line, only on the phone sheet. */
+    readonly summary: HTMLElement | null;
     readonly header: HTMLElement;
     readonly grid: HTMLTableElement;
     readonly zone: HTMLElement | null;
+    /** The zone list, only while the zone selector is open. */
+    readonly zones: HTMLElement | null;
     readonly problem: string | null;
     readonly footer: HTMLElement;
 }
@@ -236,14 +277,24 @@ export declare function panelParts(state: PickerState, context: PanelContext): P
 /** Fixed places in the panel. Only their contents change, so the time field keeps focus. */
 export interface PanelFrame {
     readonly nodes: readonly HTMLElement[];
+    /** Carries `data-zones` while the zone list replaces the grid and the time. */
+    readonly body: HTMLElement;
+    readonly summary: HTMLElement;
     readonly header: HTMLElement;
     readonly grid: HTMLElement;
     readonly zone: HTMLElement;
+    readonly zones: HTMLElement;
     readonly problem: HTMLElement;
     readonly footer: HTMLElement;
 }
-/** The panel's body and footer, with the time field (if any) in its own row. */
-export declare function panelFrame(time: HTMLElement | null): PanelFrame;
+/**
+ * The panel's body and footer, with the time field (if any) in its own row,
+ * and the zone search field (if any) above the zone list.
+ */
+export declare function panelFrame(time: HTMLElement | null, search: {
+    readonly root: HTMLElement;
+    readonly list: HTMLElement;
+} | null): PanelFrame;
 /**
  * Puts `parts` into the frame's places. A part equal to the one shown stays,
  * so a button under the pointer isn't swapped between mousedown and click.
@@ -281,6 +332,11 @@ export {};
 
 // component/styles.d.ts
 export declare const pickerCss: string;
+
+// component/summary.d.ts
+import { type Locale, type RangeDraft } from "../core/index.ts";
+/** `24 Dec → 28 Dec` and `4 nights`, or `24 Dec → …` while the end is open. */
+export declare function rangeSummary(draft: RangeDraft, locale: Locale, rtl: boolean): HTMLElement | null;
 
 // component/tokens.d.ts
 /**
@@ -343,3 +399,40 @@ export declare function zonedText({ date, time, timeZone }: ZonedDateTime): stri
 export declare function parseZonedText(text: string): ZonedDateTime | null;
 /** The committed value of `state` as text, or `""` when empty. */
 export declare function valueText(state: PickerState): string;
+
+// component/zone-search.d.ts
+import { type FieldParts } from "./parts.ts";
+export declare class ZoneSearch {
+    #private;
+    readonly field: FieldParts;
+    /** Where the element puts the zone list. */
+    readonly list: HTMLElement;
+    readonly root: HTMLElement;
+    constructor(id: string, changed: () => void);
+    get text(): string;
+    /** Empties the search, as the zone list opens. */
+    clear(): void;
+}
+
+// component/zones.d.ts
+import { type ISODate, type TimeZone, type WallTime } from "../core/index.ts";
+/** What the zone list shows: the zone in use, the search text and the day for offsets. */
+export interface ZoneQuery {
+    readonly current: TimeZone;
+    readonly text: string;
+    readonly date: ISODate;
+    readonly time: WallTime | null;
+}
+/**
+ * The zones whose IANA name contains every word of `text`, other than
+ * `current`. Cities that start with the text come first: "lo" lists
+ * Lome and London before Blanc-Sablon.
+ */
+export declare function zoneMatches(text: string, current: TimeZone): readonly TimeZone[];
+/** The zone panel's header: a back button and its title. */
+export declare function zoneHeader(titleId: string): HTMLElement;
+/**
+ * The zone in use, then the zones that match the search text. Matches for
+ * a search carry `data-result`: Enter in the search picks the first one.
+ */
+export declare function zoneList(query: ZoneQuery): HTMLElement;

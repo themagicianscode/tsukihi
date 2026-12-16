@@ -53,6 +53,12 @@ export function dayText(date: ISODate, locale: Locale): string {
     }).format(utcMs(date));
 }
 
+/** A short day for the range summary, such as `24 Dec` in en-GB. */
+export function shortDayText(date: ISODate, locale: Locale): string {
+    const options = { ...UTC_FORMAT, calendar: "gregory", day: "numeric", month: "short" } as const;
+    return formatter(locale, options).format(utcMs(date));
+}
+
 /** A wall time as the field shows it, such as `18:00`, or `6:00 PM` in en-US. */
 export function timeText(time: WallTime, locale: Locale): string {
     const [h = 0, m = 0] = time.split(":").map(Number);
@@ -114,8 +120,13 @@ export function weekdayRow(locale: Locale, weekStart: Weekday): readonly string[
 }
 
 /** The zone label's words for `zone` on `date` at `time` (noon when no time is set). */
+/** The exemplar city of an IANA name: `Europe/Warsaw` gives `Warsaw`. */
+export function cityOf(zone: TimeZone): string {
+    return zone.split("/").at(-1)?.replaceAll("_", " ") ?? zone;
+}
+
 export function zoneText(zone: TimeZone, date: ISODate, time: WallTime | null): ZoneText {
-    const city = zone.split("/").at(-1)?.replaceAll("_", " ") ?? zone;
+    const city = cityOf(zone);
     const at = time ?? parseWallTime("12:00");
     const instant =
         at === null ? null : toInstant({ date, time: at, timeZone: zone }, "compatible");

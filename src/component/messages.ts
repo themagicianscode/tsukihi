@@ -94,3 +94,22 @@ const DATE_TIME_MESSAGES: Readonly<Record<DateTimeProblem, string>> = {
 export function dateTimeMessage(problem: DateTimeProblem): string {
     return DATE_TIME_MESSAGES[problem];
 }
+
+/** The zone selector's words. */
+export const ZONE_WORDS = {
+    title: "Time zone",
+    back: "Back to the time",
+    open: "Change time zone",
+    search: "Search zones",
+    placeholder: "City or region",
+    current: "Current",
+    all: "All zones",
+    results: (text: string) => `Results for “${text}”`,
+    none: (text: string) => `No zones match “${text}”.`,
+} as const;
+
+/** The phone sheet summary's note: the nights in a range, or what is missing. */
+export function nightsText(nights: number | null): string {
+    if (nights === null) return "Pick the end date.";
+    return `${nights} night${nights === 1 ? "" : "s"}`;
+}

@@ -163,4 +163,16 @@ describe("koyomi-picker", () => {
         );
         expect(picker.value).toBe("2031-03-10/2031-03-12");
     });
+
+    it("sums up the range on the phone sheet while it is picked", async () => {
+        await page.viewport(390, 844);
+        const picker = mount({ mode: "range", value: "2031-03-10/2031-03-14", locale: "en-GB" });
+        await open(picker);
+        const summary = () => picker.shadowRoot?.querySelector(".summary")?.textContent;
+        expect(summary()).toBe("10 Mar → 14 Mar4 nights");
+        await userEvent.keyboard("{ArrowRight}{Enter}");
+        expect(summary()).toBe("11 Mar → …Pick the end date.");
+        await userEvent.keyboard("{ArrowRight}{Enter}");
+        expect(summary()).toBe("11 Mar → 12 Mar1 night");
+    });
 });

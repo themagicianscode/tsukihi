@@ -4,6 +4,8 @@ import { el } from "./dom.ts";
 import { dateTimeMessage, rangeMessage } from "./messages.ts";
 import { button, calendarHeader, dayCell, monthGrid, zoneLabel } from "./parts.ts";
 import { dayWords, headerText, weekdayRow, zoneText } from "./picker-text.ts";
+import { rangeSummary } from "./summary.ts";
+import { zoneHeader, zoneList } from "./zones.ts";
 
 // The open panel's contents for a state, built from the parts. The element
 // swaps them in after each event, so the panel always matches the state.
@@ -14,6 +16,10 @@ export interface PanelContext {
     readonly locale: Locale;
     /** The id of the panel's title, for aria-labelledby. */
     readonly titleId: string;
+    /** The text in the zone search field. */
+    readonly zoneSearch: string;
+    /** The element's resolved direction, which a page's `dir` can set. */
+    readonly rtl: boolean;
 }
 
 /**
@@ -21,12 +27,18 @@ export interface PanelContext {
  * isn't here: the element keeps it in place, so typing in it keeps focus.
  */
 export interface PanelParts {
+    /** The range summary line, only on the phone sheet. */
+    readonly summary: HTMLElement | null;
     readonly header: HTMLElement;
     readonly grid: HTMLTableElement;
     readonly zone: HTMLElement | null;
+    /** The zone list, only while the zone selector is open. */
+    readonly zones: HTMLElement | null;
     readonly problem: string | null;
     readonly footer: HTMLElement;
 }
+
+type ZoneParts = Pick<PanelParts, "zone" | "zones">;
 
 /** The changing parts of the panel for an open state, or `null` while closed. */
 export function panelParts(state: PickerState, context: PanelContext): PanelParts | null {
@@ -39,19 +51,31 @@ export function panelParts(state: PickerState, context: PanelContext): PanelPart
         cells.map((cell) => dayCell(cell, words(cell.date))),
         titleId,
     );
+    const { zone, zones } = zoneParts(state, context.zoneSearch);
+    const sheetRange = state.mode === "range" && !config.closeOnComplete;
     return {
-        header: calendarHeader(headerText(state.view.focus, locale), titleId),
+        summary: sheetRange ? rangeSummary(state.view.draft, locale, context.rtl) : null,
+        header:
+            zones === null
+                ? calendarHeader(headerText(state.view.focus, locale), titleId)
+                : zoneHeader(titleId),
         grid,
-        zone: zoneOf(state),
+        zone,
+        zones,
         problem: problemText(state, context),
         footer: footer(state, config),
     };
 }
 
-function zoneOf(state: PickerState): HTMLElement | null {
-    if (state.mode !== "datetime" || state.view === null) return null;
+/** The zone label under the time, and the zone list while it is open. */
+function zoneParts(state: PickerState, search: string): ZoneParts {
+    if (state.mode !== "datetime" || state.view === null) return { zone: null, zones: null };
     const { view } = state;
-    return zoneLabel(zoneText(view.timeZone, view.date ?? view.focus, view.time));
+    const date = view.date ?? view.focus;
+    const zone = zoneLabel(zoneText(view.timeZone, date, view.time), state.zoneSelector);
+    if (view.panel !== "zones") return { zone, zones: null };
+    const query = { current: view.timeZone, text: search, date, time: view.time };
+    return { zone, zones: zoneList(query) };
 }
 
 function problemText(state: PickerState, { config, locale }: PanelContext): string | null {
@@ -85,22 +109,35 @@ function action(label: string, event: "CLEAR" | "DONE", variant: "ghost" | "prim
 /** Fixed places in the panel. Only their contents change, so the time field keeps focus. */
 export interface PanelFrame {
     readonly nodes: readonly HTMLElement[];
+    /** Carries `data-zones` while the zone list replaces the grid and the time. */
+    readonly body: HTMLElement;
+    readonly summary: HTMLElement;
     readonly header: HTMLElement;
     readonly grid: HTMLElement;
     readonly zone: HTMLElement;
+    readonly zones: HTMLElement;
     readonly problem: HTMLElement;
     readonly footer: HTMLElement;
 }
 
-/** The panel's body and footer, with the time field (if any) in its own row. */
-export function panelFrame(time: HTMLElement | null): PanelFrame {
+/**
+ * The panel's body and footer, with the time field (if any) in its own row,
+ * and the zone search field (if any) above the zone list.
+ */
+export function panelFrame(
+    time: HTMLElement | null,
+    search: { readonly root: HTMLElement; readonly list: HTMLElement } | null,
+): PanelFrame {
     const slot = () => el("div", { class: "slot" });
-    const [header, grid, zone, footer] = [slot(), slot(), slot(), slot()];
+    const [summary, header, grid, zone, footer] = [slot(), slot(), slot(), slot(), slot()];
+    const zones = search?.list ?? slot();
+    grid.classList.add("grid-slot");
     const problem = el("p", { class: "problem", role: "alert" });
-    const body = el("div", { class: "body" }, header, grid);
+    const body = el("div", { class: "body" }, summary, header, grid);
+    if (search !== null) body.append(search.root);
     if (time !== null) body.append(el("div", { class: "time-row" }, time, zone));
     body.append(problem);
-    return { nodes: [body, footer], header, grid, zone, problem, footer };
+    return { nodes: [body, footer], body, summary, header, grid, zone, zones, problem, footer };
 }
 
 /**
@@ -108,9 +145,12 @@ export function panelFrame(time: HTMLElement | null): PanelFrame {
  * so a button under the pointer isn't swapped between mousedown and click.
  */
 export function fillFrame(frame: PanelFrame, parts: PanelParts): void {
+    swap(frame.summary, parts.summary);
     swap(frame.header, parts.header);
     swap(frame.grid, parts.grid);
     swap(frame.zone, parts.zone);
+    swap(frame.zones, parts.zones);
+    frame.body.toggleAttribute("data-zones", parts.zones !== null);
     frame.problem.textContent = parts.problem ?? "";
     swap(frame.footer, parts.footer);
 }

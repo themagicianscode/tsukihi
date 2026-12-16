@@ -37,6 +37,9 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: roun
     line-height: var(--koyomi-leading-body);
 }
 .input::placeholder { color: var(--koyomi-color-muted); }
+/* The box draws the focus ring, and the search clear button isn't in the design. */
+.input:focus-visible { outline: 0; }
+.input::-webkit-search-cancel-button { appearance: none; }
 .field[data-invalid] .box { border-color: var(--koyomi-color-danger); }
 .message { font-size: var(--koyomi-text-small); line-height: 20px; color: var(--koyomi-color-muted); }
 .message:empty { display: none; }
@@ -118,6 +121,37 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: roun
 .zone-offset { font-size: var(--koyomi-text-small); font-weight: var(--koyomi-font-weight-medium); }
 .zone-id { font-size: var(--koyomi-text-small); color: var(--koyomi-color-muted); white-space: nowrap; }
 
+.zone-label { display: flex; align-items: center; gap: var(--koyomi-spacing-1); min-width: 0; }
+.body:not([data-zones]) > .zones, .body[data-zones] > .grid-slot, .body[data-zones] > .time-row { display: none; }
+.zones { display: flex; flex-direction: column; gap: var(--koyomi-spacing-3); }
+.zones .field { width: auto; }
+.zones .box { padding-inline-end: var(--koyomi-spacing-3); color: var(--koyomi-color-muted); }
+.zones .input { color: var(--koyomi-color-ink); }
+.zone-header { justify-content: flex-start; gap: var(--koyomi-spacing-2); }
+.zone-title { margin: 0; font-size: var(--koyomi-text-time); line-height: var(--koyomi-leading-body); font-weight: var(--koyomi-font-weight-semibold); }
+:dir(rtl) .back svg { transform: scaleX(-1); }
+.zone-list { display: flex; flex-direction: column; max-height: 300px; overflow-y: auto; }
+.zone-section {
+    margin: 0; padding: var(--koyomi-spacing-3) 0 var(--koyomi-spacing-1);
+    font-size: var(--koyomi-text-label); line-height: var(--koyomi-leading-label);
+    font-weight: var(--koyomi-font-weight-semibold); letter-spacing: var(--koyomi-tracking-label);
+    text-transform: uppercase; color: var(--koyomi-color-muted);
+}
+.zone-section:first-child { padding-top: var(--koyomi-spacing-1); }
+.zone-option {
+    display: flex; align-items: center; gap: var(--koyomi-spacing-3); flex-shrink: 0;
+    min-height: 52px; padding-inline: var(--koyomi-spacing-3); border-radius: var(--koyomi-radius-cell); text-align: start;
+}
+.zone-option:hover, .zone-option:focus-visible { background: var(--koyomi-color-subtle); }
+.check { display: flex; justify-content: center; width: 16px; flex-shrink: 0; }
+.check svg { width: 16px; height: 16px; stroke-width: 2.25; }
+.zone-names { display: flex; flex-direction: column; flex-grow: 1; min-width: 0; }
+.zone-option .zone-city { font-weight: var(--koyomi-font-weight-medium); line-height: 22px; }
+.zone-option[aria-pressed="true"] .zone-city { font-weight: var(--koyomi-font-weight-semibold); }
+.zone-option .zone-offset { flex-shrink: 0; color: var(--koyomi-color-muted); }
+.summary { display: flex; align-items: baseline; gap: var(--koyomi-spacing-2); margin: 0; }
+.summary-days { font-size: var(--koyomi-text-time); line-height: 28px; font-weight: var(--koyomi-font-weight-semibold); }
+.summary-note { font-size: var(--koyomi-text-small); line-height: 18px; color: var(--koyomi-color-muted); }
 .footer { display: flex; align-items: center; justify-content: space-between; gap: var(--koyomi-spacing-2); padding-top: var(--koyomi-spacing-3); border-top: 1px solid var(--koyomi-color-hairline); }
 .footer:empty { display: none; }
 .button {
