@@ -176,7 +176,7 @@ export const RULES = [
         id: "no-clock-in-core",
         where: "core",
         pattern:
-            /\bDate\.now\s*\(|\bnew Date\s*\(\s*\)|\bnew Date\b(?!\s*\()|(?<![.\w$])Date\s*\(\s*\)|\bperformance\.now\s*\(/,
+            /\bDate\.now\s*\(|\bnew Date\s*\(\s*\)|\bnew Date\b(?!\s*\()|(?<![.\w$])Date\s*\(\s*\)|\bperformance\.now\s*\(|\bTemporal\.Now\b/,
         why: "The core is deterministic: the same input gives the same output.",
         fix: "Take now: Instant as a parameter, as IcsOptions does in src/core/ics.ts. Only the component reads the clock.",
     },
@@ -245,13 +245,6 @@ export const RULES = [
         raw: true,
         why: "Temporary comments go stale.",
         fix: "Replace the comment with a test, an issue or a clearer name.",
-    },
-    {
-        id: "no-temporal",
-        where: "src",
-        pattern: /\bTemporal\b/,
-        why: "Safari has no Temporal, and Koyomi ships no polyfill.",
-        fix: "Do zone math with Intl through src/core/zone.ts (fromInstant, toInstant).",
     },
     {
         id: "no-package-imports",

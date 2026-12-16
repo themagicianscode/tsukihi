@@ -3,7 +3,7 @@
     // TextEncoder, crypto and friends fail to compile here. Intl still works.
     "extends": "./tsconfig.base.json",
     "compilerOptions": {
-        "lib": ["es2023"],
+        "lib": ["es2023", "esnext.temporal"],
         "rootDir": "src",
         "outDir": "dist"
     },

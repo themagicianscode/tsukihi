@@ -8,7 +8,7 @@ Status: early development. The core module is being built first. The
 
 ## Development
 
-Requires Node 22.12 or later and Python 3 (for the prose check).
+Requires Node 26.15 or later (built-in Temporal) and Python 3 (for the prose check).
 
 ```sh
 npm install

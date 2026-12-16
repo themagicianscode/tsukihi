@@ -1,5 +1,7 @@
 # 0005: Zones through Intl, not Temporal
 
+Replaced by 0006 on 2026-12-16: Safari 27.3 ships Temporal.
+
 Decided: 2026-12. Checked by: lint rule `no-temporal` and the Temporal oracle in
 `test/core/oracles.test.ts` checks the results.
 

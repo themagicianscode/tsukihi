@@ -19,13 +19,21 @@ export const SAMPLES = {
         good: ["d.getUTCHours();", "d.setUTCFullYear(2026);", "new Intl.DateTimeFormat(l, o);"],
     },
     "no-clock-in-core": {
-        bad: ["Date.now();", "new Date();", "new Date;", "Date();", "performance.now();"],
+        bad: [
+            "Date.now();",
+            "new Date();",
+            "new Date;",
+            "Date();",
+            "performance.now();",
+            "Temporal.Now.instant();",
+        ],
         good: [
             "new Date(ms);",
             "// Date.now() is passed in",
             "toDate();",
             "parseDate();",
             "`${on ? 'Date.now()' : 'x'}`;",
+            "Temporal.Instant.fromEpochMilliseconds(ms);",
         ],
     },
     "no-randomness-in-core": {
@@ -129,14 +137,6 @@ export const SAMPLES = {
             'const label = "TODO";',
             "a * b; // XXL size",
             "const url = 'https://example.com/TODO';",
-        ],
-    },
-    "no-temporal": {
-        bad: ["const now = Temporal.Now.instant();", "type T = Temporal.Instant;"],
-        good: [
-            "// Same as Temporal's default.",
-            'const name = "Temporal";',
-            "const temporalLike = 1;",
         ],
     },
     "no-package-imports": {

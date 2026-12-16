@@ -19,7 +19,7 @@
         "dist"
     ],
     "engines": {
-        "node": ">=22.12.0"
+        "node": ">=26.15.0"
     },
     "scripts": {
         "typecheck": "tsc -p tsconfig.core.json --noEmit && tsc -p tsconfig.component.json --noEmit && tsc -p tsconfig.json --noEmit",
