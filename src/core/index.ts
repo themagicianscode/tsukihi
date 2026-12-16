@@ -57,12 +57,12 @@ export { nextPicker, rangePicker, singlePicker, visibleMonth } from "./picker.ts
 export type {
     DateField,
     DatePattern,
-    DayPeriods,
     Typed,
     TypedDateProblem,
     TypedTimeProblem,
+    TimeWords,
 } from "./typed.ts";
-export { datePattern, dayPeriods, parseTypedDate, parseTypedTime } from "./typed.ts";
+export { datePattern, parseTypedDate, parseTypedTime, timeWords } from "./typed.ts";
 
 export type { GridDay } from "./calendar.ts";
 export { monthGrid } from "./calendar.ts";

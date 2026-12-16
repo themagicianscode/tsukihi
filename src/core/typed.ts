@@ -15,10 +15,13 @@ export interface DatePattern {
     readonly suffix: string;
 }
 
-/** A locale's AM and PM words, lower case and without dots or spaces. */
-export interface DayPeriods {
+/** The words a locale writes in a 12-hour time, lower case and without dots or spaces. */
+export interface TimeWords {
+    /** The AM word with any other words around the time ("ч. am" in Bulgarian). */
     readonly am: string;
     readonly pm: string;
+    /** The words between hour and minute, such as "h" in French Canada. */
+    readonly separator: string;
 }
 
 /**
@@ -53,7 +56,7 @@ export type Typed<T, P> =
 // Direction marks that Intl puts around numbers in RTL locales.
 const MARKS = /[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/g;
 const DATE = /^(\d+)[\s./-]+(\d+)[\s./-]+(\d+)(\D*)$/;
-const TIME = /^(\D*)(\d{1,2})(?:\s*[:.hH]\s*(\d{1,2}))?(\D*)$/;
+const TIME = /^(\D*)(\d{1,2})(?:(\D+)(\d{1,2}))?(\D*)$/;
 const OTHER_DIGIT = /(?![0-9])\p{Nd}/gu;
 const DIGIT = /\p{Nd}/u;
 const YEAR_FIRST: readonly DateField[] = ["year", "month", "day"];
@@ -82,20 +85,23 @@ export function datePattern(locale: Locale): DatePattern {
     };
 }
 
-/**
- * The locale's AM and PM words, with any other words around a 12-hour time
- * ("ч. pm" in Bulgarian). Read them once per locale, not per keystroke.
- */
-export function dayPeriods(locale: Locale): DayPeriods {
+/** The words of the locale's 12-hour times. Read them once per locale, not per keystroke. */
+export function timeWords(locale: Locale): TimeWords {
     const format = new Intl.DateTimeFormat(locale, {
         hour: "numeric",
         minute: "2-digit",
         hour12: true,
         timeZone: "UTC",
     });
-    const words = (hour: number) =>
-        wordKey(clean(format.format(Date.UTC(2026, 0, 1, hour))).replace(/\d.*\d/, ""));
-    return { am: words(9), pm: words(21) };
+    const parts = (hour: number) =>
+        TIME.exec(clean(format.format(Date.UTC(2026, 0, 1, hour)))) ?? [];
+    const [, amBefore = "", , amSeparator = "", , amAfter = ""] = parts(9);
+    const [, pmBefore = "", , , , pmAfter = ""] = parts(21);
+    return {
+        am: wordKey(amBefore + amAfter),
+        pm: wordKey(pmBefore + pmAfter),
+        separator: wordKey(amSeparator),
+    };
 }
 
 /**
@@ -124,15 +130,15 @@ export function parseTypedDate(
  * Reads a time the user typed: `18:30`, `9`, `9.05`, or 12-hour with the
  * locale's AM or PM word before or after it. Gives a 24-hour {@link WallTime}.
  */
-export function parseTypedTime(
-    text: string,
-    periods: DayPeriods,
-): Typed<WallTime, TypedTimeProblem> {
+export function parseTypedTime(text: string, words: TimeWords): Typed<WallTime, TypedTimeProblem> {
     const match = TIME.exec(clean(text));
     if (match === null) return NOT_PARSED;
-    const [, before = "", h = "", m = "0", after = ""] = match;
+    const [, before = "", h = "", separator = "", m = "0", after = ""] = match;
+    const sep = wordKey(separator);
+    // "" stands for a dot or a space.
+    if (sep !== "" && sep !== ":" && sep !== words.separator) return NOT_PARSED;
     // Some locales write the word first ("오후 6:05"), others last ("6:05 PM").
-    const period = dayPeriod(before + after, periods);
+    const period = dayPeriod(before + after, words);
     if (period === undefined) return NOT_PARSED;
     const hour = Number(h);
     const minute = Number(m);
@@ -171,7 +177,9 @@ function dateFields(text: string, pattern: DatePattern): DateParts | null {
     const match = DATE.exec(text);
     if (match === null) return null;
     // A four-digit first part is a year, as in ISO 8601.
-    const order = match[1]?.length === 4 ? YEAR_FIRST : pattern.order;
+    // The locale's own year-first order wins (Kyrgyz writes year, day, month).
+    const isoLike = match[1]?.length === 4 && pattern.order[0] !== "year";
+    const order = isoLike ? YEAR_FIRST : pattern.order;
     const at = (field: DateField) => match[order.indexOf(field) + 1] ?? "";
     const [year, month, day] = [at("year"), at("month"), at("day")];
     const tail = wordKey(match[4] ?? "");
@@ -187,11 +195,11 @@ function plausible(parts: DateParts): DateParts | null {
 }
 
 /** `null` for no AM or PM word, `undefined` for a word that is neither. */
-function dayPeriod(word: string, periods: DayPeriods): "am" | "pm" | null | undefined {
+function dayPeriod(word: string, words: TimeWords): "am" | "pm" | null | undefined {
     const w = wordKey(word);
     if (w === "") return null;
-    if (w === "am" || w === periods.am) return "am";
-    if (w === "pm" || w === periods.pm) return "pm";
+    if (w === "am" || w === words.am) return "am";
+    if (w === "pm" || w === words.pm) return "pm";
     return undefined;
 }
 

@@ -217,8 +217,8 @@ export type { DateTimeEvent, DateTimePanel, DateTimeProblem, DateTimeState, Date
 export { dateTimePicker } from "./picker-datetime.ts";
 export type { PickerConfig, PickerEvent, PickerState, RangeDraft, RangeView, SingleView, } from "./picker.ts";
 export { nextPicker, rangePicker, singlePicker, visibleMonth } from "./picker.ts";
-export type { DateField, DatePattern, DayPeriods, Typed, TypedDateProblem, TypedTimeProblem, } from "./typed.ts";
-export { datePattern, dayPeriods, parseTypedDate, parseTypedTime } from "./typed.ts";
+export type { DateField, DatePattern, Typed, TypedDateProblem, TypedTimeProblem, TimeWords, } from "./typed.ts";
+export { datePattern, parseTypedDate, parseTypedTime, timeWords } from "./typed.ts";
 export type { GridDay } from "./calendar.ts";
 export { monthGrid } from "./calendar.ts";
 export type { Disambiguation, Instant, TimeZone, WallTime, ZonedDateTime } from "./zone.ts";
@@ -475,10 +475,13 @@ export interface DatePattern {
     /** Text after the year, such as " г." in Bulgarian, compared without dots or spaces. */
     readonly suffix: string;
 }
-/** A locale's AM and PM words, lower case and without dots or spaces. */
-export interface DayPeriods {
+/** The words a locale writes in a 12-hour time, lower case and without dots or spaces. */
+export interface TimeWords {
+    /** The AM word with any other words around the time ("ч. am" in Bulgarian). */
     readonly am: string;
     readonly pm: string;
+    /** The words between hour and minute, such as "h" in French Canada. */
+    readonly separator: string;
 }
 /**
  * Why typed date text isn't a date the picker accepts. The component turns
@@ -524,11 +527,8 @@ export type Typed<T, P> = {
 };
 /** The field order and separator a locale uses for numeric dates. */
 export declare function datePattern(locale: Locale): DatePattern;
-/**
- * The locale's AM and PM words, with any other words around a 12-hour time
- * ("ч. pm" in Bulgarian). Read them once per locale, not per keystroke.
- */
-export declare function dayPeriods(locale: Locale): DayPeriods;
+/** The words of the locale's 12-hour times. Read them once per locale, not per keystroke. */
+export declare function timeWords(locale: Locale): TimeWords;
 /**
  * Reads a date the user typed: the pattern's order with any of `. / - space`
  * between the parts, or year first (ISO `2026-12-24`). Digits from other
@@ -539,7 +539,7 @@ export declare function parseTypedDate(text: string, pattern: DatePattern, const
  * Reads a time the user typed: `18:30`, `9`, `9.05`, or 12-hour with the
  * locale's AM or PM word before or after it. Gives a 24-hour {@link WallTime}.
  */
-export declare function parseTypedTime(text: string, periods: DayPeriods): Typed<WallTime, TypedTimeProblem>;
+export declare function parseTypedTime(text: string, words: TimeWords): Typed<WallTime, TypedTimeProblem>;
 
 // core/zone.d.ts
 import { type Instant, type TimeZone, type WallTime } from "./brand.ts";

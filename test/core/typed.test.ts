@@ -2,9 +2,9 @@ import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
     datePattern,
-    dayPeriods,
     parseTypedDate,
     parseTypedTime,
+    timeWords,
     toParts,
     type DateConstraints,
 } from "../../src/core/index.ts";
@@ -13,7 +13,8 @@ import { d } from "./helpers.ts";
 
 // The spec's test locales, plus ones whose Intl output has caught the parser
 // out: AM and PM word first (ko), words around the time (bg, mk, es, fr-CA),
-// a non-Gregorian default calendar (th, fa).
+// a non-Gregorian default calendar (th, fa), year-day-month (ky), words
+// between hour and minute (dz).
 const LOCALES = [
     "en-GB",
     "en-US",
@@ -29,6 +30,8 @@ const LOCALES = [
     "fr-CA",
     "th-TH",
     "fa-IR",
+    "ky-KG",
+    "dz",
 ] as const;
 
 function typedDate(text: string, locale: string, constraints: DateConstraints = {}) {
@@ -36,7 +39,7 @@ function typedDate(text: string, locale: string, constraints: DateConstraints = 
 }
 
 function typedTime(text: string, locale: string) {
-    return parseTypedTime(text, dayPeriods(locale));
+    return parseTypedTime(text, timeWords(locale));
 }
 
 describe("date pattern", () => {
@@ -81,10 +84,11 @@ describe("date pattern", () => {
     });
 });
 
-describe("day periods", () => {
-    it("reads the locale's AM and PM words without dots", () => {
-        expect(dayPeriods("en-US")).toEqual({ am: "am", pm: "pm" });
-        expect(dayPeriods("ko-KR")).toEqual({ am: "오전", pm: "오후" });
+describe("time words", () => {
+    it("reads the locale's AM and PM words and hour separator, without dots or spaces", () => {
+        expect(timeWords("en-US")).toEqual({ am: "am", pm: "pm", separator: ":" });
+        expect(timeWords("ko-KR")).toEqual({ am: "오전", pm: "오후", separator: ":" });
+        expect(timeWords("fr-CA")).toEqual({ am: "am", pm: "pm", separator: "h" });
     });
 });
 
