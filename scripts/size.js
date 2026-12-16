@@ -7,11 +7,12 @@ import { fileURLToPath } from "node:url";
 
 /**
  * Budgets in bytes, gzipped, of the unminified tsc output (JSDoc included).
- * Set from the first real build (core 9.2 KB) plus about 20% headroom.
  * Raise them on purpose in a reviewed change, never silently.
  */
 const BUDGETS = {
-    core: 11_000,
+    // Date-time mode took the core to 11.6 KB (owner approved a raise,
+    // 2026-12-16). About 15% headroom for typed input, the last core piece.
+    core: 13_500,
     // env.ts plus the generated design tokens. Set again from the first build
     // of the picker itself.
     component: 1_500,

@@ -1,6 +1,10 @@
 import ICAL from "ical.js";
 import { expect } from "vitest";
 import {
+    nextPicker,
+    type PickerConfig,
+    type PickerEvent,
+    type PickerState,
     toICS,
     type CalendarEvent,
     type Instant,
@@ -72,4 +76,13 @@ export function ics(event: CalendarEvent): string {
     const result = toICS(event, { now: NOW, disambiguation: "compatible" });
     if (!result.ok) throw new Error(result.problem);
     return result.ics;
+}
+
+/** The picker state after each event in turn. */
+export function runPicker(
+    from: PickerState,
+    events: readonly PickerEvent[],
+    config: PickerConfig,
+): PickerState {
+    return events.reduce((state, event) => nextPicker(state, event, config), from);
 }

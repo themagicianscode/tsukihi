@@ -10,6 +10,7 @@ import {
     parseWallTime,
     toICS,
     toInstant,
+    wallTimeExists,
     type Disambiguation,
     type ISODate,
     type Instant,
@@ -23,6 +24,13 @@ const NOW = Date.parse("2026-12-15T11:00:00Z") as Instant;
 
 const modes = fc.constantFrom<Disambiguation>("compatible", "earlier", "later", "reject");
 
+/** A date and wall time as Temporal's fields. */
+function temporalFields(date: ISODate, time: WallTime) {
+    const [year = 0, month = 0, day = 0] = date.split("-").map(Number);
+    const [hour = 0, minute = 0] = time.split(":").map(Number);
+    return { year, month, day, hour, minute };
+}
+
 /** Temporal's answer for a wall time, or null where it refuses (reject). */
 function temporalInstant(
     date: ISODate,
@@ -30,11 +38,9 @@ function temporalInstant(
     timeZone: string,
     disambiguation: Disambiguation,
 ): number | null {
-    const [year = 0, month = 0, day = 0] = date.split("-").map(Number);
-    const [hour = 0, minute = 0] = time.split(":").map(Number);
     try {
         const zoned = Temporal.ZonedDateTime.from(
-            { year, month, day, hour, minute, timeZone },
+            { ...temporalFields(date, time), timeZone },
             { disambiguation },
         );
         return zoned.epochMilliseconds;
@@ -77,6 +83,18 @@ describe("zone math agrees with Temporal", () => {
             fc.property(nearTransitions, modes, (wall, mode) => {
                 const ours = toInstant(wall, mode);
                 expect(ours).toBe(temporalInstant(wall.date, wall.time, wall.timeZone, mode));
+            }),
+            { numRuns: 3000 },
+        );
+    });
+
+    it("wallTimeExists agrees with Temporal next to DST transitions", () => {
+        fc.assert(
+            fc.property(nearTransitions, (wall) => {
+                const fields = temporalFields(wall.date, wall.time);
+                const back = Temporal.ZonedDateTime.from({ ...fields, timeZone: wall.timeZone });
+                const kept = back.toPlainDateTime().equals(Temporal.PlainDateTime.from(fields));
+                expect(wallTimeExists(wall)).toBe(kept);
             }),
             { numRuns: 3000 },
         );

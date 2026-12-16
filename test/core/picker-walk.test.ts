@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
     checkRange,
+    dateTimePicker,
     isSelectable,
     nextPicker,
     rangeBetween,
@@ -10,31 +11,33 @@ import {
     type PickerConfig,
     type PickerEvent,
     type PickerState,
+    wallTimeExists,
 } from "../../src/core/index.ts";
-import { d } from "./helpers.ts";
+import { d, t, tz } from "./helpers.ts";
 
 // Walks every state reachable within DEPTH events, breadth first, and checks
 // the rules from docs/picker-statechart.md on every state and every step.
 
 const DEPTH = 6;
 
+// Clocks in Warsaw skip 02:00 to 03:00 on 29 March 2026, inside the window.
 const constraints = {
-    min: d("2026-12-02"),
-    max: d("2026-12-08"),
-    disabled: new Set([d("2026-12-05")]),
+    min: d("2026-03-26"),
+    max: d("2026-04-01"),
+    disabled: new Set([d("2026-03-30")]),
 };
 
 /** min - 1 to max + 1, so the walk meets every kind of day. */
 const days = [
-    "2026-12-01",
-    "2026-12-02",
-    "2026-12-03",
-    "2026-12-04",
-    "2026-12-05",
-    "2026-12-06",
-    "2026-12-07",
-    "2026-12-08",
-    "2026-12-09",
+    "2026-03-25",
+    "2026-03-26",
+    "2026-03-27",
+    "2026-03-28",
+    "2026-03-29",
+    "2026-03-30",
+    "2026-03-31",
+    "2026-04-01",
+    "2026-04-02",
 ].map(d);
 
 const moves: readonly FocusMove[] = [
@@ -45,7 +48,7 @@ const moves: readonly FocusMove[] = [
     "week-end",
 ];
 
-const events: readonly PickerEvent[] = [
+const shared: readonly PickerEvent[] = [
     { type: "OPEN" },
     { type: "CANCEL" },
     { type: "CLEAR" },
@@ -57,24 +60,75 @@ const events: readonly PickerEvent[] = [
     ]),
 ];
 
+const warsaw = tz("Europe/Warsaw");
+
+const dateTimeEvents: readonly PickerEvent[] = [
+    ...shared.filter((event) => event.type !== "HOVER"),
+    { type: "TIME", time: t("02:30") },
+    { type: "TIME", time: t("10:00") },
+    { type: "PANEL", panel: "grid" },
+    { type: "PANEL", panel: "time" },
+    { type: "PANEL", panel: "zones" },
+    { type: "ZONE_PICK", timeZone: warsaw },
+    { type: "ZONE_PICK", timeZone: tz("America/New_York") },
+];
+
 const config = (closeOnComplete: boolean): PickerConfig => ({
     constraints,
-    today: d("2026-12-05"),
+    today: d("2026-03-30"),
     weekStart: 1,
     closeOnComplete,
 });
 
 // closeOnComplete changes nothing in single mode, so it is walked once.
-const walks: readonly [string, readonly PickerState[], PickerConfig][] = [
-    ["single", [singlePicker(), singlePicker(d("2026-12-03"))], config(true)],
-    ...[true, false].map((close): [string, PickerState[], PickerConfig] => [
-        `range, closeOnComplete ${close}`,
-        [rangePicker(), rangePicker(rangeBetween(d("2026-12-02"), d("2026-12-04")))],
-        config(close),
-    ]),
+interface Walk {
+    readonly name: string;
+    readonly starts: readonly PickerState[];
+    readonly config: PickerConfig;
+    readonly events: readonly PickerEvent[];
+}
+
+const walks: readonly Walk[] = [
+    {
+        name: "single",
+        starts: [singlePicker(), singlePicker(d("2026-03-27"))],
+        config: config(true),
+        events: shared,
+    },
+    ...[true, false].map(
+        (close): Walk => ({
+            name: `range, closeOnComplete ${close}`,
+            starts: [rangePicker(), rangePicker(rangeBetween(d("2026-03-26"), d("2026-03-28")))],
+            config: config(close),
+            events: shared,
+        }),
+    ),
+    {
+        name: "date-time",
+        starts: [
+            dateTimePicker(warsaw, true),
+            dateTimePicker(warsaw, false, {
+                date: d("2026-03-27"),
+                time: t("10:00"),
+                timeZone: warsaw,
+            }),
+        ],
+        config: config(true),
+        events: dateTimeEvents,
+    },
 ];
 
+function checkDateTime(state: Extract<PickerState, { mode: "datetime" }>): void {
+    if (!state.zoneSelector) expect(state.view?.panel).not.toBe("zones");
+    const draftDay = state.view?.date;
+    if (draftDay != null) expect(isSelectable(draftDay, constraints)).toBe(true);
+    if (state.committed === null) return;
+    expect(isSelectable(state.committed.date, constraints)).toBe(true);
+    expect(wallTimeExists(state.committed)).toBe(true);
+}
+
 function checkState(state: PickerState): void {
+    if (state.mode === "datetime") return checkDateTime(state);
     if (state.mode === "single") {
         if (state.committed !== null) expect(isSelectable(state.committed, constraints)).toBe(true);
         return;
@@ -96,7 +150,7 @@ function checkStep(before: PickerState, event: PickerEvent, after: PickerState):
 }
 
 /** The states one event away from `state` that weren't seen before. */
-function stepAll(state: PickerState, config: PickerConfig, seen: Set<string>): PickerState[] {
+function stepAll(state: PickerState, { config, events }: Walk, seen: Set<string>): PickerState[] {
     const fresh: PickerState[] = [];
     for (const event of events) {
         const after = nextPicker(state, event, config);
@@ -110,19 +164,20 @@ function stepAll(state: PickerState, config: PickerConfig, seen: Set<string>): P
     return fresh;
 }
 
-function walk(starts: readonly PickerState[], config: PickerConfig): number {
+function walk(spec: Walk): number {
+    const { starts } = spec;
     const seen = new Set(starts.map((s) => JSON.stringify(s)));
     let frontier = starts;
     for (let depth = 0; depth < DEPTH; depth += 1) {
-        frontier = frontier.flatMap((state) => stepAll(state, config, seen));
+        frontier = frontier.flatMap((state) => stepAll(state, spec, seen));
     }
     return seen.size;
 }
 
 describe("picker: exhaustive state walk", () => {
-    for (const [name, starts, config] of walks) {
-        it(`keeps every rule in ${name} mode`, () => {
-            expect(walk(starts, config)).toBeGreaterThan(500);
+    for (const spec of walks) {
+        it(`keeps every rule in ${spec.name} mode`, () => {
+            expect(walk(spec)).toBeGreaterThan(500);
         });
     }
 });

@@ -33,8 +33,16 @@ export {
     selectRangeDay,
 } from "./range.ts";
 
+export type { FocusMove } from "./focus.ts";
 export type {
-    FocusMove,
+    DateTimeEvent,
+    DateTimePanel,
+    DateTimeProblem,
+    DateTimeState,
+    DateTimeView,
+} from "./picker-datetime.ts";
+export { dateTimePicker } from "./picker-datetime.ts";
+export type {
     PickerConfig,
     PickerEvent,
     PickerState,
@@ -58,6 +66,7 @@ export {
     toInstant,
     toInstantValue,
     toUtcStamp,
+    wallTimeExists,
 } from "./zone.ts";
 
 export type { Locale, TextDirection } from "./format.ts";

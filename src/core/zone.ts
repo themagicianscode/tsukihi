@@ -76,15 +76,7 @@ export function fromInstant(instant: Instant, timeZone: TimeZone): ZonedDateTime
  * decides what a skipped or repeated time means. `null` only with `reject`.
  */
 export function toInstant(zoned: ZonedDateTime, disambiguation: Disambiguation): Instant | null {
-    const wall = wallMsOfLocal(zoned.date, zoned.time);
-    const zone = zoned.timeZone;
-    // Offsets a day either side bracket any single transition.
-    const before = offsetAt(unchecked.instant(wall - MS_PER_DAY), zone) * 60_000;
-    const after = offsetAt(unchecked.instant(wall + MS_PER_DAY), zone) * 60_000;
-    const candidates = [...new Set([wall - before, wall - after])]
-        .filter((t) => wallMsOf(unchecked.instant(t), zone) === wall)
-        .sort((a, b) => a - b);
-
+    const { wall, before, after, candidates } = wallCandidates(zoned);
     const [first, second] = candidates;
     if (first !== undefined && second === undefined) return unchecked.instant(first);
     if (first !== undefined && second !== undefined) {
@@ -96,6 +88,27 @@ export function toInstant(zoned: ZonedDateTime, disambiguation: Disambiguation):
     if (disambiguation === "reject") return null;
     // `before` puts us after the gap (forward shift), `after` before it.
     return unchecked.instant(disambiguation === "earlier" ? wall - after : wall - before);
+}
+
+/**
+ * Whether the wall time happens at all in its zone. A daylight saving gap
+ * skips it, such as 02:30 in Warsaw on 29 March 2026. A repeated time exists.
+ */
+export function wallTimeExists(zoned: ZonedDateTime): boolean {
+    return wallCandidates(zoned).candidates.length > 0;
+}
+
+/** The instants that show this wall time (none in a gap, two in an overlap), sorted. */
+function wallCandidates(zoned: ZonedDateTime) {
+    const wall = wallMsOfLocal(zoned.date, zoned.time);
+    const zone = zoned.timeZone;
+    // Offsets a day either side bracket any single transition.
+    const before = offsetAt(unchecked.instant(wall - MS_PER_DAY), zone) * 60_000;
+    const after = offsetAt(unchecked.instant(wall + MS_PER_DAY), zone) * 60_000;
+    const candidates = [...new Set([wall - before, wall - after])]
+        .filter((t) => wallMsOf(unchecked.instant(t), zone) === wall)
+        .sort((x, y) => x - y);
+    return { wall, before, after, candidates };
 }
 
 /** Formats an instant as an RFC 5545 / ISO 8601 UTC stamp: `20261224T170000Z`. */

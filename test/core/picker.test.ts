@@ -10,7 +10,7 @@ import {
     type PickerEvent,
     type PickerState,
 } from "../../src/core/index.ts";
-import { d } from "./helpers.ts";
+import { d, runPicker } from "./helpers.ts";
 
 const desktop: PickerConfig = {
     constraints: { min: d("2026-12-01"), disabled: new Set([d("2026-12-20")]) },
@@ -25,7 +25,7 @@ const pick = (day: string): PickerEvent => ({ type: "PICK", day: d(day) });
 const stay = rangeBetween(d("2026-12-10"), d("2026-12-12"));
 
 function run(from: PickerState, events: readonly PickerEvent[], config = desktop): PickerState {
-    return events.reduce((state, event) => nextPicker(state, event, config), from);
+    return runPicker(from, events, config);
 }
 
 function view(state: PickerState) {
