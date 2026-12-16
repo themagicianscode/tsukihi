@@ -1,7 +1,7 @@
 {
     "source": "Paper file \"koyomi\", get_tokens (json). Re-export from Paper; never edit by hand.",
     "file": { "id": "01M9WNPYXTZS4QVBW1T3BR94XV", "name": "koyomi" },
-    "contentHash": { "tokens": "cb518678" },
+    "contentHash": { "tokens": "cfcca240" },
     "tokens": [
         {
             "name": "--color-surface",
@@ -129,8 +129,29 @@
             "value": "44px",
             "description": "Day cell and touch target size (WCAG 2.5.5 / Apple HIG 44pt)."
         },
-        { "name": "--radius-cell", "type": "radius", "value": "4px" },
-        { "name": "--radius-popover", "type": "radius", "value": "12px" },
-        { "name": "--radius-sheet", "type": "radius", "value": "24px" }
+        {
+            "name": "--radius-cell",
+            "type": "radius",
+            "value": "12px",
+            "description": "Day cells, icon buttons, zone rows, time segments. Squircle corners."
+        },
+        {
+            "name": "--radius-popover",
+            "type": "radius",
+            "value": "28px",
+            "description": "Desktop popover panel. Squircle corners."
+        },
+        {
+            "name": "--radius-sheet",
+            "type": "radius",
+            "value": "38px",
+            "description": "Top corners of the phone sheet, close to the iPhone screen corners. Squircle corners."
+        },
+        {
+            "name": "--radius-control",
+            "type": "radius",
+            "value": "14px",
+            "description": "Fields, time field and buttons. Squircle corners."
+        }
     ]
 }

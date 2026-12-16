@@ -38,9 +38,10 @@ export const tokensCss: string = `:host {
     --koyomi-spacing-6: 24px;
     --koyomi-spacing-8: 32px;
     --koyomi-spacing-cell: 44px;
-    --koyomi-radius-cell: 4px;
-    --koyomi-radius-popover: 12px;
-    --koyomi-radius-sheet: 24px;
+    --koyomi-radius-cell: 12px;
+    --koyomi-radius-popover: 28px;
+    --koyomi-radius-sheet: 38px;
+    --koyomi-radius-control: 14px;
 }
 
 @media (prefers-color-scheme: dark) {
