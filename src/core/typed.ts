@@ -10,20 +10,21 @@ export type DateField = "day" | "month" | "year";
 /** How a locale writes a numeric date: `["day", "month", "year"]` and `/` for en-GB. */
 export interface DatePattern {
     readonly order: readonly DateField[];
+    /** The first separator, for the "Use DD/MM/YYYY" message. */
     readonly separator: string;
-    /** Text after the year, such as " г." in Bulgarian, compared without dots or spaces. */
-    readonly suffix: string;
+    /** The locale's words between and after the fields ("年", "г"), compared as keys. */
+    readonly words: readonly string[];
 }
 
-/** The words a locale writes in a 12-hour time, lower case and without dots or spaces. */
+/** The words a locale writes in times, compared as keys (lower case, no dots or spaces). */
 export interface TimeWords {
-    /** The AM word with any other words around the time ("ч. am" in Bulgarian). */
-    readonly am: string;
-    readonly pm: string;
-    /** The words between hour and minute, such as "h" in French Canada. */
-    readonly separator: string;
-    /** The words around a 24-hour time, such as "hodź" in Upper Sorbian. */
-    readonly plain: string;
+    /** AM words; some locales use another word around midnight or noon. */
+    readonly am: readonly string[];
+    readonly pm: readonly string[];
+    /** The other words around and inside times ("h" in French Canada, "hodź" in Upper Sorbian). */
+    readonly words: readonly string[];
+    /** Whether the 24-hour clock runs from 1 to 24 (`hc-h24`). */
+    readonly h24: boolean;
 }
 
 /**
@@ -55,16 +56,18 @@ export type TypedTimeProblem =
 export type Typed<T, P> =
     { readonly ok: true; readonly value: T } | { readonly ok: false; readonly problem: P };
 
+type Period = "am" | "pm" | null;
+
 // Direction marks that Intl puts around numbers in RTL locales.
 const MARKS = /[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/g;
-const DATE = /^(\d+)[\s./-]+(\d+)[\s./-]+(\d+)(\D*)$/;
+const DATE = /^(\D*)(\d+)(\D+)(\d+)(\D+)(\d+)(\D*)$/;
 const TIME = /^(\D*)(\d{1,2})(?:(\D+)(\d{1,2}))?(\D*)$/;
 const OTHER_DIGIT = /(?![0-9])\p{Nd}/gu;
 const DIGIT = /\p{Nd}/u;
 const YEAR_FIRST: readonly DateField[] = ["year", "month", "day"];
 const NOT_PARSED = { ok: false, problem: { kind: "format" } } as const;
 
-/** The field order and separator a locale uses for numeric dates. */
+/** The field order, separator and words a locale uses for numeric dates. */
 export function datePattern(locale: Locale): DatePattern {
     // Typed years are Gregorian, also where the locale's own calendar isn't
     // (Thai Buddhist, Persian).
@@ -79,40 +82,41 @@ export function datePattern(locale: Locale): DatePattern {
         p.type === "day" || p.type === "month" || p.type === "year" ? [p.type] : [],
     );
     const literal = parts.find((p) => p.type === "literal")?.value;
-    const last = parts.at(-1);
     return {
         order,
         separator: literal?.replace(MARKS, "").trim() || "/",
-        suffix: last?.type === "literal" ? wordKey(last.value) : "",
+        words: literalKeys(parts),
     };
 }
 
-/** The words of the locale's 12-hour times. Read them once per locale, not per keystroke. */
+/** The words of the locale's times. Read them once per locale, not per keystroke. */
 export function timeWords(locale: Locale): TimeWords {
-    const parts = (hour: number, hour12: boolean) => {
-        const format = new Intl.DateTimeFormat(locale, {
+    const parts = (hour: number, hour12: boolean) =>
+        new Intl.DateTimeFormat(locale, {
             hour: "numeric",
             minute: "2-digit",
             hour12,
             timeZone: "UTC",
-        });
-        const [, before = "", , separator = "", , after = ""] =
-            TIME.exec(clean(format.format(Date.UTC(2026, 0, 1, hour)))) ?? [];
-        return { words: wordKey(before + after), separator: wordKey(separator) };
-    };
-    const am = parts(9, true);
+        }).formatToParts(Date.UTC(2026, 0, 1, hour));
+    const period = (hour: number) =>
+        key(clean(parts(hour, true).find((p) => p.type === "dayPeriod")?.value ?? ""));
+    const hourCycle = new Intl.DateTimeFormat(locale, {
+        hour: "numeric",
+        hour12: false,
+    }).resolvedOptions().hourCycle;
     return {
-        am: am.words,
-        pm: parts(21, true).words,
-        separator: am.separator,
-        plain: parts(21, false).words,
+        am: [...new Set(["am", period(0), period(9)])],
+        pm: [...new Set(["pm", period(12), period(21)])],
+        words: [...literalKeys(parts(9, true)), ...literalKeys(parts(21, false))],
+        h24: hourCycle === "h24",
     };
 }
 
 /**
- * Reads a date the user typed: the pattern's order with any of `. / - space`
- * between the parts, or year first (ISO `2026-12-24`). Digits from other
- * scripts (Arabic-Indic, full width) count. The day must pass `constraints`.
+ * Reads a date the user typed: the pattern's order with the locale's words
+ * or any of `. / - space` between the parts, or year first (ISO
+ * `2026-12-24`). Digits from other scripts and full-width input count. The
+ * day must pass `constraints`.
  */
 export function parseTypedDate(
     text: string,
@@ -133,31 +137,68 @@ export function parseTypedDate(
 
 /**
  * Reads a time the user typed: `18:30`, `9`, `9.05`, or 12-hour with the
- * locale's AM or PM word before or after it. Gives a 24-hour {@link WallTime}.
+ * locale's AM or PM word. Gives a 24-hour {@link WallTime}.
  */
 export function parseTypedTime(text: string, words: TimeWords): Typed<WallTime, TypedTimeProblem> {
-    const match = TIME.exec(clean(text));
+    const [compact, marked] = takeDigitPeriod(clean(text).toLowerCase(), words);
+    const match = TIME.exec(compact);
     if (match === null) return NOT_PARSED;
     const [, before = "", h = "", separator = "", m = "0", after = ""] = match;
-    const sep = wordKey(separator);
-    // "" stands for a dot or a space.
-    if (sep !== "" && sep !== ":" && sep !== words.separator) return NOT_PARSED;
-    // Some locales write the word first ("오후 6:05"), others last ("6:05 PM").
-    const period = dayPeriod(before + after, words);
-    if (period === undefined) return NOT_PARSED;
-    const hour = Number(h);
-    const minute = Number(m);
-    const problem = timeProblem(hour, minute, period !== null);
-    if (problem !== null) return { ok: false, problem };
-    const hour24 = period === null ? hour : (hour % 12) + (period === "pm" ? 12 : 0);
+    const periods = [...words.am, ...words.pm];
+    let period = marked;
+    for (const run of [before, separator, after]) {
+        const found = consume(key(run), [...periods, ":", ...words.words], periods);
+        if (found === undefined) return NOT_PARSED;
+        if (found === null) continue;
+        // Two AM or PM words ("am 6 pm") are no time.
+        if (period !== null) return NOT_PARSED;
+        period = words.am.includes(found) ? "am" : "pm";
+    }
+    return wallTime(Number(h), Number(m), period, words.h24);
+}
+
+// Some AM and PM words hold digits ("1ka" in Anii), so take them out first.
+function takeDigitPeriod(text: string, words: TimeWords): [string, Period] {
+    for (const name of ["am", "pm"] as const)
+        for (const word of words[name])
+            if (DIGIT.test(word) && text.includes(word)) return [text.replace(word, ""), name];
+    return [text, null];
+}
+
+function wallTime(
+    hour: number,
+    minute: number,
+    period: Period,
+    h24: boolean,
+): Typed<WallTime, TypedTimeProblem> {
+    // Japanese 12-hour clocks run from 0 to 11 ("午後0:30"), others from 1 to 12.
+    const [first, last] = period !== null ? [0, 12] : [0, h24 ? 24 : 23];
+    if (hour < first || hour > last)
+        return { ok: false, problem: { kind: "hour-range", first, last } };
+    if (minute > 59) return { ok: false, problem: { kind: "minute-range" } };
+    const hour24 = period === null ? hour % 24 : (hour % 12) + (period === "pm" ? 12 : 0);
     return { ok: true, value: unchecked.wallTime(`${pad(hour24, 2)}:${pad(minute, 2)}`) };
 }
 
-function timeProblem(hour: number, minute: number, twelve: boolean): TypedTimeProblem | null {
-    // Japanese 12-hour clocks run from 0 to 11 ("午後0:30"), others from 1 to 12.
-    const [first, last] = twelve ? [0, 12] : [0, 23];
-    if (hour < first || hour > last) return { kind: "hour-range", first, last };
-    return minute > 59 ? { kind: "minute-range" } : null;
+/**
+ * Reads `run` as a row of known words, longest first. Gives the last of
+ * `periods` it holds, `null` for none, or `undefined` for an unknown word.
+ */
+function consume(
+    run: string,
+    known: readonly string[],
+    periods: readonly string[] = [],
+): string | null | undefined {
+    const sorted = known.filter((w) => w !== "").sort((a, b) => b.length - a.length);
+    let rest = run;
+    let period: string | null = null;
+    while (rest !== "") {
+        const word = sorted.find((w) => rest.startsWith(w));
+        if (word === undefined) return undefined;
+        if (periods.includes(word)) period = word;
+        rest = rest.slice(word.length);
+    }
+    return period;
 }
 
 // NFKC turns full-width IME input ("２０２６／１２", "ＰＭ") into ASCII.
@@ -181,14 +222,16 @@ function toAsciiDigits(text: string): string {
 function dateFields(text: string, pattern: DatePattern): DateParts | null {
     const match = DATE.exec(text);
     if (match === null) return null;
-    // A four-digit first part is a year, as in ISO 8601.
-    // The locale's own year-first order wins (Kyrgyz writes year, day, month).
-    const isoLike = match[1]?.length === 4 && pattern.order[0] !== "year";
+    const [, before = "", a = "", s1 = "", b = "", s2 = "", c = "", after = ""] = match;
+    for (const run of [before, s1, s2, after])
+        if (consume(key(run), pattern.words) === undefined) return null;
+    // A four-digit first part is a year, as in ISO 8601. The locale's own
+    // year-first order wins (Kyrgyz writes year, day, month).
+    const isoLike = a.length === 4 && pattern.order[0] !== "year";
     const order = isoLike ? YEAR_FIRST : pattern.order;
-    const at = (field: DateField) => match[order.indexOf(field) + 1] ?? "";
+    const values = [a, b, c];
+    const at = (field: DateField) => values[order.indexOf(field)] ?? "";
     const [year, month, day] = [at("year"), at("month"), at("day")];
-    const tail = wordKey(match[4] ?? "");
-    if (tail !== "" && tail !== pattern.suffix) return null;
     if (year.length !== 4 || month.length > 2 || day.length > 2) return null;
     return plausible({ year: Number(year), month: Number(month), day: Number(day) });
 }
@@ -199,15 +242,14 @@ function plausible(parts: DateParts): DateParts | null {
     return year < 1 || month < 1 || month > 12 || day < 1 ? null : parts;
 }
 
-/** `null` for no AM or PM word, `undefined` for a word that is neither. */
-function dayPeriod(word: string, words: TimeWords): "am" | "pm" | null | undefined {
-    const w = wordKey(word);
-    if (w === "" || w === words.plain) return null;
-    if (w === "am" || w === words.am) return "am";
-    if (w === "pm" || w === words.pm) return "pm";
-    return undefined;
+function literalKeys(parts: readonly Intl.DateTimeFormatPart[]): string[] {
+    return parts.flatMap((p) => (p.type === "literal" ? [key(clean(p.value))] : []));
 }
 
-function wordKey(word: string): string {
-    return word.toLowerCase().replace(/[\s.]/gu, "");
+/** Lower case, with direction marks, spaces, dots, slashes and dashes removed. */
+function key(word: string): string {
+    return word
+        .replace(MARKS, "")
+        .toLowerCase()
+        .replace(/[\s./-]/gu, "");
 }

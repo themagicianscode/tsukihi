@@ -471,19 +471,20 @@ export type DateField = "day" | "month" | "year";
 /** How a locale writes a numeric date: `["day", "month", "year"]` and `/` for en-GB. */
 export interface DatePattern {
     readonly order: readonly DateField[];
+    /** The first separator, for the "Use DD/MM/YYYY" message. */
     readonly separator: string;
-    /** Text after the year, such as " г." in Bulgarian, compared without dots or spaces. */
-    readonly suffix: string;
+    /** The locale's words between and after the fields ("年", "г"), compared as keys. */
+    readonly words: readonly string[];
 }
-/** The words a locale writes in a 12-hour time, lower case and without dots or spaces. */
+/** The words a locale writes in times, compared as keys (lower case, no dots or spaces). */
 export interface TimeWords {
-    /** The AM word with any other words around the time ("ч. am" in Bulgarian). */
-    readonly am: string;
-    readonly pm: string;
-    /** The words between hour and minute, such as "h" in French Canada. */
-    readonly separator: string;
-    /** The words around a 24-hour time, such as "hodź" in Upper Sorbian. */
-    readonly plain: string;
+    /** AM words; some locales use another word around midnight or noon. */
+    readonly am: readonly string[];
+    readonly pm: readonly string[];
+    /** The other words around and inside times ("h" in French Canada, "hodź" in Upper Sorbian). */
+    readonly words: readonly string[];
+    /** Whether the 24-hour clock runs from 1 to 24 (`hc-h24`). */
+    readonly h24: boolean;
 }
 /**
  * Why typed date text isn't a date the picker accepts. The component turns
@@ -527,19 +528,20 @@ export type Typed<T, P> = {
     readonly ok: false;
     readonly problem: P;
 };
-/** The field order and separator a locale uses for numeric dates. */
+/** The field order, separator and words a locale uses for numeric dates. */
 export declare function datePattern(locale: Locale): DatePattern;
-/** The words of the locale's 12-hour times. Read them once per locale, not per keystroke. */
+/** The words of the locale's times. Read them once per locale, not per keystroke. */
 export declare function timeWords(locale: Locale): TimeWords;
 /**
- * Reads a date the user typed: the pattern's order with any of `. / - space`
- * between the parts, or year first (ISO `2026-12-24`). Digits from other
- * scripts (Arabic-Indic, full width) count. The day must pass `constraints`.
+ * Reads a date the user typed: the pattern's order with the locale's words
+ * or any of `. / - space` between the parts, or year first (ISO
+ * `2026-12-24`). Digits from other scripts and full-width input count. The
+ * day must pass `constraints`.
  */
 export declare function parseTypedDate(text: string, pattern: DatePattern, constraints: DateConstraints): Typed<ISODate, TypedDateProblem>;
 /**
  * Reads a time the user typed: `18:30`, `9`, `9.05`, or 12-hour with the
- * locale's AM or PM word before or after it. Gives a 24-hour {@link WallTime}.
+ * locale's AM or PM word. Gives a 24-hour {@link WallTime}.
  */
 export declare function parseTypedTime(text: string, words: TimeWords): Typed<WallTime, TypedTimeProblem>;
 

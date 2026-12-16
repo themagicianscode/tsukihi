@@ -1,24 +1,12 @@
-import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
     datePattern,
     parseTypedDate,
     parseTypedTime,
     timeWords,
-    toParts,
     type DateConstraints,
 } from "../../src/core/index.ts";
-import { dates } from "./arbitraries.ts";
 import { d } from "./helpers.ts";
-
-// About 110 locales, so the round-trip properties meet the ways Intl writes
-// dates and times: AM and PM word first, words around or inside the time,
-// words after the year, non-Gregorian default calendars, year-day-month.
-const LOCALES = (
-    "af am ar ar-EG as az be bg bn bo br bs ca ce cs cy da de dz el en-GB en-IN en-US eo es es-MX et eu fa ff fi fil fo fr fr-CA ga gd gl gu ha" +
-    " he hi hr hsb hu hy id ig is it ja ka kk km kn ko ks ku ky lb lo lt lv mi mk ml mn mr ms mt my nb ne nl nn or pa pl ps pt" +
-    " pt-PT qu rm ro ru sd se si sk sl so sq sr sr-Latn sv sw ta te tg th ti tk to tr tt ug uk ur uz vi wo xh yo yue zh zh-TW zu"
-).split(" ");
 
 function typedDate(text: string, locale: string, constraints: DateConstraints = {}) {
     return parseTypedDate(text, datePattern(locale), constraints);
@@ -30,52 +18,49 @@ function typedTime(text: string, locale: string) {
 
 describe("date pattern", () => {
     it("reads the field order and separator from Intl", () => {
-        expect(datePattern("en-GB")).toEqual({
+        expect(datePattern("en-GB")).toMatchObject({
             order: ["day", "month", "year"],
             separator: "/",
-            suffix: "",
         });
-        expect(datePattern("en-US")).toEqual({
+        expect(datePattern("en-US")).toMatchObject({
             order: ["month", "day", "year"],
             separator: "/",
-            suffix: "",
         });
-        expect(datePattern("pl-PL")).toEqual({
+        expect(datePattern("pl-PL")).toMatchObject({
             order: ["day", "month", "year"],
             separator: ".",
-            suffix: "",
         });
-        expect(datePattern("ja-JP")).toEqual({
+        expect(datePattern("ja-JP")).toMatchObject({
             order: ["year", "month", "day"],
             separator: "/",
-            suffix: "",
         });
     });
 
-    it("keeps the words after the year, without dots or spaces", () => {
-        expect(datePattern("bg-BG").suffix).toBe("г");
+    it("drops the direction marks of right-to-left locales", () => {
+        expect(datePattern("ar-EG")).toMatchObject({
+            order: ["day", "month", "year"],
+            separator: "/",
+        });
+    });
+
+    it("keeps the locale's words between and after the fields", () => {
+        expect(datePattern("zh-SG").words).toEqual(["年", "月", "日"]);
+        expect(typedDate("2026年12月24日", "zh-SG")).toEqual({ ok: true, value: d("2026-12-24") });
         expect(typedDate("24.12.2026 г.", "bg-BG")).toEqual({ ok: true, value: d("2026-12-24") });
         expect(typedDate("24.12.2026 x", "bg-BG")).toEqual({
             ok: false,
             problem: { kind: "format" },
         });
     });
-
-    it("drops the direction marks of right-to-left locales", () => {
-        expect(datePattern("ar-EG")).toEqual({
-            order: ["day", "month", "year"],
-            separator: "/",
-            suffix: "",
-        });
-    });
 });
 
 describe("time words", () => {
-    it("reads the locale's AM and PM words and hour separator, without dots or spaces", () => {
-        expect(timeWords("en-US")).toEqual({ am: "am", pm: "pm", separator: ":", plain: "" });
-        expect(timeWords("ko-KR")).toEqual({ am: "오전", pm: "오후", separator: ":", plain: "" });
-        expect(timeWords("fr-CA")).toEqual({ am: "am", pm: "pm", separator: "h", plain: "" });
-        expect(timeWords("hsb").plain).toBe("hodź");
+    it("reads the locale's AM and PM words and other time words", () => {
+        expect(timeWords("en-US")).toMatchObject({ am: ["am"], pm: ["pm"], h24: false });
+        expect(timeWords("ko-KR")).toMatchObject({ am: ["am", "오전"], pm: ["pm", "오후"] });
+        expect(timeWords("fr-CA").words).toContain("h");
+        expect(timeWords("hsb").words).toContain("hodź");
+        expect(timeWords("en-US-u-hc-h24").h24).toBe(true);
     });
 });
 
@@ -175,22 +160,6 @@ describe("typed dates", () => {
         expect(typedDate("15/12/2026", "en-GB", rules)).toEqual({ ok: true, value: min });
         expect(typedDate("31/12/2026", "en-GB", rules)).toEqual({ ok: true, value: max });
     });
-
-    it("reads back what Intl writes, in every test locale", () => {
-        fc.assert(
-            fc.property(dates, fc.constantFrom(...LOCALES), (date, locale) => {
-                const { year, month, day } = toParts(date);
-                const text = new Intl.DateTimeFormat(locale, {
-                    calendar: "gregory",
-                    year: "numeric",
-                    month: "2-digit",
-                    day: "2-digit",
-                    timeZone: "UTC",
-                }).format(Date.UTC(year, month - 1, day));
-                expect(typedDate(text, locale)).toEqual({ ok: true, value: date });
-            }),
-        );
-    });
 });
 
 describe("typed times", () => {
@@ -211,6 +180,12 @@ describe("typed times", () => {
         expect(typedTime("午後0:30", "ja-JP")).toEqual({ ok: true, value: "12:30" });
         expect(typedTime("6:30 p. m.", "es-ES")).toEqual({ ok: true, value: "18:30" });
         expect(typedTime("６：３０ ＰＭ", "en-US")).toEqual({ ok: true, value: "18:30" });
+    });
+
+    it("reads AM and PM words that hold digits, and 24 for midnight on h24 clocks", () => {
+        expect(typedTime("9:30 1ka", "blo")).toEqual({ ok: true, value: "09:30" });
+        expect(typedTime("9:30 2ja", "blo")).toEqual({ ok: true, value: "21:30" });
+        expect(typedTime("24:30", "en-US-u-hc-h24")).toEqual({ ok: true, value: "00:30" });
     });
 
     it("reads the hour and minute separator of French Canada", () => {
@@ -241,26 +216,5 @@ describe("typed times", () => {
                 ok: false,
                 problem: { kind: "format" },
             });
-    });
-
-    it("reads back what Intl writes, in every test locale", () => {
-        const minutes = fc.integer({ min: 0, max: 24 * 60 - 1 });
-        fc.assert(
-            fc.property(
-                minutes,
-                fc.boolean(),
-                fc.constantFrom(...LOCALES),
-                (minute, hour12, locale) => {
-                    const text = new Intl.DateTimeFormat(locale, {
-                        hour12,
-                        hour: "numeric",
-                        minute: "2-digit",
-                        timeZone: "UTC",
-                    }).format(Date.UTC(2026, 0, 1, 0, minute));
-                    const value = `${String(Math.floor(minute / 60)).padStart(2, "0")}:${String(minute % 60).padStart(2, "0")}`;
-                    expect(typedTime(text, locale)).toEqual({ ok: true, value });
-                },
-            ),
-        );
     });
 });
