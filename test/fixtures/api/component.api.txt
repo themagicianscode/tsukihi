@@ -1,3 +1,28 @@
+// component/day-look.d.ts
+import { type ISODate, type PickerConfig, type PickerState } from "../core/index.ts";
+/** The DayCell state in Paper. Hover is CSS (`:hover`), so it isn't here. */
+export type DayLook = "default" | "outside" | "selected" | "range-start" | "range-end" | "in-range" | "preview" | "preview-end" | "disabled";
+/** One cell of the open month grid. */
+export interface DayCellModel {
+    readonly date: ISODate;
+    readonly look: DayLook;
+    readonly today: boolean;
+    /** The one cell with `tabindex=0` (roving tabindex). */
+    readonly focused: boolean;
+    /** Whether `PICK` on this day can change anything. */
+    readonly selectable: boolean;
+}
+/** The 42 cells of the visible month, or `null` while the picker is closed. */
+export declare function dayCells(state: PickerState, config: PickerConfig): readonly DayCellModel[] | null;
+
+// component/dom.d.ts
+type Attrs = Readonly<Record<string, string | null | undefined>>;
+/** An element with `attrs` set (null and undefined skipped) and `children` appended. */
+export declare function el<K extends keyof HTMLElementTagNameMap>(tag: K, attrs?: Attrs, ...children: readonly (Node | string)[]): HTMLElementTagNameMap[K];
+/** A 20px stroke icon (24px grid, as in Paper's IconButton), hidden from assistive technology. */
+export declare function icon(path: string): SVGSVGElement;
+export {};
+
 // component/env.d.ts
 import { type Instant, type TimeZone } from "../core/index.ts";
 /** The zone the device is set to, or UTC if the engine reports one it can't use. */
@@ -7,9 +32,314 @@ export declare function now(): Instant;
 /** The calendar file as a Blob, for a download link or the Web Share API. */
 export declare function icsBlob(ics: string): Blob;
 
+// component/index.d.ts
+import { KoyomiPicker } from "./picker-element.ts";
+export { icsBlob, now, systemTimeZone } from "./env.ts";
+export { KoyomiPicker } from "./picker-element.ts";
+/** The element's tag name. */
+export declare const TAG = "koyomi-picker";
+declare global {
+    interface HTMLElementTagNameMap {
+        "koyomi-picker": KoyomiPicker;
+    }
+}
+
+// component/keys.d.ts
+import type { ISODate, PickerEvent, TextDirection } from "../core/index.ts";
+/** The parts of a KeyboardEvent the grid reads. */
+export interface KeyPress {
+    readonly key: string;
+    readonly shiftKey: boolean;
+}
+/** The event for a key on the grid, or `null` when the grid doesn't use the key. */
+export declare function gridKey(press: KeyPress, focus: ISODate, dir: TextDirection): PickerEvent | null;
+
+// component/messages.d.ts
+import { type DateConstraints, type DatePattern, type DateTimeProblem, type Locale, type RangeProblem, type TypedDateProblem, type TypedTimeProblem } from "../core/index.ts";
+/** The field placeholder, such as `DD/MM/YYYY` or `YYYY/MM/DD`. */
+export declare function placeholderOf(pattern: DatePattern): string;
+/** Why typed date text was refused, as a sentence. */
+export declare function dateMessage(problem: TypedDateProblem, pattern: DatePattern, constraints: DateConstraints, locale: Locale): string;
+/** Why typed time text was refused, as a sentence. */
+export declare function timeMessage(problem: TypedTimeProblem): string;
+/** Why the range pick was refused, as a sentence. */
+export declare function rangeMessage(problem: RangeProblem, constraints: DateConstraints, locale: Locale): string;
+/** Why Done didn't commit a date and time, as a sentence. */
+export declare function dateTimeMessage(problem: DateTimeProblem): string;
+
+// component/panel-events.d.ts
+import { type PickerEvent, type PickerState } from "../core/index.ts";
+/** The events for a click on the panel: a day, a month arrow, Clear or Done. */
+export declare function clickEvents(target: EventTarget | null, state: PickerState): readonly PickerEvent[];
+/**
+ * The date-time panel that `target` belongs to. Focus on a button (Done, the
+ * month arrows) changes no panel, so a click doesn't re-render under it.
+ */
+export declare function panelOf(target: EventTarget | null, time: HTMLInputElement | null): "grid" | "time" | null;
+/** The time an open date-time picker shows, to know when the time field needs new text. */
+export declare function timeOf(state: PickerState): string | null;
+/** Disables or enables every input and button in `root` (a disabled fieldset or form). */
+export declare function disableControls(root: ParentNode, disabled: boolean): void;
+
+// component/parts.d.ts
+import { type ISODate } from "../core/index.ts";
+import type { DayCellModel } from "./day-look.ts";
+/** The icons of Paper's IconButton, as SVG paths on a 24px grid. */
+export declare const ICONS: {
+    readonly prev: "M14 6l-6 6 6 6";
+    readonly next: "M10 6l6 6-6 6";
+    readonly calendar: "M5.5 5.5h13a1.5 1.5 0 0 1 1.5 1.5v11a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18V7a1.5 1.5 0 0 1 1.5-1.5zM4 10h16M8.5 3.5v4M15.5 3.5v4";
+    readonly globe: "M4 12a8 8 0 1 0 16 0a8 8 0 1 0-16 0zM4 12h16M12 4c2.4 2.2 3.5 5 3.5 8s-1.1 5.8-3.5 8c-2.4-2.2-3.5-5-3.5-8s1.1-5.8 3.5-8z";
+};
+/** IconButton: a 44px square button with an icon and an accessible name. */
+export declare function iconButton(name: keyof typeof ICONS, label: string): HTMLButtonElement;
+/** Button: a text button, `primary` (ink) or `ghost`. */
+export declare function button(label: string, variant: "primary" | "ghost"): HTMLButtonElement;
+/** The words the header needs, already in the user's language. */
+export interface HeaderText {
+    readonly month: string;
+    readonly year: string;
+    /** Whether the locale writes the year first (ja: 2026年12月). */
+    readonly yearFirst: boolean;
+    readonly prevLabel: string;
+    readonly nextLabel: string;
+}
+/** CalendarHeader: the month and year as the dialog's title, and the month buttons. */
+export declare function calendarHeader(text: HeaderText, titleId: string): HTMLElement;
+/** What one day cell shows: the model plus the words for it. */
+export interface DayCellText {
+    /** The day number in the locale's digits. */
+    readonly label: string;
+    /** The full date for assistive technology, such as "Thursday, 24 December 2026". */
+    readonly name: string;
+}
+/** DayCell: a grid cell holding the day button. The cell draws the range band. */
+export declare function dayCell(model: DayCellModel, text: DayCellText): HTMLTableCellElement;
+/** MonthGrid: the weekday row and six weeks of day cells. */
+export declare function monthGrid(weekdays: readonly string[], cells: readonly HTMLTableCellElement[], titleId: string): HTMLTableElement;
+/** The parts of a Field the element reads and updates. */
+export interface FieldParts {
+    readonly root: HTMLElement;
+    /** The bordered box around the input, where a trigger button goes. */
+    readonly box: HTMLElement;
+    readonly input: HTMLInputElement;
+    readonly message: HTMLElement;
+}
+/** Field: a label, a text input and a message line for hints and errors. */
+export declare function field(label: string, placeholder: string, id: string): FieldParts;
+/** TimeField: the time input in the panel, `HH:MM` in tabular figures. */
+export declare function timeField(label: string, id: string): FieldParts;
+/** The zone's words for the zone label. */
+export interface ZoneText {
+    /** The exemplar city, such as "Warsaw". */
+    readonly city: string;
+    /** The offset on the picked day, such as "UTC+01:00". */
+    readonly offset: string;
+    /** The IANA name, such as "Europe/Warsaw". */
+    readonly zone: string;
+}
+/** ZoneLabel: the city, the offset and the IANA name of the value's zone. */
+export declare function zoneLabel(text: ZoneText): HTMLElement;
+/** Shows `text` under a field as an error, or clears it with `null`. */
+export declare function showMessage(f: FieldParts, text: string | null): void;
+/** The day of the day button at or around `target`, or `null`. */
+export declare function dayOf(target: EventTarget | null): ISODate | null;
+/**
+ * A selector that finds the replacement of the focused panel button after a
+ * render: the day with tabindex 0, the same month arrow, or the same action.
+ */
+export declare function focusKey(active: Element | null): string | null;
+
+// component/picker-dom.d.ts
+import { type FieldParts } from "./parts.ts";
+import { type PanelFrame } from "./render.ts";
+import type { Settings } from "./settings.ts";
+export interface PickerDom {
+    readonly fields: readonly FieldParts[];
+    readonly time: FieldParts | null;
+    readonly frame: PanelFrame;
+    /** The row of fields: the popover's anchor. */
+    readonly row: HTMLElement;
+}
+/** What the element does when the fixed nodes fire. */
+export interface PickerHandlers {
+    readonly typed: (index: number) => void;
+    readonly fieldKey: (e: KeyboardEvent) => void;
+    readonly timeTyped: () => void;
+    readonly timeKey: (e: KeyboardEvent) => void;
+}
+/** Builds the nodes for `settings` and puts the frame into `panel`. */
+export declare function buildDom(id: string, settings: Settings, panel: HTMLElement, on: PickerHandlers): PickerDom;
+
+// component/picker-element.d.ts
+import { type DateConstraints } from "../core/index.ts";
+export declare class KoyomiPicker extends HTMLElement {
+    #private;
+    static readonly formAssociated = true;
+    static readonly observedAttributes: readonly string[];
+    constructor();
+    connectedCallback(): void;
+    attributeChangedCallback(name: string): void;
+    /** The committed value as text: `2026-12-24`, `2026-12-24/2026-12-28` or `2026-12-24T18:00[Europe/Warsaw]`. */
+    get value(): string;
+    set value(text: string);
+    /** Days that can't be picked: a set of ISO dates or a function. */
+    get disabledDates(): DateConstraints["disabled"];
+    set disabledDates(disabled: DateConstraints["disabled"]);
+    formResetCallback(): void;
+    formDisabledCallback(disabled: boolean): void;
+}
+
+// component/picker-text.d.ts
+import { type ISODate, type Locale, type PickerState, type TimeZone, type WallTime, type Weekday } from "../core/index.ts";
+import type { HeaderText, ZoneText } from "./parts.ts";
+/** A day as the field shows it, such as `24/12/2026` in en-GB. */
+export declare function dayText(date: ISODate, locale: Locale): string;
+/** A wall time as the field shows it, such as `18:00`, or `6:00 PM` in en-US. */
+export declare function timeText(time: WallTime, locale: Locale): string;
+/** The text of each field for the committed value: one field, or two for a range. */
+export declare function fieldTexts(state: PickerState, locale: Locale): readonly string[];
+/** The header's words for the month that holds `focus`. */
+export declare function headerText(focus: ISODate, locale: Locale): HeaderText;
+/** The day number in the locale's digits, and the full date for screen readers. */
+export declare function dayWords(locale: Locale): (date: ISODate) => {
+    label: string;
+    name: string;
+};
+/** The weekday row, without the dots some locales add ("pon." becomes "pon"). */
+export declare function weekdayRow(locale: Locale, weekStart: Weekday): readonly string[];
+/** The zone label's words for `zone` on `date` at `time` (noon when no time is set). */
+export declare function zoneText(zone: TimeZone, date: ISODate, time: WallTime | null): ZoneText;
+
+// component/render.d.ts
+import type { Locale, PickerConfig, PickerState } from "../core/index.ts";
+/** What the panel needs besides the state. */
+export interface PanelContext {
+    readonly config: PickerConfig;
+    readonly locale: Locale;
+    /** The id of the panel's title, for aria-labelledby. */
+    readonly titleId: string;
+}
+/**
+ * The parts of the open panel that change with the state. The time field
+ * isn't here: the element keeps it in place, so typing in it keeps focus.
+ */
+export interface PanelParts {
+    readonly header: HTMLElement;
+    readonly grid: HTMLTableElement;
+    readonly zone: HTMLElement | null;
+    readonly problem: string | null;
+    readonly footer: HTMLElement;
+}
+/** The changing parts of the panel for an open state, or `null` while closed. */
+export declare function panelParts(state: PickerState, context: PanelContext): PanelParts | null;
+/** Fixed places in the panel. Only their contents change, so the time field keeps focus. */
+export interface PanelFrame {
+    readonly nodes: readonly HTMLElement[];
+    readonly header: HTMLElement;
+    readonly grid: HTMLElement;
+    readonly zone: HTMLElement;
+    readonly problem: HTMLElement;
+    readonly footer: HTMLElement;
+}
+/** The panel's body and footer, with the time field (if any) in its own row. */
+export declare function panelFrame(time: HTMLElement | null): PanelFrame;
+/**
+ * Puts `parts` into the frame's places. A part equal to the one shown stays,
+ * so a button under the pointer isn't swapped between mousedown and click.
+ */
+export declare function fillFrame(frame: PanelFrame, parts: PanelParts): void;
+
+// component/settings.d.ts
+import { type DatePattern, type TimeWords, type Weekday, type PickerConfig, type DateConstraints, type Locale, type PickerState, type TimeZone } from "../core/index.ts";
+type Mode = PickerState["mode"];
+/** Everything the attributes set. */
+export interface Settings {
+    readonly mode: Mode;
+    readonly locale: Locale;
+    /** One label per field: the start and end labels for a range. */
+    readonly labels: readonly string[];
+    readonly min: DateConstraints["min"];
+    readonly max: DateConstraints["max"];
+    /** The zone for new date-time values. */
+    readonly timeZone: TimeZone;
+    readonly zoneSelector: boolean;
+    /** The locale's typed-input words and first weekday, read once per build. */
+    readonly pattern: DatePattern;
+    readonly words: TimeWords;
+    readonly weekStart: Weekday;
+}
+/** The attributes the element watches. */
+export declare const ATTRIBUTES: readonly ["mode", "value", "min", "max", "locale", "label", "end-label", "time-zone", "zone-selector"];
+/** The settings of `element` from its attributes. */
+export declare function readSettings(element: Element): Settings;
+/** A closed picker holding the value in `text` (the `value` attribute), or empty. */
+export declare function stateOf(settings: Settings, text: string): PickerState;
+/** The reducer's settings now: today on the device clock, and the sheet if the screen is narrow. */
+export declare function configOf(settings: Settings, disabled: DateConstraints["disabled"]): PickerConfig;
+export {};
+
+// component/styles.d.ts
+export declare const pickerCss: string;
+
 // component/tokens.d.ts
 /**
  * Koyomi's design tokens as custom properties on the component's host, with the
  * dark theme under prefers-color-scheme. Pages override any `--koyomi-*` property.
  */
 export declare const tokensCss: string;
+
+// component/typed-input.d.ts
+import { type DateConstraints, type DatePattern, type Locale, type PickerEvent, type PickerState, type TimeWords, type TimeZone } from "../core/index.ts";
+/** What the locale's typed text needs, read once per locale. */
+export interface TypedContext {
+    readonly locale: Locale;
+    readonly pattern: DatePattern;
+    readonly words: TimeWords;
+    readonly constraints: DateConstraints;
+}
+/**
+ * What typed text asks for: an event, a clear, nothing yet (a range with one
+ * end typed), or a message for field `field` (0 or 1).
+ */
+export type TypedResult = {
+    readonly kind: "event";
+    readonly event: PickerEvent;
+} | {
+    readonly kind: "clear";
+} | {
+    readonly kind: "wait";
+} | {
+    readonly kind: "message";
+    readonly field: number;
+    readonly text: string;
+};
+/** A typed single date. */
+export declare function typedDate(text: string, context: TypedContext): TypedResult;
+/** A typed range from its two fields. Ends in the wrong order swap, as picks do. */
+export declare function typedRange(texts: readonly string[], context: TypedContext, hasValue?: boolean): TypedResult;
+/**
+ * A typed date and time in one field, such as `24/12/2026, 18:00`. The text
+ * splits at the first space or comma that leaves a date and a time.
+ */
+export declare function typedDateTime(text: string, zone: TimeZone, context: TypedContext): TypedResult;
+/** What the field text asks for, by mode. */
+export declare function typedFor(state: PickerState, texts: readonly string[], context: TypedContext): TypedResult;
+/** The typed-input context from the element's settings. */
+export declare function typedContextOf({ locale, pattern, words }: Omit<TypedContext, "constraints">, constraints: DateConstraints): TypedContext;
+
+// component/value.d.ts
+import { type DateRange, type PickerState, type ZonedDateTime } from "../core/index.ts";
+/** A range as an ISO 8601 interval, such as `2026-12-24/2026-12-28`. */
+export declare function rangeText(range: DateRange): string;
+/** The range in `text`, or `null` when it isn't two dates in order. */
+export declare function parseRangeText(text: string): DateRange | null;
+/**
+ * A date and time with its IANA zone in brackets, such as
+ * `2026-12-24T18:00[Europe/Warsaw]`. `Temporal.ZonedDateTime.from` reads it.
+ */
+export declare function zonedText({ date, time, timeZone }: ZonedDateTime): string;
+/** The date and time in `text`, or `null` when any part is invalid. */
+export declare function parseZonedText(text: string): ZonedDateTime | null;
+/** The committed value of `state` as text, or `""` when empty. */
+export declare function valueText(state: PickerState): string;

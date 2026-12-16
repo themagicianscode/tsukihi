@@ -1,0 +1,144 @@
+// The picker's look, from the Paper components. Every colour, size and
+// radius is a --koyomi-* token from tokens.ts, so a page can restyle it.
+// Shadows mix the ink token, as Paper has no shadow token yet.
+
+const shadow = (y: number, blur: number, amount: number) =>
+    `0 ${y}px ${blur}px color-mix(in oklch, var(--koyomi-color-ink) ${amount}%, transparent)`;
+
+export const pickerCss: string = `
+:host {
+    display: inline-block;
+    max-width: 100%;
+    anchor-scope: --koyomi-fields;
+    color: var(--koyomi-color-ink);
+    font-variant-numeric: tabular-nums;
+}
+:host([hidden]) { display: none; }
+* { box-sizing: border-box; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+svg { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+
+.fields { display: flex; gap: var(--koyomi-spacing-2); anchor-name: --koyomi-fields; }
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; width: 260px; flex: 0 1 auto; }
+.field label { font-size: var(--koyomi-text-small); line-height: 20px; font-weight: var(--koyomi-font-weight-medium); }
+.box {
+    display: flex; align-items: center; height: 48px;
+    padding-inline: 14px 2px;
+    background: var(--koyomi-color-surface);
+    border: 1.5px solid var(--koyomi-color-hairline);
+    border-radius: var(--koyomi-radius-popover);
+}
+.box:focus-within { border-color: var(--koyomi-color-ink); box-shadow: 0 0 0 3px var(--koyomi-color-accent-soft); }
+.input {
+    flex: 1; width: 0; min-width: 0; border: 0; outline: 0; background: none; color: inherit;
+    font: inherit; font-variant-numeric: tabular-nums;
+    /* 16px or more, so iOS Safari doesn't zoom on focus. */
+    font-size: max(var(--koyomi-text-body), 16px, 1em);
+    line-height: var(--koyomi-leading-body);
+}
+.input::placeholder { color: var(--koyomi-color-muted); }
+.field[data-invalid] .box { border-color: var(--koyomi-color-danger); }
+.message { font-size: var(--koyomi-text-small); line-height: 20px; color: var(--koyomi-color-muted); }
+.message:empty { display: none; }
+[data-invalid] > .message, .problem { color: var(--koyomi-color-danger); font-weight: var(--koyomi-font-weight-medium); }
+
+.icon-button {
+    width: var(--koyomi-spacing-cell); height: var(--koyomi-spacing-cell); flex-shrink: 0;
+    display: grid; place-items: center; border-radius: var(--koyomi-radius-cell);
+}
+.icon-button:hover { background: var(--koyomi-color-subtle); }
+:focus-visible { outline: 2px solid var(--koyomi-color-ink); outline-offset: 2px; }
+:dir(rtl) .month-nav svg { transform: scaleX(-1); }
+
+.panel {
+    position: fixed; position-anchor: --koyomi-fields; inset: auto;
+    top: anchor(bottom); inset-inline-start: anchor(start); margin: var(--koyomi-spacing-2) 0 0;
+    position-try-fallbacks: flip-block, flip-inline;
+    width: 340px; padding: var(--koyomi-spacing-4);
+    display: none; flex-direction: column; gap: var(--koyomi-spacing-4);
+    color: inherit; background: var(--koyomi-color-surface);
+    border: 1px solid var(--koyomi-color-hairline); border-radius: var(--koyomi-radius-popover);
+    box-shadow: ${shadow(12, 32, 12)}, ${shadow(2, 6, 6)};
+}
+.panel:popover-open { display: flex; }
+.slot { display: contents; }
+.problem:empty { display: none; }
+.problem { margin: 0; font-size: var(--koyomi-text-small); }
+.body { display: flex; flex-direction: column; gap: var(--koyomi-spacing-3); }
+
+.header { display: flex; align-items: center; justify-content: space-between; height: var(--koyomi-spacing-cell); }
+.title {
+    margin: 0; font-size: var(--koyomi-text-title); line-height: var(--koyomi-leading-title);
+    letter-spacing: var(--koyomi-tracking-tight); font-weight: var(--koyomi-font-weight-bold);
+}
+.title-year { font-weight: var(--koyomi-font-weight-regular); color: var(--koyomi-color-muted); }
+.month-nav { display: flex; }
+
+.grid { border-collapse: separate; border-spacing: 0 var(--koyomi-spacing-1); width: 100%; table-layout: fixed; }
+.grid th {
+    height: 32px; padding: 0; text-align: center; text-transform: uppercase;
+    font-size: var(--koyomi-text-label); line-height: var(--koyomi-leading-label);
+    font-weight: var(--koyomi-font-weight-semibold); letter-spacing: var(--koyomi-tracking-label);
+    color: var(--koyomi-color-muted);
+}
+.cell { padding: 0; text-align: center; height: var(--koyomi-spacing-cell); }
+.day {
+    width: var(--koyomi-spacing-cell); height: var(--koyomi-spacing-cell);
+    border: 0; border-radius: var(--koyomi-radius-cell);
+    font-size: var(--koyomi-text-body); line-height: var(--koyomi-leading-body);
+    font-weight: var(--koyomi-font-weight-medium);
+}
+.day:hover { background: var(--koyomi-color-subtle); }
+.day[aria-current="date"] { box-shadow: inset 0 0 0 1.5px var(--koyomi-color-ink); }
+[data-look="outside"] .day, [data-look="disabled"] .day { color: var(--koyomi-color-muted); }
+[data-look="disabled"] .day { text-decoration: line-through; cursor: default; }
+[data-look="in-range"], [data-look="preview"] { background: var(--koyomi-color-accent-soft); }
+/* Range ends paint the band on their inner half only. */
+[data-look="range-start"], [data-look="range-end"], [data-look="preview-end"] {
+    background: linear-gradient(var(--koyomi-color-accent-soft), var(--koyomi-color-accent-soft)) no-repeat;
+    background-size: 50% 100%;
+}
+[data-look="range-start"], :dir(rtl) [data-look="range-end"], :dir(rtl) [data-look="preview-end"] { background-position: right; }
+[data-look="range-end"], [data-look="preview-end"], :dir(rtl) [data-look="range-start"] { background-position: left; }
+[data-look="selected"] .day, [data-look^="range-"] .day {
+    background: var(--koyomi-color-accent); color: var(--koyomi-color-on-accent);
+    font-weight: var(--koyomi-font-weight-bold);
+}
+[data-look="selected"] .day[aria-current="date"], [data-look^="range-"] .day[aria-current="date"] { box-shadow: inset 0 0 0 1.5px var(--koyomi-color-on-accent); }
+[data-look="preview-end"] .day { background: var(--koyomi-color-surface); border: 1.5px dashed var(--koyomi-color-ink); }
+
+.time-row { display: flex; align-items: center; justify-content: space-between; gap: var(--koyomi-spacing-3); padding-top: var(--koyomi-spacing-3); border-top: 1px solid var(--koyomi-color-hairline); }
+.time-field { flex: 0 0 auto; width: 120px; }
+.time-field label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.time-field .input { font-size: max(var(--koyomi-text-time), 16px); font-weight: var(--koyomi-font-weight-semibold); }
+.time-field .box { padding-inline: 10px; }
+.zone { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; min-width: 0; }
+.zone-city-row { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; }
+.zone-city { font-weight: var(--koyomi-font-weight-semibold); }
+.zone-offset { font-size: var(--koyomi-text-small); font-weight: var(--koyomi-font-weight-medium); }
+.zone-id { font-size: var(--koyomi-text-small); color: var(--koyomi-color-muted); white-space: nowrap; }
+
+.footer { display: flex; align-items: center; justify-content: space-between; gap: var(--koyomi-spacing-2); padding-top: var(--koyomi-spacing-3); border-top: 1px solid var(--koyomi-color-hairline); }
+.footer:empty { display: none; }
+.button {
+    height: var(--koyomi-spacing-cell); padding-inline: 18px; border-radius: var(--koyomi-radius-popover);
+    font-weight: var(--koyomi-font-weight-semibold); line-height: var(--koyomi-leading-body);
+}
+.button.primary { background: var(--koyomi-color-ink); color: var(--koyomi-color-surface); }
+
+@media (max-width: 480px) {
+    .panel {
+        inset: auto 0 0 0; margin: 0; width: 100%;
+        padding: var(--koyomi-spacing-2) var(--koyomi-spacing-4) 34px;
+        border: 0; border-radius: var(--koyomi-radius-sheet) var(--koyomi-radius-sheet) 0 0;
+        box-shadow: ${shadow(-8, 32, 14)};
+    }
+    .panel::backdrop { background: var(--koyomi-color-scrim); }
+    .panel::before {
+        content: ""; align-self: center; width: 36px; height: 5px; border-radius: 3px;
+        background: var(--koyomi-color-hairline);
+    }
+    .day { width: 100%; max-width: var(--koyomi-spacing-cell); }
+    .footer .button.primary { flex: 1; }
+}
+`;

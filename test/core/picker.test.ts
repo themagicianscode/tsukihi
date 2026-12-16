@@ -60,10 +60,14 @@ describe("picker: range mode", () => {
         });
     });
 
-    it("ignores a pick on a disabled or before-min day", () => {
+    it("refuses a pick on a disabled or before-min day, and only moves focus there", () => {
         const start = run(rangePicker(), [OPEN]);
-        expect(nextPicker(start, pick("2026-12-20"), desktop)).toBe(start);
-        expect(nextPicker(start, pick("2026-11-30"), desktop)).toBe(start);
+        for (const day of ["2026-12-20", "2026-11-30"]) {
+            const after = nextPicker(start, pick(day), desktop);
+            expect(rangeView(after)).toEqual({ ...rangeView(start), focus: d(day) });
+            expect(after.committed).toBe(start.committed);
+            expect(nextPicker(after, pick(day), desktop)).toBe(after);
+        }
     });
 
     it("previews the band only while it waits for an end", () => {
@@ -212,5 +216,18 @@ describe("picker: typed values", () => {
     it("ignores a typed value of another mode", () => {
         const single = singlePicker();
         expect(run(single, [{ type: "SET_RANGE", range: stay }])).toBe(single);
+    });
+});
+
+describe("picker: constraints that change while open", () => {
+    it("refuses DONE on a draft that now spans a disabled day", () => {
+        const open = run(rangePicker(), [OPEN, pick("2026-12-10"), pick("2026-12-12")], phone);
+        const stricter = {
+            ...phone,
+            constraints: { ...phone.constraints, disabled: new Set([d("2026-12-11")]) },
+        };
+        const state = runPicker(open, [{ type: "DONE" }], stricter);
+        expect(state.committed).toBeNull();
+        expect(rangeView(state).problem).toBe("disabled-inside");
     });
 });

@@ -14,9 +14,10 @@ const BUDGETS = {
     // parsing for every Intl locale to 13.6 KB (2026-12-16). The rest covers
     // wiring typed input into the picker, the last core piece.
     core: 14_500,
-    // env.ts plus the generated design tokens. Set again from the first build
-    // of the picker itself.
-    component: 1_500,
+    // The <koyomi-picker> element with its CSS and the design tokens: 14.5 KB
+    // at its first build, 16.6 KB after two Codex review rounds (2026-12-16).
+    // The rest covers the opt-in zone selector and the phone range summary.
+    component: 18_000,
 };
 
 const dist = fileURLToPath(new URL("../dist/", import.meta.url));

@@ -3,8 +3,50 @@
 A modular almanac for web interfaces: date, date range and date-time pickers with
 time zones, calendar (.ics) export and map links, with zero runtime dependencies.
 
-Status: early development. The core module is being built first. The
-`koyomi-picker` Web Component follows.
+Status: v1. Browsers: Safari and iOS 27.3 or later, and current Chromium.
+Both ship built-in Temporal, which the core uses for time zones.
+
+## Use
+
+```html
+<script type="module" src="dist/component/index.js"></script>
+
+<form>
+    <koyomi-picker name="day" label="Delivery day" min="2026-12-15"></koyomi-picker>
+    <koyomi-picker name="stay" mode="range" label="Arrival" end-label="Departure"></koyomi-picker>
+    <koyomi-picker name="starts" mode="datetime" label="Starts" time-zone="Europe/Warsaw"></koyomi-picker>
+</form>
+```
+
+The element takes part in forms like an input. It submits one text value:
+
+| `mode`             | Value                                               |
+| ------------------ | --------------------------------------------------- |
+| `single` (default) | `2026-12-24`                                        |
+| `range`            | `2026-12-24/2026-12-28` (ISO 8601 interval)         |
+| `datetime`         | `2026-12-24T18:00[Europe/Warsaw]` (Temporal format) |
+
+Attributes: `mode`, `value` (the first value, also after a form reset),
+`min`, `max`, `label`, `end-label` (range), `time-zone` (date-time, default:
+the device's zone), `locale` (default: the nearest `lang`) and `name`. Set
+`disabledDates` in JavaScript to a `Set` of ISO dates or a function. The
+element fires `change` when its value changes.
+
+People can type a date in their own format, such as `24/12/2026` in en-GB or
+`2026/12/24` in Japanese. A value that doesn't parse stays in the field with a
+message under it, and the value doesn't change. On screens 480px wide or less,
+the calendar opens as a bottom sheet with a Done button.
+
+All colours, sizes and radii are `--koyomi-*` custom properties on the
+element (`src/component/tokens.ts`, generated from the Paper design). A page
+can override any of them. The dark theme follows `prefers-color-scheme`.
+
+The headless core (`dist/core/index.js`) has the same logic without the DOM:
+the picker reducer `nextPicker`, typed-input parsers, `.ics` export
+(`toICS`) and Apple Maps and Google Maps links (`mapLinks`).
+
+`demo/index.html` shows every mode. Build, then serve the repository root
+with any static server and open `/demo/`.
 
 ## Development
 
@@ -21,10 +63,14 @@ npm run lint:prose  # Markdown follows ASD-STE100 (vendored ste-lint.py)
 npm run deadcode    # Knip: unused files, exports, types and dependencies
 npm run dupes       # jscpd: copy-paste of 5+ lines and 40+ tokens
 npm run typecheck   # core without the DOM, component with it, then tests
-npm run test:zones  # the test suite under five device time zones
+npm run test:zones  # the Node tests under five device time zones
+npm run test:browser # the component in Chromium and WebKit (Playwright)
 npm run build       # compiles src/ to dist/
 npm run size        # gzipped size budget per part
 ```
+
+The browser tests need the engines once: `npx playwright install chromium webkit`.
+Where only Chromium is installed, set `KOYOMI_BROWSERS=chromium`.
 
 Not in `ci`, because it takes about four minutes:
 
