@@ -1,7 +1,7 @@
 {
     "source": "Paper file \"koyomi\", get_tokens (json). Re-export from Paper; never edit by hand.",
     "file": { "id": "01M9WNPYXTZS4QVBW1T3BR94XV", "name": "koyomi" },
-    "contentHash": { "tokens": "f0209ea4" },
+    "contentHash": { "tokens": "cb518678" },
     "tokens": [
         {
             "name": "--color-surface",
@@ -130,7 +130,7 @@
             "description": "Day cell and touch target size (WCAG 2.5.5 / Apple HIG 44pt)."
         },
         { "name": "--radius-cell", "type": "radius", "value": "4px" },
-        { "name": "--radius-popover", "type": "radius", "value": "8px" },
-        { "name": "--radius-sheet", "type": "radius", "value": "16px" }
+        { "name": "--radius-popover", "type": "radius", "value": "12px" },
+        { "name": "--radius-sheet", "type": "radius", "value": "24px" }
     ]
 }

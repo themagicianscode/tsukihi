@@ -15,6 +15,8 @@ export const pickerCss: string = `
 }
 :host([hidden]) { display: none; }
 * { box-sizing: border-box; }
+/* Squircle corners, as in Paper. Browsers without corner-shape keep plain rounded corners. */
+.box, .icon-button, .panel, .day, .zone-option, .button { corner-shape: squircle; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 svg { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
 
