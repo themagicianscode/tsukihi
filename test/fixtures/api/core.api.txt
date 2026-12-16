@@ -104,6 +104,26 @@ export declare function daysFromWeekStart(date: ISODate, weekStart: Weekday): nu
 /** First day of the date's month. */
 export declare function startOfMonth(date: ISODate): ISODate;
 
+// core/focus.d.ts
+import { type ISODate, type Weekday } from "./date.ts";
+import { type DateConstraints } from "./range.ts";
+/** What the first focus depends on. `PickerConfig` has both. */
+interface FocusStart {
+    readonly today: ISODate;
+    readonly constraints: DateConstraints;
+}
+/** Where a `MOVE` sends keyboard focus. The header's month buttons send `month-prev` and `month-next`. */
+export type FocusMove = "day-prev" | "day-next" | "week-prev" | "week-next" | "month-prev" | "month-next" | "year-prev" | "year-next" | "week-start" | "week-end";
+/**
+ * Today moved into `min` to `max`, then the nearest day that can be picked:
+ * forward first, then back. With none within a year, the moved day, so the
+ * grid still opens on the allowed span.
+ */
+export declare function firstFocus({ today, constraints }: FocusStart): ISODate;
+/** The day a key moves focus to, or `null` past years 0001 to 9999. */
+export declare function focusAfter(focus: ISODate, move: FocusMove, weekStart: Weekday): ISODate | null;
+export {};
+
 // core/format.d.ts
 import { type ISODate, type Weekday } from "./date.ts";
 import type { DateRange } from "./range.ts";
@@ -190,13 +210,16 @@ export type { DateParts, ISODate, Weekday } from "./date.ts";
 export { addDays, addMonths, compareDates, daysBetween, daysInMonth, fromDayNumber, fromParts, isLeapYear, parseDate, startOfMonth, toDayNumber, toParts, weekday, } from "./date.ts";
 export type { DateConstraints, DateRange, RangeCheck, RangeProblem, RangeSelection, } from "./range.ts";
 export { checkRange, isDisabled, isSelectable, makeRange, rangeBetween, rangeContains, rangeLength, selectRangeDay, } from "./range.ts";
-export type { FocusMove, PickerConfig, PickerEvent, PickerState, RangeDraft, RangeView, SingleView, } from "./picker.ts";
+export type { FocusMove } from "./focus.ts";
+export type { DateTimeEvent, DateTimePanel, DateTimeProblem, DateTimeState, DateTimeView, } from "./picker-datetime.ts";
+export { dateTimePicker } from "./picker-datetime.ts";
+export type { PickerConfig, PickerEvent, PickerState, RangeDraft, RangeView, SingleView, } from "./picker.ts";
 export { nextPicker, rangePicker, singlePicker, visibleMonth } from "./picker.ts";
 export type { GridDay } from "./calendar.ts";
 export { monthGrid } from "./calendar.ts";
 export type { Disambiguation, Instant, TimeZone, WallTime, ZonedDateTime } from "./zone.ts";
 export { UTC } from "./brand.ts";
-export { fromInstant, listTimeZones, offsetAt, parseTimeZone, parseWallTime, toInstant, toInstantValue, toUtcStamp, } from "./zone.ts";
+export { fromInstant, listTimeZones, offsetAt, parseTimeZone, parseWallTime, toInstant, toInstantValue, toUtcStamp, wallTimeExists, } from "./zone.ts";
 export type { Locale, TextDirection } from "./format.ts";
 export { formatDate, formatMonthYear, formatRange, formatZoned, monthNames, textDirection, weekdayNames, weekStart, } from "./format.ts";
 export type { Coordinates, Location } from "./location.ts";
@@ -246,8 +269,54 @@ export declare function mapLinks(location: Location): MapLinks | null;
 /** Links that start directions to the place from the user's current location. `null` as for {@link mapLinks}. */
 export declare function directionsLinks(location: Location): MapLinks | null;
 
+// core/picker-datetime.d.ts
+import type { ISODate } from "./date.ts";
+import type { PickerConfig, PickerEvent, SingleView } from "./picker.ts";
+import { type TimeZone, type WallTime, type ZonedDateTime } from "./zone.ts";
+/** The part of an open date-time picker that has keyboard focus. */
+export type DateTimePanel = "grid" | "time" | "zones";
+/** Why `DONE` didn't commit a date and time. */
+export type DateTimeProblem = "no-day" | "no-time" | "skipped-time";
+/** What an open date-time picker shows. The value commits only on `DONE`. */
+export interface DateTimeView extends SingleView {
+    readonly date: ISODate | null;
+    readonly time: WallTime | null;
+    readonly timeZone: TimeZone;
+    readonly panel: DateTimePanel;
+    readonly problem: DateTimeProblem | null;
+}
+/** A closed or open date-time picker. */
+export interface DateTimeState {
+    readonly mode: "datetime";
+    readonly committed: ZonedDateTime | null;
+    /** The zone for a new value, normally the user's own. */
+    readonly timeZone: TimeZone;
+    /** Whether the user can change the zone. Off by default: the zone only shows. */
+    readonly zoneSelector: boolean;
+    readonly view: DateTimeView | null;
+}
+/** Date-time mode's own events, on top of the shared ones. */
+export type DateTimeEvent = {
+    readonly type: "TIME";
+    readonly time: WallTime;
+}
+/** `zones` opens the zone list, and only with the zone selector on. */
+ | {
+    readonly type: "PANEL";
+    readonly panel: DateTimePanel;
+} | {
+    readonly type: "ZONE_PICK";
+    readonly timeZone: TimeZone;
+};
+/** A closed date-time picker that holds `committed` and starts new values in `timeZone`. */
+export declare function dateTimePicker(timeZone: TimeZone, zoneSelector: boolean, committed?: ZonedDateTime | null): DateTimeState;
+/** The date-time picker's state after `event`. `nextPicker` calls it. */
+export declare function nextDateTime(state: DateTimeState, event: PickerEvent, config: PickerConfig): DateTimeState;
+
 // core/picker.d.ts
 import { type ISODate, type Weekday } from "./date.ts";
+import { type FocusMove } from "./focus.ts";
+import { type DateTimeEvent, type DateTimeState } from "./picker-datetime.ts";
 import { type DateConstraints, type DateRange, type RangeProblem } from "./range.ts";
 /** Settings that stay fixed while the picker runs. */
 export interface PickerConfig {
@@ -299,9 +368,7 @@ export type PickerState = {
     readonly mode: "range";
     readonly committed: DateRange | null;
     readonly view: RangeView | null;
-};
-/** Where a `MOVE` sends keyboard focus. The header's month buttons send `month-prev` and `month-next`. */
-export type FocusMove = "day-prev" | "day-next" | "week-prev" | "week-next" | "month-prev" | "month-next" | "year-prev" | "year-next" | "week-start" | "week-end";
+} | DateTimeState;
 /** Everything that can happen to the picker. */
 export type PickerEvent = {
     readonly type: "OPEN";
@@ -320,7 +387,7 @@ export type PickerEvent = {
 } | {
     readonly type: "MOVE";
     readonly move: FocusMove;
-};
+} | DateTimeEvent;
 /** A closed single-date picker holding `committed`. */
 export declare function singlePicker(committed?: ISODate | null): PickerState;
 /** A closed range picker holding `committed`. */
@@ -422,5 +489,10 @@ export declare function fromInstant(instant: Instant, timeZone: TimeZone): Zoned
  * decides what a skipped or repeated time means. `null` only with `reject`.
  */
 export declare function toInstant(zoned: ZonedDateTime, disambiguation: Disambiguation): Instant | null;
+/**
+ * Whether the wall time happens at all in its zone. A daylight saving gap
+ * skips it, such as 02:30 in Warsaw on 29 March 2026. A repeated time exists.
+ */
+export declare function wallTimeExists(zoned: ZonedDateTime): boolean;
 /** Formats an instant as an RFC 5545 / ISO 8601 UTC stamp: `20261224T170000Z`. */
 export declare function toUtcStamp(instant: Instant): string;
