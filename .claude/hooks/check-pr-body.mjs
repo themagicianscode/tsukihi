@@ -20,16 +20,23 @@ const BODY_FILE = [
     /(?:-F|--field)[=\s]+(["']?)body=@([^\s"']+)\1/,
 ];
 const INLINE_BODY = [/(?:^|\s)(?:--body|-b)[=\s]/, /(?:-[fF]|--field|--raw-field)[=\s]+["']?body=/];
+// A new PR always gets a body, also from --fill or an empty default, so it must name a body file.
+// gh api sends fields as a POST, so pulls with a field and no number creates one.
+const PR_CREATE = [
+    /\bgh\s+pr\s+create\b/,
+    /\bgh\s+api\b[^\n;&|]*?\brepos\/[^/\s]+\/[^/\s]+\/pulls(?=["'\s]|$)[^\n;&|]*?\s(?:-[fF]|--field|--raw-field)[=\s]/,
+];
 
-/** Where the PR body comes from: none (not a PR write, or no body), inline, or a file path. */
+/** Where the PR body comes from: none (not a PR write, or an edit with no body), missing (a create with no body), inline, or a file path. */
 function bodySource(command) {
     if (!PR_WRITE.some((pattern) => pattern.test(command))) return { kind: "none" };
     for (const pattern of BODY_FILE) {
         const match = pattern.exec(command);
         if (match !== null) return { kind: "file", path: match[2] ?? "" };
     }
-    return INLINE_BODY.some((pattern) => pattern.test(command))
-        ? { kind: "inline" }
+    if (INLINE_BODY.some((pattern) => pattern.test(command))) return { kind: "inline" };
+    return PR_CREATE.some((pattern) => pattern.test(command))
+        ? { kind: "missing" }
         : { kind: "none" };
 }
 
@@ -37,7 +44,7 @@ function bodySource(command) {
 function problem(command, cwd) {
     const source = bodySource(command);
     if (source.kind === "none") return null;
-    if (source.kind === "inline")
+    if (source.kind === "inline" || source.kind === "missing")
         return "Write the PR body to a file first, then pass it with --body-file <file> or -F body=@<file>, so the body check can read it.";
     const path = isAbsolute(source.path) ? source.path : join(cwd, source.path);
     const run = spawnSync("node", [join(root, "scripts", "lint-prose.js"), "--pr-body", path], {
@@ -62,6 +69,10 @@ if (process.argv[2] === "--self-test") {
         ["gh api -X PUT repos/o/r/pulls/41/merge -f merge_method=squash", "none"],
         ["git commit -m 'gh pr create --body x'", "inline"],
         ["npm run ci", "none"],
+        ["gh pr create --fill", "missing"],
+        ["gh pr create --title x --fill-verbose", "missing"],
+        ["gh api repos/o/r/pulls -f title=x -f head=b -f base=main", "missing"],
+        ["gh api repos/o/r/pulls --jq '.[].number'", "none"],
     ];
     const label = (s) => (s.kind === "file" ? `file:${s.path}` : s.kind);
     selfTest("check-pr-body", cases, (command) => label(bodySource(command)));
