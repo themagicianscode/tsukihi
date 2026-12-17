@@ -1,0 +1,70 @@
+// PreToolUse: a PR body must have the headings of
+// .github/pull_request_template.md and pass the STE prose check. `gh pr
+// create --body` and `gh api` skip the template, so this hook reads the body
+// instead. The body must come from a file, which the check can read.
+import { spawnSync } from "node:child_process";
+import { isAbsolute, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { denyBash, selfTest } from "./bash-hook.mjs";
+
+const root = fileURLToPath(new URL("../..", import.meta.url));
+
+// A command that creates or edits a pull request: gh pr create|edit, or
+// gh api on repos/<owner>/<repo>/pulls or pulls/<n> (not its comments or reviews).
+const PR_WRITE = [
+    /\bgh\s+pr\s+(?:create|edit)\b/,
+    /\bgh\s+api\b[^\n;&|]*?\brepos\/[^/\s]+\/[^/\s]+\/pulls(?:\/\d+)?(?=["'\s]|$)/,
+];
+const BODY_FILE = [
+    /--body-file[=\s]+(["']?)([^\s"']+)\1/,
+    /(?:-F|--field)[=\s]+(["']?)body=@([^\s"']+)\1/,
+];
+const INLINE_BODY = [/(?:^|\s)(?:--body|-b)[=\s]/, /(?:-[fF]|--field|--raw-field)[=\s]+["']?body=/];
+
+/** Where the PR body comes from: none (not a PR write, or no body), inline, or a file path. */
+function bodySource(command) {
+    if (!PR_WRITE.some((pattern) => pattern.test(command))) return { kind: "none" };
+    for (const pattern of BODY_FILE) {
+        const match = pattern.exec(command);
+        if (match !== null) return { kind: "file", path: match[2] ?? "" };
+    }
+    return INLINE_BODY.some((pattern) => pattern.test(command))
+        ? { kind: "inline" }
+        : { kind: "none" };
+}
+
+/** The reason to refuse `command`, or null when its PR body passes. */
+function problem(command, cwd) {
+    const source = bodySource(command);
+    if (source.kind === "none") return null;
+    if (source.kind === "inline")
+        return "Write the PR body to a file first, then pass it with --body-file <file> or -F body=@<file>, so the body check can read it.";
+    const path = isAbsolute(source.path) ? source.path : join(cwd, source.path);
+    const run = spawnSync("node", [join(root, "scripts", "lint-prose.js"), "--pr-body", path], {
+        cwd: root,
+        encoding: "utf8",
+    });
+    return run.status === 0 ? null : `${run.stdout}${run.stderr}`.trim();
+}
+
+if (process.argv[2] === "--self-test") {
+    const cases = [
+        ["gh pr create --title x --body-file /tmp/b.md", "file:/tmp/b.md"],
+        ["gh pr edit 4 --body-file=b.md", "file:b.md"],
+        ["gh pr create --title x --body 'hi'", "inline"],
+        ["gh pr create -t x -b hi", "inline"],
+        ["gh api repos/o/r/pulls -f title=x -F body=@/tmp/b.md --jq .number", "file:/tmp/b.md"],
+        ["gh api -X PATCH repos/o/r/pulls/41 -F body=@/tmp/b.md", "file:/tmp/b.md"],
+        ["gh api repos/o/r/pulls -f title=x -f body='hi'", "inline"],
+        ["gh api -X PATCH repos/o/r/pulls/41 -f title=x", "none"],
+        ["gh api -X POST repos/o/r/pulls/41/comments/9/replies -f body=hi", "none"],
+        ["gh api repos/o/r/issues/41/comments -f body=hi", "none"],
+        ["gh api -X PUT repos/o/r/pulls/41/merge -f merge_method=squash", "none"],
+        ["git commit -m 'gh pr create --body x'", "inline"],
+        ["npm run ci", "none"],
+    ];
+    const label = (s) => (s.kind === "file" ? `file:${s.path}` : s.kind);
+    selfTest("check-pr-body", cases, (command) => label(bodySource(command)));
+}
+
+denyBash((command, input) => problem(command, String(input.cwd ?? root)));

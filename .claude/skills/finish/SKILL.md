@@ -18,10 +18,10 @@ Do these steps in order. Do not skip a step because the change looks small.
 6. If a finding is a mistake that can come back, run `/add-check` for it.
 7. Collect the review artifacts: the ci result, test count, size, and for
    UI changes the screenshots (WebKit and Chromium, desktop and phone).
-8. Commit (Conventional Commits) and open the PR. The PR body lists what
-   changed, the guard files it touches, and the test plan with the results.
-   Write it in STE: short sentences, no semicolons. No check reads PR
-   bodies, so this step is yours.
+8. Commit (Conventional Commits) and open the PR. Write the body to a file
+   first, with the headings of `.github/pull_request_template.md`, then
+   pass it with `--body-file` or `-F body=@<file>`. A hook checks the
+   headings and the STE prose, and it refuses an inline body.
 9. Merge only when the merge policy allows it: every check passes, the
    review bot has cleared the PR, and the person approved every guard-file
    change. Otherwise tell the person what the PR waits on.
