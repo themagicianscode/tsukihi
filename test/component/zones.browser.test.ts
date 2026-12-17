@@ -79,6 +79,20 @@ describe("koyomi-picker: zone selector", () => {
         expect(part(picker, ".time-row .zone-id", HTMLElement).textContent).toBe("Europe/Warsaw");
     });
 
+    it("keeps the globe in place when the time field shows a message", async () => {
+        const picker = mountZones();
+        await open(picker);
+        const globe = part(picker, "[data-panel='zones']", HTMLButtonElement);
+        const row = part(picker, ".time-row", HTMLElement);
+        // The panel itself can move as it grows, so measure from the row.
+        const offset = () => globe.getBoundingClientRect().top - row.getBoundingClientRect().top;
+        const before = offset();
+        await userEvent.fill(part(picker, ".time-field input", HTMLInputElement), "25:99");
+        await userEvent.keyboard("{Tab}");
+        expect(part(picker, ".time-field .message", HTMLElement).textContent).not.toBe("");
+        expect(offset()).toBe(before);
+    });
+
     it("shows the time field's message when Done can't read the time", async () => {
         const picker = mountZones();
         await open(picker);

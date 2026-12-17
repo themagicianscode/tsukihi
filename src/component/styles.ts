@@ -112,12 +112,14 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: roun
 [data-look="selected"] .day[aria-current="date"], [data-look^="range-"] .day[aria-current="date"] { box-shadow: inset 0 0 0 1.5px var(--koyomi-color-on-accent); }
 [data-look="preview-end"] .day { background: var(--koyomi-color-surface); border: 1.5px dashed var(--koyomi-color-ink); }
 
-.time-row { display: flex; align-items: center; justify-content: space-between; gap: var(--koyomi-spacing-3); padding-top: var(--koyomi-spacing-3); border-top: 1px solid var(--koyomi-color-hairline); }
+.time-row { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--koyomi-spacing-3); padding-top: var(--koyomi-spacing-3); border-top: 1px solid var(--koyomi-color-hairline); }
 .time-field { flex: 0 0 auto; width: 120px; }
 .time-field label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .time-field .input { font-size: max(var(--koyomi-text-time), 16px); font-weight: var(--koyomi-font-weight-semibold); }
 .time-field .box { padding-inline: 10px; }
-.zone { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; min-width: 0; }
+.zone { display: flex; flex-direction: column; justify-content: center; align-items: flex-end; gap: 2px; min-width: 0; }
+/* As tall as the time box, so a message under the time field doesn't move the zone or the globe. */
+.time-row > .zone, .time-row > .zone-label { min-height: 48px; }
 .zone-city-row { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; }
 .zone-city { font-weight: var(--koyomi-font-weight-semibold); }
 .zone-offset { font-size: var(--koyomi-text-small); font-weight: var(--koyomi-font-weight-medium); }

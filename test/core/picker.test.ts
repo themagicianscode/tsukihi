@@ -99,7 +99,6 @@ describe("picker: range mode", () => {
         const from = rangePicker(stay);
         const events: readonly PickerEvent[] = [
             { type: "CANCEL" },
-            { type: "CLEAR" },
             { type: "DONE" },
             { type: "MOVE", move: "day-next" },
         ];
@@ -112,6 +111,12 @@ describe("picker: single-date mode", () => {
     it("commits and closes on a pick", () => {
         const state = run(singlePicker(), [OPEN, pick("2026-12-24")]);
         expect(state).toEqual(singlePicker(d("2026-12-24")));
+    });
+
+    it("empties the value on CLEAR while closed and stays closed", () => {
+        const state = run(singlePicker(d("2026-12-24")), [{ type: "CLEAR" }]);
+        expect(state).toEqual(singlePicker());
+        expect(run(state, [{ type: "CLEAR" }])).toBe(state);
     });
 
     it("stays open on CLEAR and ignores DONE and HOVER", () => {

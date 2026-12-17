@@ -29,8 +29,9 @@ stateDiagram-v2
 - **committed value**: the range the form submits. It changes on
   `complete` (desktop), `DONE` (phone) and `CLEAR`. `CANCEL` restores it to
   what it was when the picker opened, or after the last `CLEAR`.
-- **CLEAR** empties the committed value at once, from any open state, and
-  leaves the picker open in `awaitingStart`.
+- **CLEAR** empties the committed value at once. From an open state it
+  leaves the picker open in `awaitingStart`. While closed it stays closed
+  (an emptied field sends it).
 - **swap**: picking an end before the start swaps them (core:
   `selectRangeDay`). A range can't be inverted.
 - **disabled days**: `PICK` on a disabled, before-min or after-max day
@@ -97,7 +98,7 @@ native input commits on change.
 | `PICK(day)`       | click, tap, Enter or Space on a day cell                                                                    |                                                                                                        |
 | `HOVER(day)`      | pointer over a day cell, or keyboard focus while `awaitingEnd`                                              | drives the preview band                                                                                |
 | `MOVE(dir)`       | arrows (day, week), Page Up/Down and the header buttons (month), Shift+Page Up/Down (year), Home/End (week) | moves keyboard focus, crosses months, skips nothing (disabled days stay focusable but can't be picked) |
-| `CLEAR`           | footer Clear                                                                                                | empties the committed value immediately, and the picker stays open                                     |
+| `CLEAR`           | footer Clear, or a field emptied while closed                                                               | empties the committed value immediately. An open picker stays open, a closed one stays closed          |
 | `DONE`            | footer Done (phone, date-time)                                                                              |                                                                                                        |
 | `TYPE(text)`      | the field                                                                                                   | the component parses it. A value that parses arrives as `SET_DATE`, `SET_RANGE` or `SET_DATETIME`      |
 | `ZONE_PICK(zone)` | zone selector                                                                                               | opt-in. `PANEL(zones)` opens the list, `PANEL(time)` closes it                                         |
