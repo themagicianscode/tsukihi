@@ -10,6 +10,10 @@ the local `npm run ci`, as 0003 says.
   workflow keep no npm token. It needs npm 11.5.1 and Node 22.14 or newer.
 - The workflow runs the full `npm run ci`, with Chromium and WebKit. A
   release does not need a Mac for the WebKit tests.
+- The workflow runs `npm stage publish`, not `npm publish`. npm keeps the
+  new version in a staging area. It goes live only when the owner approves
+  it on npmjs.com with 2FA. A leaked workflow can't ship a version alone.
+  Staged publishing needs npm 11.15.0 or newer.
 - The tag must match the version in `package.json`. If that version is
   already on npm, the workflow does not publish it again.
 - Agents prepare the release commit. Only the owner pushes the tag.
