@@ -13,13 +13,13 @@ const root = fileURLToPath(new URL("../..", import.meta.url));
 // gh api on repos/<owner>/<repo>/pulls or pulls/<n> (not its comments or reviews).
 const PR_WRITE = [
     /\bgh\s+pr\s+(?:create|edit)\b/,
-    /\bgh\s+api\b[^\n;&|]*?\brepos\/[^/\s]+\/[^/\s]+\/pulls(?:\/\d+)?(?=["'\s]|$)/,
+    /\bgh\s+api\b.*?\brepos\/[^/\s]+\/[^/\s]+\/pulls(?:\/\d+)?(?=["'\s]|$)/,
 ];
 const BODY_FILE = [
     /--body-file[=\s]+(["']?)([^\s"']+)\1/,
     /(?:-F|--field)[=\s]+(["']?)body=@([^\s"']+)\1/,
     // gh pr takes -F as the short form of --body-file. gh api takes -F for a field.
-    /\bgh\s+pr\s+(?:create|edit)\b[^\n;&|]*?\s-F[=\s]+(["']?)([^\s"'=]+)\1(?=\s|$)/,
+    /\bgh\s+pr\s+(?:create|edit)\b.*?\s-F[=\s]+(["']?)([^\s"'=]+)\1(?=\s|$)/,
 ];
 // gh api --input sends a whole JSON request, which the check can't read as a body.
 const INLINE_BODY = [
@@ -32,7 +32,7 @@ const INLINE_BODY = [
 // gh api sends fields as a POST, so pulls with a field and no number creates one.
 const PR_CREATE = [
     /\bgh\s+pr\s+create\b/,
-    /\bgh\s+api\b[^\n;&|]*?\brepos\/[^/\s]+\/[^/\s]+\/pulls(?=["'\s]|$)[^\n;&|]*?\s(?:-[fF]|--field|--raw-field)[=\s]/,
+    /\bgh\s+api\b.*?\brepos\/[^/\s]+\/[^/\s]+\/pulls(?=["'\s]|$).*?\s(?:-[fF]|--field|--raw-field)[=\s]/,
 ];
 
 /** Where the PR body comes from: none (not a PR write, or an edit with no body), missing (a create with no body), inline, or a file path. */
@@ -49,17 +49,28 @@ function bodySource(command) {
         : { kind: "none" };
 }
 
-// Each command in a chain can write a different PR, so each one is checked on its own.
-// A quoted separator also splits, which can only refuse more, never less.
-const SEPARATOR = /\n|&&|\|\||[;|&]/;
+// A quoted string, an escaped character, a separator, or a run of other text.
+const SHELL_TOKEN = /'[^']*'|"(?:\\[\s\S]|[^"\\])*"|\\[\s\S]|[\n;&|]|[^'"\\\n;&|]+|['"\\]/g;
+const SEPARATOR = /^[\n;&|]$/;
+
+/**
+ * Splits a shell command at &&, ||, ;, |, & and newlines outside quotes.
+ * Each command in a chain can write a different PR, so each one is checked on its own.
+ */
+function commands(command) {
+    // A backslash before a newline continues the same command.
+    const text = command.replace(/\\\r?\n/g, " ");
+    const parts = [""];
+    for (const [token] of text.matchAll(SHELL_TOKEN)) {
+        if (SEPARATOR.test(token)) parts.push("");
+        else parts[parts.length - 1] += token;
+    }
+    return parts;
+}
 
 /** The sources of every PR body in `command`, one per command in the chain. */
 function bodySources(command) {
-    // A backslash before a newline continues the same command.
-    return command
-        .replace(/\\\r?\n/g, " ")
-        .split(SEPARATOR)
-        .map(bodySource);
+    return commands(command).map(bodySource);
 }
 
 /** The reason to refuse one body source, or null when it passes. */
@@ -110,6 +121,8 @@ if (process.argv[2] === "--self-test") {
         ["gh api -X PATCH repos/o/r/pulls/41 -F body=@a.md --input p.json", "inline"],
         ["gh pr edit 41 --body-file a.md --body x", "inline"],
         ["gh pr edit 41 \\\n  --body 'x'", "inline"],
+        ['gh pr edit 41 --title "dates & times" --body "x"', "inline"],
+        ["gh pr edit 41 --title 'a; b' --body-file a.md", "file:a.md"],
         ["gh pr edit 40 --body-file a.md && gh pr edit 41 --body-file b.md", "file:a.md,file:b.md"],
         ["gh pr edit 40 --body-file a.md; gh pr edit 41 --body x", "file:a.md,inline"],
     ];
