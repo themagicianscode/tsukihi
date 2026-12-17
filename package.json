@@ -1,6 +1,6 @@
 {
     "name": "tsukihi",
-    "version": "0.0.1",
+    "version": "0.0.2",
     "license": "MIT",
     "author": "themagicianscode",
     "description": "A modular almanac for web interfaces: date, range and date-time pickers with time zones and calendar exports, with zero runtime dependencies.",
