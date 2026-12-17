@@ -24,7 +24,7 @@
         "test:zones": "node scripts/test-in-zones.js",
         "test:browser": "vitest run --project browser",
         "test:watch": "vitest",
-        "build": "tsc -p tsconfig.core.json && tsc -p tsconfig.component.json",
+        "build": "tsc -p tsconfig.component.json && tsc -p tsconfig.core.json --removeComments && tsc -p tsconfig.core.json --emitDeclarationOnly",
         "size": "node scripts/size.js",
         "check:deps": "node scripts/check-no-runtime-deps.js",
         "check:hooks": "node .claude/hooks/guard-files.mjs --self-test && node .claude/hooks/block-hook-bypass.mjs --self-test",
