@@ -137,5 +137,6 @@ commits since the last `v*` tag. `feat` bumps the minor version, `fix` and
 `npm run release -- --write` updates `package.json` and `CHANGELOG.md`. Then
 commit and tag as it prints. Push the commit, then push the tag
 (`git push origin vX.Y.Z`). The release workflow runs `npm run ci` with
-Chromium and WebKit, then publishes the tagged version to npm. The repo
+Chromium and WebKit, then stages the tagged version on npm. Approve it
+on npmjs.com (Staged Packages, then Approve, with 2FA) to make it live. The repo
 keeps no npm token: npm trusts the workflow (decision 0008).
