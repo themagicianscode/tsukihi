@@ -605,6 +605,12 @@ export declare function parseTypedTime(text: string, words: TimeWords): Typed<Wa
 
 // core/vtimezone.d.ts
 import type { Instant, TimeZone } from "./brand.ts";
+/** One change of offset: the wall time just before it, and the offsets (seconds) around it. */
+export interface Change {
+    readonly local: Temporal.PlainDateTime;
+    readonly from: number;
+    readonly to: number;
+}
 /**
  * RFC 5545 VTIMEZONE lines for `timeZone`, from `from` to `until` (epoch ms,
  * `null`: open-ended). When the zone changes on the same
@@ -612,6 +618,11 @@ import type { Instant, TimeZone } from "./brand.ts";
  * Otherwise each change is listed.
  */
 export declare function vtimezoneLines(timeZone: TimeZone, from: Instant, until: number | null): string[];
+/**
+ * Two observances with yearly rules, when the changes alternate between two
+ * kinds and each kind falls on the same weekday rule in consecutive years.
+ */
+export declare function yearlyRules(changes: readonly Change[]): string[][] | null;
 
 // core/zone.d.ts
 import { type Instant, type TimeZone, type WallTime } from "./brand.ts";

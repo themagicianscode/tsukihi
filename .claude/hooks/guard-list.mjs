@@ -27,4 +27,5 @@ export const GUARD_LIST = [
     { path: String.raw`design/`, why: "the token export from Paper; re-export it, never edit it" },
     { path: String.raw`knip\.json`, why: "the dead-code check" },
     { path: String.raw`\.jscpd\.json`, why: "the duplication check" },
+    { path: String.raw`stryker\.config\.json`, why: "the mutation score ratchet (break at 100%)" },
 ];

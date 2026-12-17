@@ -7,5 +7,6 @@
     "coverageAnalysis": "perTest",
     "tempDirName": ".stryker-tmp",
     "concurrency": 4,
-    "tsconfigFile": "none.json"
+    "tsconfigFile": "none.json",
+    "thresholds": { "high": 100, "low": 99, "break": 100 }
 }
