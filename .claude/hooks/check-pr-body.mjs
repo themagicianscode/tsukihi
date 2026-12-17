@@ -24,7 +24,8 @@ const BODY_FILE = [
 // gh api --input sends a whole JSON request, which the check can't read as a body.
 const INLINE_BODY = [
     /(?:^|\s)(?:--body|-b)[=\s]/,
-    /(?:-[fF]|--field|--raw-field)[=\s]+["']?body=/,
+    /(?:-f|--raw-field)[=\s]+["']?body=/,
+    /(?:-F|--field)[=\s]+["']?body=(?!@)/,
     /(?:^|\s)--input[=\s]/,
 ];
 // A new PR always gets a body, also from --fill or an empty default, so it must name a body file.
@@ -37,11 +38,12 @@ const PR_CREATE = [
 /** Where the PR body comes from: none (not a PR write, or an edit with no body), missing (a create with no body), inline, or a file path. */
 function bodySource(command) {
     if (!PR_WRITE.some((pattern) => pattern.test(command))) return { kind: "none" };
+    // An unchecked body anywhere in the command wins over a checked file.
+    if (INLINE_BODY.some((pattern) => pattern.test(command))) return { kind: "inline" };
     for (const pattern of BODY_FILE) {
         const match = pattern.exec(command);
         if (match !== null) return { kind: "file", path: match[2] ?? "" };
     }
-    if (INLINE_BODY.some((pattern) => pattern.test(command))) return { kind: "inline" };
     return PR_CREATE.some((pattern) => pattern.test(command))
         ? { kind: "missing" }
         : { kind: "none" };
@@ -53,7 +55,11 @@ const SEPARATOR = /\n|&&|\|\||[;|&]/;
 
 /** The sources of every PR body in `command`, one per command in the chain. */
 function bodySources(command) {
-    return command.split(SEPARATOR).map(bodySource);
+    // A backslash before a newline continues the same command.
+    return command
+        .replace(/\\\r?\n/g, " ")
+        .split(SEPARATOR)
+        .map(bodySource);
 }
 
 /** The reason to refuse one body source, or null when it passes. */
@@ -101,6 +107,9 @@ if (process.argv[2] === "--self-test") {
         ["gh pr create -t x -F /tmp/b.md", "file:/tmp/b.md"],
         ["gh api -X PATCH repos/o/r/pulls/41 --input payload.json", "inline"],
         ["gh api -X POST repos/o/r/pulls --input payload.json", "inline"],
+        ["gh api -X PATCH repos/o/r/pulls/41 -F body=@a.md --input p.json", "inline"],
+        ["gh pr edit 41 --body-file a.md --body x", "inline"],
+        ["gh pr edit 41 \\\n  --body 'x'", "inline"],
         ["gh pr edit 40 --body-file a.md && gh pr edit 41 --body-file b.md", "file:a.md,file:b.md"],
         ["gh pr edit 40 --body-file a.md; gh pr edit 41 --body x", "file:a.md,inline"],
     ];
