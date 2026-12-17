@@ -32,3 +32,6 @@ jobs:
             - run: npm ci
             - run: npx playwright install --with-deps chromium webkit
             - run: npm run ci
+            # Temporary: show why the test count run failed.
+            - if: failure()
+              run: for f in /tmp/tsukihi-test-count-*/report.json; do jq -r '.testResults[] | select(.status != "passed") | .name, .message, (.assertionResults[] | select(.status != "passed") | .fullName, (.failureMessages[]? | .[0:800]))' "$f"; done
