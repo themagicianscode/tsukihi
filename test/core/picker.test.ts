@@ -161,6 +161,27 @@ describe("picker: focus", () => {
         expect(focusOnOpen(rangePicker(), later)).toBe(d("2027-06-01"));
     });
 
+    it("searches a year each way inside min and max, and stops at year 9999", () => {
+        const today = d("2026-12-15");
+        const only = (free: string) => ({
+            ...desktop,
+            today,
+            constraints: { disabled: (day: string) => day !== free },
+        });
+        // 366 days on is past the year the search covers.
+        expect(focusOnOpen(singlePicker(), only("2027-12-16"))).toBe(today);
+        expect(focusOnOpen(singlePicker(), only("2027-12-15"))).toBe(d("2027-12-15"));
+        const capped = {
+            ...desktop,
+            today,
+            constraints: { max: d("2026-12-17"), disabled: (day: string) => day <= "2026-12-17" },
+        };
+        expect(focusOnOpen(singlePicker(), capped)).toBe(today);
+        const last = d("9999-12-31");
+        const lastTaken = { ...desktop, today: last, constraints: { disabled: new Set([last]) } };
+        expect(focusOnOpen(singlePicker(), lastTaken)).toBe(d("9999-12-30"));
+    });
+
     it("moves by day, week, month, year and to the week's ends", () => {
         const from = run(singlePicker(), [OPEN]);
         const after = (move: FocusMove) => view(run(from, [{ type: "MOVE", move }])).focus;

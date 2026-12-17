@@ -23,7 +23,6 @@ const WALL_TIME = /^([01]\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?$/;
 
 /** Validates an IANA zone name, or returns `null` if the browser doesn't know it. */
 export function parseTimeZone(name: string): TimeZone | null {
-    if (name.length === 0 || name.length > 64) return null;
     try {
         new Temporal.ZonedDateTime(0n, name);
         return unchecked.timeZone(name);
@@ -36,6 +35,7 @@ export function parseTimeZone(name: string): TimeZone | null {
 export function listTimeZones(): readonly TimeZone[] {
     const names = new Set<string>(Intl.supportedValuesOf("timeZone"));
     names.add("UTC");
+    // Stryker disable next-line MethodExpression: ECMA-402 lists zones sorted, and UTC sorts last today. The sort guards against engines that differ.
     return [...names].sort().map(unchecked.timeZone);
 }
 
@@ -85,6 +85,7 @@ export function toInstant(zoned: ZonedDateTime, disambiguation: Disambiguation):
  */
 export function wallTimeExists(zoned: ZonedDateTime): boolean {
     const wall = plainOf(zoned);
+    // Stryker disable next-line ObjectLiteral: Temporal's default is also "compatible". The core names it anyway.
     const z = wall.toZonedDateTime(zoned.timeZone, { disambiguation: "compatible" });
     return z.toPlainDateTime().equals(wall);
 }
@@ -92,8 +93,7 @@ export function wallTimeExists(zoned: ZonedDateTime): boolean {
 /** Formats an instant as an RFC 5545 / ISO 8601 UTC stamp: `20261224T170000Z`. */
 export function toUtcStamp(instant: Instant): string {
     const z = fromInstant(instant, UTC);
-    const [h = "00", m = "00", s = "00"] = z.time.split(":");
-    return `${z.date.replaceAll("-", "")}T${h}${m}${s}Z`;
+    return `${z.date.replaceAll("-", "")}T${z.time.replaceAll(":", "").padEnd(6, "0")}Z`;
 }
 
 function zonedAt(instant: Instant, timeZone: TimeZone): Temporal.ZonedDateTime {

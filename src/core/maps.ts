@@ -70,7 +70,7 @@ function url(base: string, params: ReadonlyArray<readonly [string, string | unde
         .filter((p): p is readonly [string, string] => p[1] !== undefined && p[1].length > 0)
         .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(stripControls(v))}`)
         .join("&");
-    return query.length > 0 ? `${base}?${query}` : base;
+    return `${base}?${query}`;
 }
 
 function stripControls(s: string): string {

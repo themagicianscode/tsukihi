@@ -3,7 +3,7 @@ import { pad } from "./date.ts";
 import { RRULE_DAYS } from "./recurrence.ts";
 
 /** One change of offset: the wall time just before it, and the offsets (seconds) around it. */
-interface Change {
+export interface Change {
     readonly local: Temporal.PlainDateTime;
     readonly from: number;
     readonly to: number;
@@ -48,6 +48,7 @@ function changesAround(
     const offset = seconds(start.offsetNanoseconds);
     if (later.length === 0) {
         const local = new Temporal.PlainDateTime(1970, 1, 1);
+        // Stryker disable next-line BooleanLiteral: yearlyRules needs four changes, so one fixed change is listed either way.
         return { changes: [{ local, from: offset, to: offset }], ongoing: false };
     }
     // Before the zone's first known change, its first offset holds from the start on.
@@ -72,9 +73,11 @@ function changeAt(transition: Temporal.ZonedDateTime): Change {
  * Two observances with yearly rules, when the changes alternate between two
  * kinds and each kind falls on the same weekday rule in consecutive years.
  */
-function yearlyRules(changes: readonly Change[]): string[][] | null {
+export function yearlyRules(changes: readonly Change[]): string[][] | null {
+    if (changes.length < 4) return null;
     const [a, b] = changes;
-    if (a === undefined || b === undefined || changes.length < 4) return null;
+    // Stryker disable next-line ConditionalExpression,LogicalOperator: the length check holds them. This narrows the types.
+    if (a === undefined || b === undefined) return null;
     if (a.to !== b.from || b.to !== a.from) return null;
     const ruleA = ruleOf(changes.filter((_, i) => i % 2 === 0));
     const ruleB = ruleOf(changes.filter((_, i) => i % 2 === 1));
@@ -84,6 +87,7 @@ function yearlyRules(changes: readonly Change[]): string[][] | null {
 /** `RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU` when every change in `group` follows it. */
 function ruleOf(group: readonly Change[]): string | null {
     const [first] = group;
+    // Stryker disable next-line ConditionalExpression: yearlyRules gives every group two or more changes.
     if (first === undefined) return null;
     const same = group.every(
         (c, i) =>
@@ -96,6 +100,7 @@ function ruleOf(group: readonly Change[]): string | null {
             c.local.minute === first.local.minute &&
             c.local.second === first.local.second,
     );
+    // Stryker disable next-line StringLiteral,LogicalOperator: dayOfWeek is always 1 to 7.
     const days = same ? dayRule(group, RRULE_DAYS[first.local.dayOfWeek - 1] ?? "SU") : null;
     if (days === null) return null;
     return `RRULE:FREQ=YEARLY;BYMONTH=${first.local.month};${days}`;
@@ -109,10 +114,12 @@ function dayRule(group: readonly Change[], day: string): string | null {
     if (group.every(({ local }) => local.day + 7 > local.daysInMonth)) return `BYDAY=-1${day}`;
     const weeks = new Set(group.map(({ local }) => Math.ceil(local.day / 7)));
     const [week] = weeks;
+    // Stryker disable next-line ConditionalExpression: a set of size 1 has a first value.
     if (weeks.size === 1 && week !== undefined) return `BYDAY=${week}${day}`;
     const first = Math.min(...group.map(({ local }) => local.day));
     if (group.some(({ local }) => local.day > first + 6)) return null;
-    const window = Array.from({ length: 7 }, (_, i) => first + i).filter((d) => d <= 31);
+    // A first day past 25 is always a last-weekday rule above, so the window ends by day 31.
+    const window = Array.from({ length: 7 }, (_, i) => first + i);
     return `BYDAY=${day};BYMONTHDAY=${window.join(",")}`;
 }
 

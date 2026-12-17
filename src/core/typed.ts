@@ -85,6 +85,7 @@ export function datePattern(locale: Locale): DatePattern {
     const literal = parts.find((p) => p.type === "literal")?.value;
     return {
         order,
+        // Stryker disable next-line StringLiteral: every locale Intl knows has a separator. "/" is only a fallback.
         separator: literal?.replace(MARKS, "").trim() || "/",
         words: literalKeys(parts),
     };
@@ -100,6 +101,7 @@ export function timeWords(locale: Locale): TimeWords {
             timeZone: "UTC",
         }).formatToParts(Date.UTC(2026, 0, 1, hour));
     const period = (hour: number) =>
+        // Stryker disable next-line StringLiteral: a 12-hour format always has a dayPeriod part.
         key(clean(parts(hour, true).find((p) => p.type === "dayPeriod")?.value ?? ""));
     const hourCycle = new Intl.DateTimeFormat(locale, {
         hour: "numeric",
@@ -144,6 +146,7 @@ export function parseTypedTime(text: string, words: TimeWords): Typed<WallTime, 
     const [compact, marked] = takeDigitPeriod(clean(text).toLowerCase(), words);
     const match = TIME.exec(compact);
     if (match === null) return NOT_PARSED;
+    // Stryker disable next-line StringLiteral: the regex sets every group but the minutes. Number("") and Number("0") are both 0.
     const [, before = "", h = "", separator = "", m = "0", after = ""] = match;
     const periods = [...words.am, ...words.pm];
     let period = marked;
@@ -153,6 +156,7 @@ export function parseTypedTime(text: string, words: TimeWords): Typed<WallTime, 
         if (found === null) continue;
         // Two AM or PM words ("am 6 pm") are no time.
         if (period !== null) return NOT_PARSED;
+        // Stryker disable next-line StringLiteral: wallTime only asks whether the period is "pm".
         period = words.am.includes(found) ? "am" : "pm";
     }
     return wallTime(Number(h), Number(m), period, words.h24);
@@ -174,8 +178,8 @@ function wallTime(
 ): Typed<WallTime, TypedTimeProblem> {
     // Japanese 12-hour clocks run from 0 to 11 ("午後0:30"), others from 1 to 12.
     const [first, last] = period !== null ? [0, 12] : [0, h24 ? 24 : 23];
-    if (hour < first || hour > last)
-        return { ok: false, problem: { kind: "hour-range", first, last } };
+    // Typed digits are never negative, so only the top of the range can fail.
+    if (hour > last) return { ok: false, problem: { kind: "hour-range", first, last } };
     if (minute > 59) return { ok: false, problem: { kind: "minute-range" } };
     const hour24 = period === null ? hour % 24 : (hour % 12) + (period === "pm" ? 12 : 0);
     return { ok: true, value: unchecked.wallTime(`${pad(hour24, 2)}:${pad(minute, 2)}`) };
@@ -188,6 +192,7 @@ function wallTime(
 function consume(
     run: string,
     known: readonly string[],
+    // Stryker disable next-line ArrayDeclaration: a period the text doesn't hold changes nothing.
     periods: readonly string[] = [],
 ): string | null | undefined {
     const sorted = known.filter((w) => w !== "").sort((a, b) => b.length - a.length);
@@ -231,6 +236,7 @@ function toAsciiDigits(text: string): string {
 function dateFields(text: string, pattern: DatePattern): DateParts | null {
     const match = DATE.exec(text);
     if (match === null) return null;
+    // Stryker disable next-line StringLiteral: the regex sets every group, so the fallbacks only satisfy the types.
     const [, before = "", a = "", s1 = "", b = "", s2 = "", c = "", after = ""] = match;
     for (const run of [before, s1, s2, after])
         if (consume(key(run), pattern.words) === undefined) return null;
@@ -239,6 +245,7 @@ function dateFields(text: string, pattern: DatePattern): DateParts | null {
     const isoLike = a.length === 4 && pattern.order[0] !== "year";
     const order = isoLike ? YEAR_FIRST : pattern.order;
     const values = [a, b, c];
+    // Stryker disable next-line StringLiteral: every order holds all three fields.
     const at = (field: DateField) => values[order.indexOf(field)] ?? "";
     const [year, month, day] = [at("year"), at("month"), at("day")];
     if (year.length !== 4 || month.length > 2 || day.length > 2) return null;

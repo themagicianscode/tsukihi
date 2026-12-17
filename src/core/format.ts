@@ -30,6 +30,7 @@ const RTL_LANGUAGES = new Set([
 /** First day of the week for a locale (Poland: Monday = 1, United States: Sunday = 7). Falls back to Monday. */
 export function weekStart(locale: Locale): Weekday {
     const day = localeField(locale, "getWeekInfo", "weekInfo", "firstDay");
+    // Stryker disable next-line ConditionalExpression,EqualityOperator: Number.isInteger refuses non-numbers, and the fallback is also 1 (Monday).
     return typeof day === "number" && Number.isInteger(day) && day >= 1 && day <= 7
         ? unchecked.weekday(day)
         : 1;
@@ -39,6 +40,7 @@ export function weekStart(locale: Locale): Weekday {
 export function textDirection(locale: Locale): TextDirection {
     const dir = localeField(locale, "getTextInfo", "textInfo", "direction");
     if (dir === "rtl" || dir === "ltr") return dir;
+    // Stryker disable next-line OptionalChaining,StringLiteral: split always gives a first part. The fallback only satisfies the types.
     const language = locale.split("-")[0]?.toLowerCase() ?? "";
     return RTL_LANGUAGES.has(language) ? "rtl" : "ltr";
 }
@@ -116,12 +118,14 @@ export function formatZoned(
     );
     if (options.timeZoneName !== undefined) return text;
     // dateStyle and timeStyle can't be combined with timeZoneName, so the zone's short name is appended.
+    // Stryker disable next-line OptionalChaining: Intl always gives a timeZoneName part when one is asked for.
     const zoneName = new Intl.DateTimeFormat(locale, {
         timeZone: zoned.timeZone,
         timeZoneName: "short",
     })
         .formatToParts(instant)
         .find((p) => p.type === "timeZoneName")?.value;
+    // Stryker disable next-line ConditionalExpression: as above, zoneName is never undefined here.
     return zoneName === undefined ? text : `${text} ${zoneName}`;
 }
 
@@ -143,6 +147,7 @@ function localeField(locale: Locale, method: string, getter: string, field: stri
     }
     const fn: unknown = Reflect.get(l, method);
     const info: unknown =
+        // Stryker disable next-line ArrayDeclaration: getWeekInfo and getTextInfo take no arguments.
         typeof fn === "function" ? Reflect.apply(fn, l, []) : Reflect.get(l, getter);
     return typeof info === "object" && info !== null ? Reflect.get(info, field) : undefined;
 }

@@ -129,6 +129,16 @@ describe("typed dates", () => {
             });
     });
 
+    it("refuses fields that can't be a day, month or year", () => {
+        const format = { ok: false, problem: { kind: "format" } };
+        expect(typedDate("24/00/2026", "en-GB")).toEqual(format);
+        expect(typedDate("00/12/2026", "en-GB")).toEqual(format);
+        expect(typedDate("24/12/0000", "en-GB")).toEqual(format);
+        expect(typedDate("001/12/2026", "en-GB")).toEqual(format);
+        expect(typedDate("24/012/2026", "en-GB")).toEqual(format);
+        expect(typedDate("24/12/0001", "en-GB")).toEqual({ ok: true, value: d("0001-12-24") });
+    });
+
     it("names the month length for a day past the month's end", () => {
         expect(typedDate("29/02/2026", "en-GB")).toEqual({
             ok: false,
@@ -165,6 +175,8 @@ describe("typed dates", () => {
 describe("typed times", () => {
     it("reads 24-hour times with a colon, a dot or no minutes", () => {
         expect(typedTime("18:30", "pl-PL")).toEqual({ ok: true, value: "18:30" });
+        // Finnish writes 18.30, but a colon still reads.
+        expect(typedTime("18:30", "fi-FI")).toEqual({ ok: true, value: "18:30" });
         expect(typedTime("9.05", "de-DE")).toEqual({ ok: true, value: "09:05" });
         expect(typedTime("9", "en-GB")).toEqual({ ok: true, value: "09:00" });
         expect(typedTime("0:00", "en-GB")).toEqual({ ok: true, value: "00:00" });

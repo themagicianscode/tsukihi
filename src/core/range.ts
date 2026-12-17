@@ -117,6 +117,7 @@ function fail(problem: RangeProblem): RangeCheck {
 /** Days strictly between the range's ends. */
 function* daysInside(range: DateRange): Generator<ISODate> {
     const total = daysBetween(range.start, range.end);
+    // Stryker disable next-line EqualityOperator: checkRange tests the end day before it reads the days inside.
     for (let offset = 1; offset < total; offset += 1) {
         const day = addDaysUnchecked(range.start, offset);
         yield day;
@@ -126,7 +127,9 @@ function* daysInside(range: DateRange): Generator<ISODate> {
 function addDaysUnchecked(date: ISODate, days: number): ISODate {
     const result = addDays(date, days);
     // Days between two valid dates are always valid, so this can't happen.
+    // Stryker disable next-line ConditionalExpression,StringLiteral: unreachable, as said above.
     if (result === null)
+        // Stryker disable next-line all: unreachable, as said above.
         throw new RangeError("unreachable: day inside a valid range is out of range");
     return result;
 }

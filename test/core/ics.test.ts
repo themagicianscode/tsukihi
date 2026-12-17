@@ -48,6 +48,16 @@ describe("text cleaning", () => {
         expect(line(event, "DESCRIPTION")).toBe("DESCRIPTION:a\\nb\\nc de");
     });
 
+    it("drops controls from the product id", () => {
+        const result = toICS(winterMarket, {
+            now: NOW,
+            disambiguation: "compatible",
+            productId: "-//a\u0000b\u0080c//EN",
+        });
+        if (!result.ok) throw new Error(result.problem);
+        expect(unfold(result.ics)).toContain("PRODID:-//abc//EN");
+    });
+
     it("trims URLs and keeps http as well as https", () => {
         expect(line({ ...winterMarket, url: " https://example.com/a " }, "URL")).toBe(
             "URL:https://example.com/a",
