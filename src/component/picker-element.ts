@@ -236,6 +236,9 @@ export class TsukihiPicker extends HTMLElement {
     }
 
     #onPanelClick(e: Event): void {
+        // WebKit does not focus a button on a mouse click. Without focus, #render has nothing to restore.
+        const button = e.target instanceof Element ? e.target.closest("button") : null;
+        if (button !== null && this.#root.activeElement !== button) button.focus();
         const events = on.clickEvents(e.target, this.#state);
         // Done with time text that doesn't parse shows the time's message instead,
         // so it leaves the zone list, which hides the time field.

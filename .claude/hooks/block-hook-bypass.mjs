@@ -2,7 +2,7 @@
 // commit-msg and pre-push hooks run the format check, lint, the commit message
 // check and `npm run ci`; skipping them skips the gate. Matching is on the
 // whole command text, so reordering flags doesn't get around it.
-import { readFileSync } from "node:fs";
+import { denyBash, selfTest } from "./bash-hook.mjs";
 
 const BYPASSES = [
     // --no-verify on any git command (commit, push, merge, am, ...).
@@ -43,29 +43,7 @@ if (process.argv[2] === "--self-test") {
         ["git log -n 5", false],
         ["npm run ci", false],
     ];
-    const failed = cases.filter(([command, expect]) => (bypass(command) !== null) !== expect);
-    for (const [command, expect] of failed)
-        console.error(
-            `FAIL ${JSON.stringify(command)}: expected ${expect ? "refused" : "allowed"}`,
-        );
-    console.log(
-        failed.length === 0
-            ? `block-hook-bypass: ${cases.length} cases ok`
-            : `${failed.length} failed`,
-    );
-    process.exit(failed.length === 0 ? 0 : 1);
+    selfTest("block-hook-bypass", cases, (command) => bypass(command) !== null);
 }
 
-const input = JSON.parse(readFileSync(0, "utf8"));
-const reason = input.tool_name === "Bash" ? bypass(String(input.tool_input?.command ?? "")) : null;
-if (reason !== null) {
-    process.stdout.write(
-        JSON.stringify({
-            hookSpecificOutput: {
-                hookEventName: "PreToolUse",
-                permissionDecision: "deny",
-                permissionDecisionReason: reason,
-            },
-        }),
-    );
-}
+denyBash(bypass);

@@ -138,6 +138,16 @@ describe("tsukihi-picker", () => {
         expect(early.value).toBe("2031-05-05");
     });
 
+    it("focuses a clicked button when the browser does not", async () => {
+        const picker = mount({ value: "2031-03-10", locale: "en-GB" });
+        await open(picker);
+        const next = part(picker, "[data-move='month-next']", HTMLButtonElement);
+        // WebKit on macOS does not focus a button on a mouse click. This copies that.
+        next.addEventListener("mousedown", (e) => e.preventDefault());
+        await userEvent.click(next);
+        expect(picker.shadowRoot?.activeElement?.getAttribute("data-move")).toBe("month-next");
+    });
+
     it("keeps focus on the month button after it changes the month", async () => {
         const picker = mount({ value: "2031-03-10", locale: "en-GB" });
         await open(picker);
