@@ -2,6 +2,10 @@
     "name": "tsukihi",
     "version": "0.0.2",
     "license": "MIT",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/themagicianscode/tsukihi.git"
+    },
     "author": "themagicianscode",
     "description": "A modular almanac for web interfaces: date, range and date-time pickers with time zones and calendar exports, with zero runtime dependencies.",
     "type": "module",
