@@ -17,7 +17,8 @@ the local `npm run ci`, as 0003 says.
 - The tag must match the version in `package.json`. If that version is
   already on npm, the workflow does not publish it again.
 - Agents prepare the release commit. Only the owner pushes the tag.
-- The repo is private, so npm does not make a provenance statement. If the
-  repo becomes public, npm adds provenance with no change to the workflow.
+- The repo is public, so npm adds a provenance statement. npm checks it
+  against `repository.url` in `package.json`, so that field must name this
+  repo.
 - Trusted publishing does not support self-hosted runners yet, so the
   release job uses a GitHub-hosted runner.
