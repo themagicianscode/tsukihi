@@ -13,7 +13,7 @@ const BUDGETS = {
     // Built-in Temporal took the core from 11.9 to 10.7 KB, and typed-input
     // parsing for every Intl locale to 13.6 KB (2026-12-16). The rest covers
     // wiring typed input into the picker, the last core piece.
-    core: 14_500,
+    core: 18_000,
     // The <koyomi-picker> element with its CSS and the design tokens: 14.5 KB
     // at its first build, 16.6 KB after two Codex review rounds, 20.5 KB with
     // the opt-in zone selector and the phone range summary (2026-12-16).

@@ -156,6 +156,7 @@ export declare function formatZoned(zoned: ZonedDateTime, locale: Locale, disamb
 // core/ics.d.ts
 import { type ISODate } from "./date.ts";
 import { type Location } from "./location.ts";
+import { type Recurrence } from "./recurrence.ts";
 import { type Disambiguation, type Instant, type ZonedDateTime } from "./zone.ts";
 interface EventDetails {
     readonly title: string;
@@ -169,6 +170,11 @@ interface EventDetails {
      * the same event twice gives the same id.
      */
     readonly uid?: string;
+    /**
+     * Makes the event repeat. A repeating timed event is written in its start
+     * zone with a VTIMEZONE, so it keeps its wall time across daylight saving.
+     */
+    readonly repeat?: Recurrence;
 }
 /** An event at set times in a zone. */
 export interface TimedEvent extends EventDetails {
@@ -191,7 +197,7 @@ export interface IcsOptions {
     /** How to read wall times that daylight saving skips or repeats. */
     readonly disambiguation: Disambiguation;
 }
-export type IcsProblem = "empty-title" | "end-before-start" | "time-rejected" | "out-of-range";
+export type IcsProblem = "empty-title" | "end-before-start" | "time-rejected" | "out-of-range" | "bad-repeat";
 export type IcsResult = {
     readonly ok: true;
     readonly ics: string;
@@ -201,8 +207,9 @@ export type IcsResult = {
 };
 /**
  * An RFC 5545 calendar file with one event, ready to save as `.ics`.
- * Timed events are written in UTC (the reader's calendar shows them in its own zone);
- * all-day events as dates with an exclusive end, as the RFC requires.
+ * One-off timed events are written in UTC (the reader's calendar shows them
+ * in its own zone). Repeating timed events are written in their start zone.
+ * All-day events are dates with an exclusive end, as the RFC requires.
  */
 export declare function toICS(event: CalendarEvent, options: IcsOptions): IcsResult;
 export {};
@@ -232,6 +239,7 @@ export type { MapLinks } from "./maps.ts";
 export { directionsLinks, mapLinks } from "./maps.ts";
 export type { AllDayEvent, CalendarEvent, IcsOptions, IcsProblem, IcsResult, TimedEvent, } from "./ics.ts";
 export { toICS } from "./ics.ts";
+export type { Frequency, Recurrence } from "./recurrence.ts";
 
 // core/location.d.ts
 /** A place an event happens. Give coordinates when known; they are the most precise. */
@@ -476,6 +484,41 @@ export type RangeSelection = {
 };
 export declare function selectRangeDay(selection: RangeSelection, date: ISODate): RangeSelection;
 
+// core/recurrence.d.ts
+import { type ISODate, type Weekday } from "./date.ts";
+export type Frequency = "daily" | "weekly" | "monthly" | "yearly";
+/**
+ * How an event repeats, as an RFC 5545 RRULE. The start is the first time.
+ * A monthly event on the 31st skips shorter months, and a yearly event on
+ * 29 February skips other years, as RFC 5545 requires.
+ */
+export interface Recurrence {
+    readonly frequency: Frequency;
+    /** Every `interval` days, weeks, months or years: a whole number from 1 to 999. Default 1. */
+    readonly interval?: number;
+    /** Weekly only: the days it happens on. Must include the start's weekday. Default: that day. */
+    readonly weekdays?: readonly Weekday[];
+    /** How many times it happens, the start included: 1 to 9999. Not with `until`. */
+    readonly count?: number;
+    /** The last day it can happen, included. Not with `count`. */
+    readonly until?: ISODate;
+}
+/** RFC 5545 weekday codes, Monday first, as `Weekday` numbers them. */
+export declare const RRULE_DAYS: readonly ["MO", "TU", "WE", "TH", "FR", "SA", "SU"];
+/** Whether `repeat` is well formed for an event that starts on `start`. */
+export declare function recurrenceOk(repeat: Recurrence, start: ISODate): boolean;
+/**
+ * The RRULE line. `until` is the UNTIL value as written: a date for all-day
+ * events, a UTC stamp for timed ones (RFC 5545 needs UTC next to a TZID).
+ */
+export declare function rruleLine(repeat: Recurrence, until: string | null): string;
+/**
+ * A moment after the last time, for the VTIMEZONE to cover: a year past
+ * `until` (the last start, epoch ms), a generous bound for `count`, or `null`
+ * when open-ended.
+ */
+export declare function horizon(repeat: Recurrence, start: number, until: number | null): number | null;
+
 // core/typed.d.ts
 import { type ISODate } from "./date.ts";
 import type { Locale } from "./format.ts";
@@ -559,6 +602,16 @@ export declare function parseTypedDate(text: string, pattern: DatePattern, const
  * locale's AM or PM word. Gives a 24-hour {@link WallTime}.
  */
 export declare function parseTypedTime(text: string, words: TimeWords): Typed<WallTime, TypedTimeProblem>;
+
+// core/vtimezone.d.ts
+import type { Instant, TimeZone } from "./brand.ts";
+/**
+ * RFC 5545 VTIMEZONE lines for `timeZone`, from `from` to `until` (epoch ms,
+ * `null`: open-ended). When the zone changes on the same
+ * weekday rule every year, two observances with a yearly RRULE describe it.
+ * Otherwise each change is listed.
+ */
+export declare function vtimezoneLines(timeZone: TimeZone, from: Instant, until: number | null): string[];
 
 // core/zone.d.ts
 import { type Instant, type TimeZone, type WallTime } from "./brand.ts";

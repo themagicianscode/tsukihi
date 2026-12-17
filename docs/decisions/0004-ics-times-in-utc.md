@@ -5,5 +5,4 @@ ical.js oracle in `test/core/oracles.test.ts`.
 
 Timed events are written as UTC stamps (`DTSTART:20261224T170000Z`). Every
 calendar app reads them the same way, and no VTIMEZONE block is needed.
-TZID with VTIMEZONE comes later, together with recurrence, where the zone
-rule matters for future dates.
+Repeating events use TZID with VTIMEZONE: see decision 0007.
