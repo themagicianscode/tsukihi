@@ -45,7 +45,8 @@ can override any of them. The dark theme follows `prefers-color-scheme`.
 
 The headless core (`dist/core/index.js`) has the same logic without the DOM:
 the picker reducer `nextPicker`, typed-input parsers, `.ics` export
-(`toICS`) and Apple Maps and Google Maps links (`mapLinks`).
+(`toICS`) and Apple Maps and Google Maps links (`mapLinks`). `toICS` also
+writes repeating events.
 
 `demo/index.html` shows every mode. Build, then serve the repository root
 with any static server and open `/demo/`.

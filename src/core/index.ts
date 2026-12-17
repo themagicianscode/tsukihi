@@ -108,3 +108,4 @@ export type {
     TimedEvent,
 } from "./ics.ts";
 export { toICS } from "./ics.ts";
+export type { Frequency, Recurrence } from "./recurrence.ts";

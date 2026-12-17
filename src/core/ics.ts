@@ -1,10 +1,15 @@
+import { unchecked } from "./brand.ts";
 import { addDays, compareDates, type ISODate } from "./date.ts";
 import { coordinatesOf, locationText, type Location } from "./location.ts";
+import { horizon, recurrenceOk, rruleLine, type Recurrence } from "./recurrence.ts";
+import { vtimezoneLines } from "./vtimezone.ts";
 import {
     toInstant,
     toUtcStamp,
+    wallTimeExists,
     type Disambiguation,
     type Instant,
+    type TimeZone,
     type ZonedDateTime,
 } from "./zone.ts";
 
@@ -20,6 +25,11 @@ interface EventDetails {
      * the same event twice gives the same id.
      */
     readonly uid?: string;
+    /**
+     * Makes the event repeat. A repeating timed event is written in its start
+     * zone with a VTIMEZONE, so it keeps its wall time across daylight saving.
+     */
+    readonly repeat?: Recurrence;
 }
 
 /** An event at set times in a zone. */
@@ -47,37 +57,42 @@ export interface IcsOptions {
     readonly disambiguation: Disambiguation;
 }
 
-export type IcsProblem = "empty-title" | "end-before-start" | "time-rejected" | "out-of-range";
+export type IcsProblem =
+    "empty-title" | "end-before-start" | "time-rejected" | "out-of-range" | "bad-repeat";
 export type IcsResult =
     | { readonly ok: true; readonly ics: string }
     | { readonly ok: false; readonly problem: IcsProblem };
 
 const CRLF = "\r\n";
+const LAST_SECOND = unchecked.wallTime("23:59:59");
 const MAX_LINE_OCTETS = 75;
 
 /**
  * An RFC 5545 calendar file with one event, ready to save as `.ics`.
- * Timed events are written in UTC (the reader's calendar shows them in its own zone);
- * all-day events as dates with an exclusive end, as the RFC requires.
+ * One-off timed events are written in UTC (the reader's calendar shows them
+ * in its own zone). Repeating timed events are written in their start zone.
+ * All-day events are dates with an exclusive end, as the RFC requires.
  */
 export function toICS(event: CalendarEvent, options: IcsOptions): IcsResult {
     const title = cleanText(event.title);
     if (title.length === 0) return { ok: false, problem: "empty-title" };
 
+    const timing = timingLines(event, options.disambiguation);
+    if (!timing.ok) return timing;
     const lines: string[] = [
         "BEGIN:VCALENDAR",
         "VERSION:2.0",
         `PRODID:${escapeText(options.productId ?? "-//koyomi//koyomi//EN")}`,
         "CALSCALE:GREGORIAN",
         "METHOD:PUBLISH",
+        ...timing.zone,
         "BEGIN:VEVENT",
         `UID:${escapeText(cleanText(event.uid ?? derivedUid(event)))}`,
         `DTSTAMP:${toUtcStamp(options.now)}`,
+        ...timing.lines,
+        `SUMMARY:${escapeText(title)}`,
+        ...detailLines(event),
     ];
-
-    const timing = timingLines(event, options.disambiguation);
-    if (!timing.ok) return timing;
-    lines.push(...timing.lines, `SUMMARY:${escapeText(title)}`, ...detailLines(event));
     lines.push("END:VEVENT", "END:VCALENDAR");
     return { ok: true, ics: lines.map(foldLine).join(CRLF) + CRLF };
 }
@@ -103,28 +118,92 @@ function locationLines(location: NonNullable<CalendarEvent["location"]>): string
 }
 
 type Timing =
-    | { readonly ok: true; readonly lines: readonly string[] }
+    | { readonly ok: true; readonly lines: readonly string[]; readonly zone: readonly string[] }
     | { readonly ok: false; readonly problem: IcsProblem };
 
 function timingLines(event: CalendarEvent, disambiguation: Disambiguation): Timing {
-    if (event.allDay === true) {
-        if (compareDates(event.end, event.start) < 0)
-            return { ok: false, problem: "end-before-start" };
-        const exclusiveEnd = addDays(event.end, 1);
-        if (exclusiveEnd === null) return { ok: false, problem: "out-of-range" };
-        return {
-            ok: true,
-            lines: [
-                `DTSTART;VALUE=DATE:${compact(event.start)}`,
-                `DTEND;VALUE=DATE:${compact(exclusiveEnd)}`,
-            ],
-        };
+    const startDay = event.allDay === true ? event.start : event.start.date;
+    if (event.repeat !== undefined && !recurrenceOk(event.repeat, startDay)) {
+        return { ok: false, problem: "bad-repeat" };
     }
+    return event.allDay === true ? allDayLines(event) : timedLines(event, disambiguation);
+}
+
+function allDayLines(event: AllDayEvent): Timing {
+    if (compareDates(event.end, event.start) < 0) return { ok: false, problem: "end-before-start" };
+    const exclusiveEnd = addDays(event.end, 1);
+    if (exclusiveEnd === null) return { ok: false, problem: "out-of-range" };
+    const lines = [
+        `DTSTART;VALUE=DATE:${compact(event.start)}`,
+        `DTEND;VALUE=DATE:${compact(exclusiveEnd)}`,
+    ];
+    const { repeat } = event;
+    if (repeat !== undefined) {
+        lines.push(rruleLine(repeat, repeat.until === undefined ? null : compact(repeat.until)));
+    }
+    return { ok: true, lines, zone: [] };
+}
+
+function timedLines(event: TimedEvent, disambiguation: Disambiguation): Timing {
     const start = toInstant(event.start, disambiguation);
     const end = toInstant(event.end, disambiguation);
     if (start === null || end === null) return { ok: false, problem: "time-rejected" };
     if (end < start) return { ok: false, problem: "end-before-start" };
-    return { ok: true, lines: [`DTSTART:${toUtcStamp(start)}`, `DTEND:${toUtcStamp(end)}`] };
+    if (event.repeat === undefined) {
+        const lines = [`DTSTART:${toUtcStamp(start)}`, `DTEND:${toUtcStamp(end)}`];
+        return { ok: true, lines, zone: [] };
+    }
+    return zonedLines(event, event.repeat, [start, end]);
+}
+
+/**
+ * A repeating timed event in its start zone. DTSTART keeps the wall time as
+ * given, even in a daylight saving gap: every later week it exists, and RFC
+ * 5545 tells the reader how to place it on the gap day. That rule matches
+ * "compatible" only, so a start on the other side of a gap or a repeated
+ * hour is refused. The length goes out
+ * as an exact DURATION, so an end in another zone or a repeated hour keeps it.
+ */
+function zonedLines(
+    event: TimedEvent,
+    repeat: Recurrence,
+    [start, end]: readonly [Instant, Instant],
+): Timing {
+    // RFC 5545 reads a skipped or repeated DTSTART as "compatible" does, so another side is lost.
+    if (toInstant(event.start, "compatible") !== start)
+        return { ok: false, problem: "time-rejected" };
+    const { timeZone } = event.start;
+    const param = tzidParam(timeZone);
+    const until = repeat.until === undefined ? null : lastInstant(repeat.until, timeZone);
+    const lines = [
+        `DTSTART;TZID=${param}:${wallStamp(event.start)}`,
+        `DURATION:PT${Math.round((end - start) / 1000)}S`,
+        rruleLine(repeat, until === null ? null : toUtcStamp(until)),
+    ];
+    return {
+        ok: true,
+        lines,
+        zone: vtimezoneLines(timeZone, start, horizon(repeat, start, until)),
+    };
+}
+
+/**
+ * The last moment of `date` in `timeZone`, for an inclusive UNTIL: the later
+ * pass of a repeated 23:59:59, or the last second before a gap that skips it.
+ */
+function lastInstant(date: ISODate, timeZone: TimeZone): Instant | null {
+    const last = { date, time: LAST_SECOND, timeZone };
+    return toInstant(last, wallTimeExists(last) ? "later" : "earlier");
+}
+
+/** `20261224T090000`: the wall time with no zone. */
+function wallStamp({ date, time }: ZonedDateTime): string {
+    return `${compact(date)}T${`${time}:00`.slice(0, 8).replaceAll(":", "")}`;
+}
+
+/** An offset zone such as `+05:30` holds a colon, which a parameter value must quote. */
+function tzidParam(timeZone: string): string {
+    return /[:;,]/.test(timeZone) ? `"${timeZone}"` : timeZone;
 }
 
 /** RFC 5545 TEXT escaping: backslash, semicolon, comma, and newlines as `\n`. */

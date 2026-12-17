@@ -29,6 +29,20 @@ const EVENTS: Record<string, CalendarEvent> = {
         start: { date: d("2026-10-25"), time: t("01:00"), timeZone: warsaw },
         end: { date: d("2026-10-25"), time: t("04:00"), timeZone: warsaw },
     },
+    "weekly-warsaw": {
+        ...winterMarket,
+        title: "Team call (keeps 09:00 Warsaw time all year)",
+        start: { date: d("2026-12-22"), time: t("09:00"), timeZone: warsaw },
+        end: { date: d("2026-12-22"), time: t("09:30"), timeZone: warsaw },
+        repeat: { frequency: "weekly", weekdays: [2, 4], until: d("2027-12-31") },
+    },
+    "yearly-all-day": {
+        allDay: true,
+        title: "Leap day birthday",
+        start: d("2028-02-29"),
+        end: d("2028-02-29"),
+        repeat: { frequency: "yearly", count: 5 },
+    },
     "polish-and-japanese-text": {
         title: "Spotkanie zespołu / チーム会議",
         description:
