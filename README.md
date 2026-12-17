@@ -134,9 +134,9 @@ Versions follow [Semantic Versioning](https://semver.org). `npm run release`
 shows the next version and its changelog entry. It works them out from the
 commits since the last `v*` tag. `feat` bumps the minor version, `fix` and
 `perf` the patch, and a breaking change the major (the minor before 1.0.0).
-`npm run release -- --write` updates `package.json` and `CHANGELOG.md`. Then
-commit and tag as it prints. Push the commit, then push the tag
-(`git push origin vX.Y.Z`). The release workflow runs `npm run ci` with
-Chromium and WebKit, then stages the tagged version on npm. Approve it
-on npmjs.com (Staged Packages, then Approve, with 2FA) to make it live. The repo
-keeps no npm token: npm trusts the workflow (decision 0008).
+`npm run release -- --write` updates `package.json` and `CHANGELOG.md`.
+Commit them in a PR. When that PR merges, the release workflow runs
+`npm run ci` with Chromium and WebKit and stages the new version on npm.
+Then it makes the tag and the GitHub release. Approve the version on npmjs.com
+(Staged Packages, then Approve, with 2FA) to make it live. The repo keeps
+no npm token: npm trusts the workflow (decision 0008).
