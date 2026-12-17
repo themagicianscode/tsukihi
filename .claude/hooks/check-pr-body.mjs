@@ -35,8 +35,12 @@ const PR_CREATE = [
     /\bgh\s+api\b.*?\brepos\/[^/\s]+\/[^/\s]+\/pulls(?=["'\s]|$).*?\s(?:-[fF]|--field|--raw-field)[=\s]/,
 ];
 
+// gh takes flags such as --repo o/r before the subcommand. Drop them so the patterns see "gh pr" or "gh api".
+const GH_FLAGS = /\bgh(?:\s+--?[\w-]+(?:=\S*|\s+(?!-|pr\b|api\b)\S+)?)+\s+(?=(?:pr|api)\b)/g;
+
 /** Where the PR body comes from: none (not a PR write, or an edit with no body), missing (a create with no body), inline, or a file path. */
-function bodySource(command) {
+function bodySource(raw) {
+    const command = raw.replace(GH_FLAGS, "gh ");
     if (!PR_WRITE.some((pattern) => pattern.test(command))) return { kind: "none" };
     // An unchecked body anywhere in the command wins over a checked file.
     if (INLINE_BODY.some((pattern) => pattern.test(command))) return { kind: "inline" };
@@ -123,6 +127,9 @@ if (process.argv[2] === "--self-test") {
         ["gh pr edit 41 \\\n  --body 'x'", "inline"],
         ['gh pr edit 41 --title "dates & times" --body "x"', "inline"],
         ["gh pr edit 41 --title 'a; b' --body-file a.md", "file:a.md"],
+        ["gh --repo o/r pr edit 41 --body x", "inline"],
+        ["gh -R o/r pr create --fill", "missing"],
+        ["gh --repo=o/r pr edit 41 --body-file a.md", "file:a.md"],
         ["gh pr edit 40 --body-file a.md && gh pr edit 41 --body-file b.md", "file:a.md,file:b.md"],
         ["gh pr edit 40 --body-file a.md; gh pr edit 41 --body x", "file:a.md,inline"],
     ];
