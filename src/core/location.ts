@@ -19,6 +19,7 @@ export interface Coordinates {
 /** The location's coordinates if both are present and in range, else `null`. */
 export function coordinatesOf(location: Location): Coordinates | null {
     const { lat, lon } = location;
+    // Stryker disable next-line ConditionalExpression,LogicalOperator: Number.isFinite also refuses undefined. This line only narrows the type.
     if (lat === undefined || lon === undefined) return null;
     if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
     if (lat < -90 || lat > 90 || lon < -180 || lon > 180) return null;

@@ -61,6 +61,7 @@ export function toDayNumber(date: ISODate): number {
 /** The date for a day number, or `null` outside years 0001 to 9999. */
 export function fromDayNumber(dayNumber: number): ISODate | null {
     // A safe bound well past year 9999 either way, so `add` never throws.
+    // Stryker disable next-line EqualityOperator: 3,000,000 days from 1970 go past years 0001 to 9999, so the result is null both ways.
     if (!Number.isInteger(dayNumber) || Math.abs(dayNumber) > 3_000_000) return null;
     return fromPlain(epoch().add({ days: dayNumber }));
 }
@@ -75,6 +76,7 @@ export function addDays(date: ISODate, days: number): ISODate | null {
  * 2026-01-31 plus one month is 2026-02-28. `null` if out of range.
  */
 export function addMonths(date: ISODate, months: number): ISODate | null {
+    // Stryker disable next-line EqualityOperator: 120,000 months from any valid date go past year 9999, so the result is null both ways.
     if (!Number.isInteger(months) || Math.abs(months) > 120_000) return null;
     return fromPlain(Temporal.PlainDate.from(date).add({ months }));
 }

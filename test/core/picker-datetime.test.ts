@@ -43,6 +43,13 @@ describe("picker: date-time mode", () => {
         expect(state.view).toBeNull();
     });
 
+    it("keeps the same state when the time doesn't change, or when closed", () => {
+        const picked = run(dateTimePicker(warsaw, false), [OPEN, time("18:30")]);
+        expect(run(picked, [time("18:30")])).toBe(picked);
+        const closed = dateTimePicker(warsaw, false);
+        expect(run(closed, [time("18:30")])).toBe(closed);
+    });
+
     it("names what is missing when DONE comes too early", () => {
         const opened = run(dateTimePicker(warsaw, false), [OPEN, DONE]);
         expect(view(opened).problem).toBe("no-day");

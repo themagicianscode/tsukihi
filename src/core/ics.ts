@@ -82,7 +82,7 @@ export function toICS(event: CalendarEvent, options: IcsOptions): IcsResult {
     const lines: string[] = [
         "BEGIN:VCALENDAR",
         "VERSION:2.0",
-        `PRODID:${escapeText(options.productId ?? "-//koyomi//koyomi//EN")}`,
+        `PRODID:${escapeText(cleanText(options.productId ?? "-//koyomi//koyomi//EN"))}`,
         "CALSCALE:GREGORIAN",
         "METHOD:PUBLISH",
         ...timing.zone,
@@ -226,7 +226,6 @@ function cleanText(s: string): string {
 
 /** Folds a content line at 75 octets without splitting a UTF-8 character (RFC 5545 section 3.1). */
 function foldLine(line: string): string {
-    if (utf8Length(line) <= MAX_LINE_OCTETS) return line;
     const out: string[] = [];
     let current = "";
     let octets = 0;
@@ -268,6 +267,7 @@ function utf8Length(s: string): number {
 }
 
 function utf8Bytes(codePoint: number): number {
+    // Stryker disable next-line EqualityOperator: U+0080 is a control character, which cleanText removes from every text line.
     if (codePoint < 0x80) return 1;
     if (codePoint < 0x800) return 2;
     if (codePoint < 0x10000) return 3;

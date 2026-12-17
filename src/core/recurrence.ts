@@ -37,6 +37,7 @@ export function recurrenceOk(repeat: Recurrence, start: ISODate): boolean {
     const { interval = 1, count, until, weekdays } = repeat;
     if (!wholeIn(interval, 1, 999)) return false;
     if (count !== undefined && (until !== undefined || !wholeIn(count, 1, 9999))) return false;
+    // Stryker disable next-line ConditionalExpression: an undefined until compares as "after". This narrows the type.
     if (until !== undefined && compareDates(until, start) < 0) return false;
     if (weekdays === undefined) return true;
     return repeat.frequency === "weekly" && weekdays.includes(weekday(start));

@@ -140,6 +140,8 @@ describe("arithmetic", () => {
         expect(addMonths(d("2024-01-31"), 1)).toBe("2024-02-29");
         expect(addMonths(d("2026-03-15"), -3)).toBe("2025-12-15");
         expect(addMonths(d("2026-03-15"), 24)).toBe("2028-03-15");
+        expect(addMonths(d("2026-03-15"), 1e9)).toBeNull();
+        expect(addDays(d("2026-03-15"), 1e12)).toBeNull();
     });
 
     it("daysBetween undoes addDays", () => {

@@ -7,6 +7,7 @@ import {
     type Recurrence,
 } from "../../src/core/index.ts";
 import { horizon } from "../../src/core/recurrence.ts";
+import { vtimezoneLines } from "../../src/core/vtimezone.ts";
 import { d, NOW, t, tz, unfold, winterMarket } from "./helpers.ts";
 
 // winterMarket starts on Thursday 24 December 2026 at 18:00 in Warsaw.
@@ -158,6 +159,18 @@ describe("repeating events", () => {
         expect(run(event(skipped), "later").ok).toBe(true);
     });
 
+    it("writes seconds of the start, and checks an all-day UNTIL against the start day", () => {
+        const start = { ...winterMarket.start, time: t("09:00:30") };
+        const all = lines({ ...winterMarket, start, end: start, repeat: weekly });
+        expect(all).toContain("DTSTART;TZID=Europe/Warsaw:20261224T090030");
+        const day = d("2026-12-24");
+        const early = { frequency: "yearly", until: d("2026-12-23") } as const;
+        expect(run({ allDay: true, title: "Eve", start: day, end: day, repeat: early })).toEqual({
+            ok: false,
+            problem: "bad-repeat",
+        });
+    });
+
     it("quotes an offset zone in TZID", () => {
         const offset = tz("+05:30");
         const at = { date: d("2026-12-24"), time: t("09:00"), timeZone: offset };
@@ -239,7 +252,12 @@ describe("VTIMEZONE", () => {
         expect(block.filter((l) => l.startsWith("DTSTART")).length).toBeGreaterThan(2);
     });
 
-    it("writes offsets with seconds and negative offsets", () => {
+    it("lists a change that falls exactly at the end", () => {
+        const block = vtimezoneLines(tz("Europe/Warsaw"), NOW, Date.UTC(2027, 2, 28, 1));
+        expect(block).toContain("DTSTART:20270328T020000");
+    });
+
+    it("writes offsets with seconds, negative offsets and a zero offset", () => {
         // Monrovia kept UTC-00:44:30 until 1972.
         const monrovia = {
             ...at("Africa/Monrovia", "1971-06-03"),
@@ -247,10 +265,17 @@ describe("VTIMEZONE", () => {
         };
         expect(zoneBlock(monrovia)).toContain("TZOFFSETFROM:-004430");
         expect(zoneBlock(at("America/New_York"))).toContain("TZOFFSETFROM:-0500");
+        expect(zoneBlock(at("UTC"))).toContain("TZOFFSETTO:+0000");
     });
 });
 
 describe("horizon", () => {
+    it("reaches a year past UNTIL", () => {
+        const until = Date.UTC(2027, 0, 1);
+        const end = horizon({ frequency: "weekly", until: d("2027-01-01") }, 0, until);
+        expect(end).toBe(until + 366 * 86_400_000);
+    });
+
     it("reaches past runs of months that lack the day", () => {
         // From 31 January 2009 every 17 months, the second time is 31 July 2017.
         const end = horizon(

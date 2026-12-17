@@ -39,17 +39,22 @@ export function firstFocus({ today, constraints }: FocusStart): ISODate {
 
 /** The first day from `start` in one direction that can be picked, within a year. */
 function freeDay(start: ISODate, step: 1 | -1, constraints: DateConstraints): ISODate | null {
-    let day: ISODate | null = start;
+    let day = start;
     // A year is enough: a picker with no free day in a year has bigger problems.
-    for (let i = 0; i < 366 && day !== null && clamp(day, constraints) === day; i += 1) {
+    for (let i = 0; i < 366 && clamp(day, constraints) === day; i += 1) {
         if (isSelectable(day, constraints)) return day;
-        day = addDays(day, step);
+        const next = addDays(day, step);
+        // Stryker disable next-line ConditionalExpression: a null day passes clamp and isSelectable, so freeDay gives null either way.
+        if (next === null) return null;
+        day = next;
     }
     return null;
 }
 
 function clamp(day: ISODate, { min, max }: DateConstraints): ISODate {
+    // Stryker disable next-line ConditionalExpression,EqualityOperator: an undefined min compares as "after", and day === min returns the same day.
     if (min !== undefined && compareDates(day, min) < 0) return min;
+    // Stryker disable next-line ConditionalExpression,EqualityOperator: as for min, with "before" in place of "after".
     if (max !== undefined && compareDates(day, max) > 0) return max;
     return day;
 }

@@ -6,7 +6,8 @@ import { gzipSync } from "node:zlib";
 import { fileURLToPath } from "node:url";
 
 /**
- * Budgets in bytes, gzipped, of the unminified tsc output (JSDoc included).
+ * Budgets in bytes, gzipped, of the unminified tsc output (JSDoc included,
+ * Stryker markers left out).
  * Raise them on purpose in a reviewed change, never silently.
  */
 const BUDGETS = {
@@ -35,7 +36,12 @@ for (const [part, budget] of Object.entries(BUDGETS)) {
     // Concatenate the part's modules, minus source map comments, and gzip them together.
     const source = [...jsFiles(join(dist, part))]
         .sort()
-        .map((f) => readFileSync(f, "utf8").replace(/\/\/# sourceMappingURL=.*$/m, ""))
+        .map((f) =>
+            readFileSync(f, "utf8")
+                .replace(/\/\/# sourceMappingURL=.*$/m, "")
+                // Stryker markers are notes for the mutation tool, which any bundler strips.
+                .replace(/^\s*\/\/ Stryker disable.*\n/gm, ""),
+        )
         .join("\n");
     const size = gzipSync(source, { level: 9 }).length;
     const ok = size <= budget;
