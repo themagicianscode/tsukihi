@@ -1,10 +1,24 @@
-# koyomi
+# tsukihi 月日
+
+Tsukihi (月日) means "moons and suns": the passing of days.
 
 A modular almanac for web interfaces: date, date range and date-time pickers with
 time zones, calendar (.ics) export and map links, with zero runtime dependencies.
 
 Status: v1. Browsers: Safari and iOS 27.3 or later, and current Chromium.
 Both ship built-in Temporal, which the core uses for time zones.
+
+## Install
+
+Version 0.0.1 holds the headless core only. The picker element comes in a later release.
+
+```sh
+npm install tsukihi
+```
+
+```js
+import { mapLinks, toICS } from "tsukihi/core";
+```
 
 ## Use
 
