@@ -148,16 +148,16 @@ function checkState(state: PickerState): void {
 
 /**
  * The committed value changes only on a typed value (SET_*), which it then
- * holds, and while open on CLEAR or on the step that closes.
+ * holds, on CLEAR (open or closed), and while open on the step that closes.
  */
 function checkStep(before: PickerState, event: PickerEvent, after: PickerState): void {
     const typed = typedValue(event);
     if (typed !== undefined) {
         if (after.committed !== before.committed) expect(after.committed).toEqual(typed);
-    } else if (before.view === null) {
-        expect(after.committed).toBe(before.committed);
     } else if (event.type === "CLEAR") {
         expect(after.committed).toBeNull();
+    } else if (before.view === null) {
+        expect(after.committed).toBe(before.committed);
     } else if (event.type === "CANCEL" || after.view !== null) {
         expect(after.committed).toBe(before.committed);
     }

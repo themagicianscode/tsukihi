@@ -104,7 +104,8 @@ export function nextPicker(
     config: PickerConfig,
 ): PickerState {
     if (event.type === "MOVE") return moveFocus(state, event.move, config.weekStart);
-    if (event.type === "CANCEL") return state.view === null ? state : { ...state, view: null };
+    const closing = closeOrClear(state, event);
+    if (closing !== null) return closing;
     if (event.type === "SET_DATE" && state.mode === "single")
         return setDate(state, event.day, config);
     if (event.type === "SET_RANGE" && state.mode === "range")
@@ -117,6 +118,17 @@ export function nextPicker(
         case "datetime":
             return nextDateTime(state, event, config);
     }
+}
+
+/**
+ * `CANCEL` in any state, and `CLEAR` while closed, or `null` for the other
+ * events. A closed `CLEAR` keeps everything but the value, such as a picked
+ * time zone.
+ */
+function closeOrClear(state: PickerState, event: PickerEvent): PickerState | null {
+    if (event.type === "CANCEL") return state.view === null ? state : { ...state, view: null };
+    if (event.type !== "CLEAR" || state.view !== null) return null;
+    return state.committed === null ? state : { ...state, committed: null };
 }
 
 /** The first day of the month the grid shows, or `null` while closed. */

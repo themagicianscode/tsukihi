@@ -268,19 +268,13 @@ export class KoyomiPicker extends HTMLElement {
     #apply(result: TypedResult, index: number): void {
         this.#fields.forEach((f) => showMessage(f, null));
         if (result.kind === "event") this.#dispatch(result.event);
-        else if (result.kind === "clear") this.#clear();
-        else if (result.kind === "message") {
+        else if (result.kind === "clear") {
+            // An emptied field is a user edit even when the value was already empty.
+            this.#dirty = true;
+            this.#dispatch({ type: "CLEAR" });
+        } else if (result.kind === "message") {
             const target = this.#fields[result.field] ?? this.#fields[index];
             if (target !== undefined) showMessage(target, result.text);
-        }
-    }
-
-    /** Empties the value: CLEAR while open, a fresh picker while closed. */
-    #clear(): void {
-        if (this.#state.view !== null) this.#dispatch({ type: "CLEAR" });
-        else {
-            this.#dirty = true;
-            this.#replace(stateOf(this.#settings, ""), false);
         }
     }
 
