@@ -135,4 +135,7 @@ shows the next version and its changelog entry. It works them out from the
 commits since the last `v*` tag. `feat` bumps the minor version, `fix` and
 `perf` the patch, and a breaking change the major (the minor before 1.0.0).
 `npm run release -- --write` updates `package.json` and `CHANGELOG.md`. Then
-commit and tag as it prints. Nothing is published to npm yet.
+commit and tag as it prints. Push the commit, then push the tag
+(`git push origin vX.Y.Z`). The release workflow runs `npm run ci` with
+Chromium and WebKit, then publishes the tagged version to npm. The repo
+keeps no npm token: npm trusts the workflow (decision 0008).
