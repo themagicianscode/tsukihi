@@ -22,12 +22,13 @@ export interface Recurrence {
 /** RFC 5545 weekday codes, Monday first, as `Weekday` numbers them. */
 export const RRULE_DAYS = ["MO", "TU", "WE", "TH", "FR", "SA", "SU"] as const;
 const DAY_MS = 86_400_000;
-// Longest time one step can take: a monthly 31st skips up to two months, a
-// yearly 29 February up to eight years (2096 to 2104).
+// Longest time from one occurrence to the next, per step of `interval`. A
+// monthly 31st can miss the day for up to 11 steps in a row, until the steps
+// come round to a long month. A yearly 29 February waits up to eight years.
 const STEP_DAYS: Readonly<Record<Frequency, number>> = {
     daily: 1,
     weekly: 7,
-    monthly: 62,
+    monthly: 12 * 31,
     yearly: 8 * 366,
 };
 
@@ -62,12 +63,7 @@ export function rruleLine(repeat: Recurrence, until: string | null): string {
 export function horizon(repeat: Recurrence, start: number, until: number | null): number | null {
     if (until !== null) return until + 366 * DAY_MS;
     if (repeat.count === undefined) return null;
-    const interval = repeat.interval ?? 1;
-    // A monthly step of whole years can land on February only, like a yearly one.
-    const yearly = repeat.frequency === "monthly" && interval % 12 === 0;
-    const stepDays = yearly
-        ? STEP_DAYS.yearly * (interval / 12)
-        : STEP_DAYS[repeat.frequency] * interval;
+    const stepDays = STEP_DAYS[repeat.frequency] * (repeat.interval ?? 1);
     return start + (repeat.count * stepDays + 366) * DAY_MS;
 }
 

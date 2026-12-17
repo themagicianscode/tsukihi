@@ -4,11 +4,12 @@ import { coordinatesOf, locationText, type Location } from "./location.ts";
 import { horizon, recurrenceOk, rruleLine, type Recurrence } from "./recurrence.ts";
 import { vtimezoneLines } from "./vtimezone.ts";
 import {
-    fromInstant,
     toInstant,
     toUtcStamp,
+    wallTimeExists,
     type Disambiguation,
     type Instant,
+    type TimeZone,
     type ZonedDateTime,
 } from "./zone.ts";
 
@@ -158,8 +159,8 @@ function timedLines(event: TimedEvent, disambiguation: Disambiguation): Timing {
 /**
  * A repeating timed event in its start zone. DTSTART keeps the wall time as
  * given, even in a daylight saving gap: every later week it exists, and RFC
- * 5545 tells the reader how to place it on the gap day. An end in another
- * zone is moved into the start zone, so one VTIMEZONE serves both.
+ * 5545 tells the reader how to place it on the gap day. The length goes out
+ * as an exact DURATION, so an end in another zone or a repeated hour keeps it.
  */
 function zonedLines(
     event: TimedEvent,
@@ -168,15 +169,10 @@ function zonedLines(
 ): Timing {
     const { timeZone } = event.start;
     const param = tzidParam(timeZone);
-    const endWall = event.end.timeZone === timeZone ? event.end : fromInstant(end, timeZone);
-    // UNTIL is inclusive: the last second of the day, at its later pass if it repeats.
-    const until =
-        repeat.until === undefined
-            ? null
-            : toInstant({ date: repeat.until, time: LAST_SECOND, timeZone }, "later");
+    const until = repeat.until === undefined ? null : lastInstant(repeat.until, timeZone);
     const lines = [
         `DTSTART;TZID=${param}:${wallStamp(event.start)}`,
-        `DTEND;TZID=${param}:${wallStamp(endWall)}`,
+        `DURATION:PT${Math.round((end - start) / 1000)}S`,
         rruleLine(repeat, until === null ? null : toUtcStamp(until)),
     ];
     return {
@@ -184,6 +180,15 @@ function zonedLines(
         lines,
         zone: vtimezoneLines(timeZone, start, horizon(repeat, start, until)),
     };
+}
+
+/**
+ * The last moment of `date` in `timeZone`, for an inclusive UNTIL: the later
+ * pass of a repeated 23:59:59, or the last second before a gap that skips it.
+ */
+function lastInstant(date: ISODate, timeZone: TimeZone): Instant | null {
+    const last = { date, time: LAST_SECOND, timeZone };
+    return toInstant(last, wallTimeExists(last) ? "later" : "earlier");
 }
 
 /** `20261224T090000`: the wall time with no zone. */

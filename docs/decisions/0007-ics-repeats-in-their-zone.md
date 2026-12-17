@@ -18,4 +18,7 @@ The core builds the VTIMEZONE from the browser's zone data (Temporal):
 - Otherwise each change is listed, up to 200 years ahead.
 - A zone with no changes gets one fixed observance.
 
+The length goes out as an exact `DURATION`, not `DTEND`. An end in
+another zone or in a repeated hour then keeps its length.
+
 All-day events repeat by date and need no zone.

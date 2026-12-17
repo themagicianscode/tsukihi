@@ -45,13 +45,18 @@ function changesAround(
         later.push(changeAt(next));
         next = next.getTimeZoneTransition("next");
     }
-    const previous = probe.getTimeZoneTransition("previous");
-    if (later.length === 0 || previous === null) {
-        const offset = seconds(start.offsetNanoseconds);
+    const offset = seconds(start.offsetNanoseconds);
+    if (later.length === 0) {
         const local = new Temporal.PlainDateTime(1970, 1, 1);
         return { changes: [{ local, from: offset, to: offset }], ongoing: false };
     }
-    return { changes: [changeAt(previous), ...later], ongoing: next !== null };
+    // Before the zone's first known change, its first offset holds from the start on.
+    const previous = probe.getTimeZoneTransition("previous");
+    const first =
+        previous === null
+            ? { local: start.toPlainDateTime(), from: offset, to: offset }
+            : changeAt(previous);
+    return { changes: [first, ...later], ongoing: next !== null };
 }
 
 function changeAt(transition: Temporal.ZonedDateTime): Change {

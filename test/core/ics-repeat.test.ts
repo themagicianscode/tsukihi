@@ -32,7 +32,8 @@ describe("repeating events", () => {
     it("writes a repeating timed event in its zone, with an RRULE", () => {
         const all = lines({ ...winterMarket, repeat: { ...weekly, interval: 2, count: 5 } });
         expect(all).toContain("DTSTART;TZID=Europe/Warsaw:20261224T180000");
-        expect(all).toContain("DTEND;TZID=Europe/Warsaw:20261224T210000");
+        expect(all).toContain("DURATION:PT10800S");
+        expect(all.some((l) => l.startsWith("DTEND"))).toBe(false);
         expect(all).toContain("RRULE:FREQ=WEEKLY;INTERVAL=2;COUNT=5");
         expect(all.indexOf("END:VTIMEZONE")).toBeLessThan(all.indexOf("BEGIN:VEVENT"));
     });
@@ -67,11 +68,15 @@ describe("repeating events", () => {
         expect(all.some((l) => l.includes("TZID"))).toBe(false);
     });
 
-    it("moves the end into the start zone", () => {
-        const end = { date: d("2026-12-25"), time: t("02:00"), timeZone: tz("Asia/Tokyo") };
-        const all = lines({ ...winterMarket, end, repeat: weekly });
-        // 02:00 in Tokyo (UTC+9) is 18:00 in Warsaw (UTC+1).
-        expect(all).toContain("DTEND;TZID=Europe/Warsaw:20261224T180000");
+    it("keeps the exact length when the end is in another zone or a repeated hour", () => {
+        const end = { date: d("2026-12-25"), time: t("03:00"), timeZone: tz("Asia/Tokyo") };
+        // 03:00 in Tokyo (UTC+9) is 19:00 in Warsaw (UTC+1): one hour after the start.
+        expect(lines({ ...winterMarket, end, repeat: weekly })).toContain("DURATION:PT3600S");
+        // 01:30 Warsaw summer time to 01:30 UTC: two hours, though 03:30 Warsaw wall time repeats.
+        const start = { date: d("2027-10-31"), time: t("01:30"), timeZone: warsaw };
+        const utcEnd = { ...start, timeZone: tz("UTC") };
+        const event = { ...winterMarket, start, end: utcEnd, repeat: weekly };
+        expect(lines(event)).toContain("DURATION:PT7200S");
     });
 
     it("refuses a malformed repeat", () => {
@@ -115,6 +120,18 @@ describe("repeating events", () => {
         if (!result.ok) throw new Error(result.problem);
         // 23:59:59 at UTC-4, the later pass, not UTC-3.
         expect(unfold(result.ics)).toContain("RRULE:FREQ=DAILY;UNTIL=20270404T035959Z");
+    });
+
+    it("ends UNTIL before a gap that skips the last second of the day", () => {
+        // Apia skipped 30 December 2011 entirely: the last second before is 29 December at UTC-10.
+        const apia = tz("Pacific/Apia");
+        const event: CalendarEvent = {
+            title: "Daily",
+            start: { date: d("2011-12-29"), time: t("09:00"), timeZone: apia },
+            end: { date: d("2011-12-29"), time: t("09:30"), timeZone: apia },
+            repeat: { frequency: "daily", until: d("2011-12-30") },
+        };
+        expect(lines(event)).toContain("RRULE:FREQ=DAILY;UNTIL=20111230T095959Z");
     });
 
     it("keeps a start in a daylight saving gap as given", () => {
@@ -195,6 +212,16 @@ describe("VTIMEZONE", () => {
         expect(block).toContain("DTSTART:19961027T030000");
     });
 
+    it("covers changes after a start before the zone's first known change", () => {
+        const old = {
+            ...at("Europe/Warsaw", "1870-06-02"),
+            repeat: { frequency: "yearly", count: 50 } as const,
+        };
+        const block = zoneBlock(old);
+        expect(block).toContain("DTSTART:18700602T090000");
+        expect(block.filter((l) => l.startsWith("DTSTART")).length).toBeGreaterThan(2);
+    });
+
     it("writes offsets with seconds and negative offsets", () => {
         // Monrovia kept UTC-00:44:30 until 1972.
         const monrovia = {
@@ -207,6 +234,16 @@ describe("VTIMEZONE", () => {
 });
 
 describe("horizon", () => {
+    it("reaches past runs of months that lack the day", () => {
+        // From 31 January 2009 every 17 months, the second time is 31 July 2017.
+        const end = horizon(
+            { frequency: "monthly", interval: 17, count: 2 },
+            Date.UTC(2009, 0, 31),
+            null,
+        );
+        expect(end).toBeGreaterThan(Date.UTC(2017, 6, 31));
+    });
+
     it("reaches past the last time when monthly steps of whole years hit 29 February", () => {
         // From 29 February 2028, every 12 months, 10 times: the 10th is in 2064 at the latest.
         const end = horizon({ frequency: "monthly", interval: 12, count: 10 }, 0, null);
