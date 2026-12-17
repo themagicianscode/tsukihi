@@ -18,8 +18,15 @@ const PR_WRITE = [
 const BODY_FILE = [
     /--body-file[=\s]+(["']?)([^\s"']+)\1/,
     /(?:-F|--field)[=\s]+(["']?)body=@([^\s"']+)\1/,
+    // gh pr takes -F as the short form of --body-file. gh api takes -F for a field.
+    /\bgh\s+pr\s+(?:create|edit)\b[^\n;&|]*?\s-F[=\s]+(["']?)([^\s"'=]+)\1(?=\s|$)/,
 ];
-const INLINE_BODY = [/(?:^|\s)(?:--body|-b)[=\s]/, /(?:-[fF]|--field|--raw-field)[=\s]+["']?body=/];
+// gh api --input sends a whole JSON request, which the check can't read as a body.
+const INLINE_BODY = [
+    /(?:^|\s)(?:--body|-b)[=\s]/,
+    /(?:-[fF]|--field|--raw-field)[=\s]+["']?body=/,
+    /(?:^|\s)--input[=\s]/,
+];
 // A new PR always gets a body, also from --fill or an empty default, so it must name a body file.
 // gh api sends fields as a POST, so pulls with a field and no number creates one.
 const PR_CREATE = [
@@ -73,6 +80,10 @@ if (process.argv[2] === "--self-test") {
         ["gh pr create --title x --fill-verbose", "missing"],
         ["gh api repos/o/r/pulls -f title=x -f head=b -f base=main", "missing"],
         ["gh api repos/o/r/pulls --jq '.[].number'", "none"],
+        ["gh pr edit 41 -F bad-body.md", "file:bad-body.md"],
+        ["gh pr create -t x -F /tmp/b.md", "file:/tmp/b.md"],
+        ["gh api -X PATCH repos/o/r/pulls/41 --input payload.json", "inline"],
+        ["gh api -X POST repos/o/r/pulls --input payload.json", "inline"],
     ];
     const label = (s) => (s.kind === "file" ? `file:${s.path}` : s.kind);
     selfTest("check-pr-body", cases, (command) => label(bodySource(command)));
