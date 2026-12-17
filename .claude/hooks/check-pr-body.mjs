@@ -47,9 +47,17 @@ function bodySource(command) {
         : { kind: "none" };
 }
 
-/** The reason to refuse `command`, or null when its PR body passes. */
-function problem(command, cwd) {
-    const source = bodySource(command);
+// Each command in a chain can write a different PR, so each one is checked on its own.
+// A quoted separator also splits, which can only refuse more, never less.
+const SEPARATOR = /\n|&&|\|\||[;|&]/;
+
+/** The sources of every PR body in `command`, one per command in the chain. */
+function bodySources(command) {
+    return command.split(SEPARATOR).map(bodySource);
+}
+
+/** The reason to refuse one body source, or null when it passes. */
+function sourceProblem(source, cwd) {
     if (source.kind === "none") return null;
     if (source.kind === "inline" || source.kind === "missing")
         return "Write the PR body to a file first, then pass it with --body-file <file> or -F body=@<file>, so the body check can read it.";
@@ -59,6 +67,15 @@ function problem(command, cwd) {
         encoding: "utf8",
     });
     return run.status === 0 ? null : `${run.stdout}${run.stderr}`.trim();
+}
+
+/** The reason to refuse `command`, or null when every PR body in it passes. */
+function problem(command, cwd) {
+    for (const source of bodySources(command)) {
+        const reason = sourceProblem(source, cwd);
+        if (reason !== null) return reason;
+    }
+    return null;
 }
 
 if (process.argv[2] === "--self-test") {
@@ -84,9 +101,16 @@ if (process.argv[2] === "--self-test") {
         ["gh pr create -t x -F /tmp/b.md", "file:/tmp/b.md"],
         ["gh api -X PATCH repos/o/r/pulls/41 --input payload.json", "inline"],
         ["gh api -X POST repos/o/r/pulls --input payload.json", "inline"],
+        ["gh pr edit 40 --body-file a.md && gh pr edit 41 --body-file b.md", "file:a.md,file:b.md"],
+        ["gh pr edit 40 --body-file a.md; gh pr edit 41 --body x", "file:a.md,inline"],
     ];
     const label = (s) => (s.kind === "file" ? `file:${s.path}` : s.kind);
-    selfTest("check-pr-body", cases, (command) => label(bodySource(command)));
+    const labels = (command) =>
+        bodySources(command)
+            .filter((s) => s.kind !== "none")
+            .map(label)
+            .join(",") || "none";
+    selfTest("check-pr-body", cases, labels);
 }
 
 denyBash((command, input) => problem(command, String(input.cwd ?? root)));
