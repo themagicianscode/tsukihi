@@ -141,6 +141,23 @@ describe("repeating events", () => {
         expect(all).toContain("DTSTART;TZID=Europe/Warsaw:20270328T023000");
     });
 
+    it("refuses a start on a side of a gap or repeated hour that RFC 5545 can't keep", () => {
+        // Warsaw repeats 02:00 to 03:00 on 31 October 2027 and skips it on 28 March 2027.
+        const repeated = { date: d("2027-10-31"), time: t("02:30"), timeZone: warsaw };
+        const skipped = { date: d("2027-03-28"), time: t("02:30"), timeZone: warsaw };
+        const event = (start: typeof repeated) => ({
+            ...winterMarket,
+            start,
+            end: { ...start, time: t("04:00") },
+            repeat: weekly,
+        });
+        const rejected = { ok: false, problem: "time-rejected" };
+        expect(run(event(repeated), "later")).toEqual(rejected);
+        expect(run(event(skipped), "earlier")).toEqual(rejected);
+        expect(run(event(repeated), "earlier").ok).toBe(true);
+        expect(run(event(skipped), "later").ok).toBe(true);
+    });
+
     it("quotes an offset zone in TZID", () => {
         const offset = tz("+05:30");
         const at = { date: d("2026-12-24"), time: t("09:00"), timeZone: offset };

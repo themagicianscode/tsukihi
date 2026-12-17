@@ -159,7 +159,9 @@ function timedLines(event: TimedEvent, disambiguation: Disambiguation): Timing {
 /**
  * A repeating timed event in its start zone. DTSTART keeps the wall time as
  * given, even in a daylight saving gap: every later week it exists, and RFC
- * 5545 tells the reader how to place it on the gap day. The length goes out
+ * 5545 tells the reader how to place it on the gap day. That rule matches
+ * "compatible" only, so a start on the other side of a gap or a repeated
+ * hour is refused. The length goes out
  * as an exact DURATION, so an end in another zone or a repeated hour keeps it.
  */
 function zonedLines(
@@ -167,6 +169,9 @@ function zonedLines(
     repeat: Recurrence,
     [start, end]: readonly [Instant, Instant],
 ): Timing {
+    // RFC 5545 reads a skipped or repeated DTSTART as "compatible" does, so another side is lost.
+    if (toInstant(event.start, "compatible") !== start)
+        return { ok: false, problem: "time-rejected" };
     const { timeZone } = event.start;
     const param = tzidParam(timeZone);
     const until = repeat.until === undefined ? null : lastInstant(repeat.until, timeZone);

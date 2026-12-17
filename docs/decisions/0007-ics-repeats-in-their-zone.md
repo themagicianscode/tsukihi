@@ -21,4 +21,10 @@ The core builds the VTIMEZONE from the browser's zone data (Temporal):
 The length goes out as an exact `DURATION`, not `DTEND`. An end in
 another zone or in a repeated hour then keeps its length.
 
+`DTSTART` keeps the wall time as given. RFC 5545 reads a skipped wall
+time with the offset before the gap, and a repeated one at its first pass.
+That is the `compatible` choice. A start that the caller resolved to the
+other side can't be written, so `toICS` gives `time-rejected` and doesn't
+move the event.
+
 All-day events repeat by date and need no zone.
