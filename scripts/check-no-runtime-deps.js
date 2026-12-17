@@ -1,5 +1,5 @@
 // Fails when package.json lists any runtime dependency, or a dev dependency
-// without an exact version. Koyomi promises zero runtime dependencies, and
+// without an exact version. Tsukihi promises zero runtime dependencies, and
 // exact dev versions keep every checkout on the same tools.
 import { readFileSync } from "node:fs";
 

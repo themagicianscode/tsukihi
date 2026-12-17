@@ -12,7 +12,7 @@ import {
 
 // Edge cases that reviews found: rebuilds, detached elements, refused picks.
 
-describe("koyomi-picker: edge cases from review", () => {
+describe("tsukihi-picker: edge cases from review", () => {
     it("keeps the panel open when Done is pressed with a time that doesn't parse", async () => {
         const picker = mountWarsaw();
         await open(picker);
@@ -40,7 +40,7 @@ describe("koyomi-picker: edge cases from review", () => {
     });
 
     it("reads the mode attribute for a value set before connecting", async () => {
-        const picker = document.createElement("koyomi-picker");
+        const picker = document.createElement("tsukihi-picker");
         picker.setAttribute("mode", "range");
         picker.value = "2031-03-10/2031-03-12";
         document.body.append(picker);

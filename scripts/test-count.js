@@ -14,7 +14,7 @@ const vitest = fileURLToPath(new URL("../node_modules/vitest/vitest.mjs", import
 
 // Count passing cases from a real run: `vitest list` reports an it.each table
 // once, so rows could be deleted unnoticed. Skipped and todo tests don't count.
-const scratch = mkdtempSync(join(tmpdir(), "koyomi-test-count-"));
+const scratch = mkdtempSync(join(tmpdir(), "tsukihi-test-count-"));
 const report = join(scratch, "report.json");
 const run = spawnSync(
     process.execPath,

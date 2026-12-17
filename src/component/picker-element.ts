@@ -21,19 +21,19 @@ import { typedContextOf, typedFor, type TypedResult } from "./typed-input.ts";
 import { valueText } from "./value.ts";
 import type { ZoneSearch } from "./zone-search.ts";
 
-// <koyomi-picker>: the reducer from the core, drawn with the Paper parts.
+// <tsukihi-picker>: the reducer from the core, drawn with the Paper parts.
 // Every user action becomes a PickerEvent. nextPicker returns the new state,
 // and sync() makes the fields, the panel and the form value match it.
 
 let ids = 0;
 
-export class KoyomiPicker extends HTMLElement {
+export class TsukihiPicker extends HTMLElement {
     static readonly formAssociated = true;
     static readonly observedAttributes: readonly string[] = ATTRIBUTES;
 
     readonly #internals = this.attachInternals();
     readonly #root = this.attachShadow({ mode: "open", delegatesFocus: true });
-    readonly #id = `koyomi-${(ids += 1)}`;
+    readonly #id = `tsukihi-${(ids += 1)}`;
     readonly #panel = el("div", { class: "panel", popover: "auto", role: "dialog" });
     #settings: Settings = readSettings(this);
     #state: PickerState = stateOf(this.#settings, "");

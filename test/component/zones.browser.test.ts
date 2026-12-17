@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { userEvent } from "vitest/browser";
-import type { KoyomiPicker } from "../../src/component/index.ts";
+import type { TsukihiPicker } from "../../src/component/index.ts";
 import { mount, open, panelOpen, part } from "./browser.ts";
 
 // The opt-in zone selector: the globe opens a searchable list of zones.
 
-const mountZones = (): KoyomiPicker =>
+const mountZones = (): TsukihiPicker =>
     mount({
         mode: "datetime",
         value: "2031-03-10T09:00[Europe/Warsaw]",
@@ -14,16 +14,16 @@ const mountZones = (): KoyomiPicker =>
         locale: "en-GB",
     });
 
-const active = (picker: KoyomiPicker) => picker.shadowRoot?.activeElement ?? null;
-const search = (picker: KoyomiPicker) => part(picker, ".zones input", HTMLInputElement);
+const active = (picker: TsukihiPicker) => picker.shadowRoot?.activeElement ?? null;
+const search = (picker: TsukihiPicker) => part(picker, ".zones input", HTMLInputElement);
 
-async function openZones(picker: KoyomiPicker): Promise<void> {
+async function openZones(picker: TsukihiPicker): Promise<void> {
     await open(picker);
     await userEvent.click(part(picker, "[data-panel='zones']", HTMLButtonElement));
     expect(active(picker)).toBe(search(picker));
 }
 
-describe("koyomi-picker: zone selector", () => {
+describe("tsukihi-picker: zone selector", () => {
     it("shows no globe button unless the zone-selector attribute is set", async () => {
         const picker = mount({ mode: "datetime", "time-zone": "Europe/Warsaw", locale: "en-GB" });
         await open(picker);

@@ -22,7 +22,7 @@ describe("toICS", () => {
         expect(unfold(ics(market))).toEqual([
             "BEGIN:VCALENDAR",
             "VERSION:2.0",
-            "PRODID:-//koyomi//koyomi//EN",
+            "PRODID:-//tsukihi//tsukihi//EN",
             "CALSCALE:GREGORIAN",
             "METHOD:PUBLISH",
             "BEGIN:VEVENT",
@@ -112,7 +112,7 @@ describe("toICS", () => {
         const { uid: _uid, ...rest } = market;
         const uidOf = (e: CalendarEvent): string | undefined =>
             unfold(ics(e)).find((l) => l.startsWith("UID:"));
-        expect(uidOf(rest)).toMatch(/^UID:[0-9a-f]{16}@koyomi$/);
+        expect(uidOf(rest)).toMatch(/^UID:[0-9a-f]{16}@tsukihi$/);
         expect(uidOf(rest)).toBe(uidOf({ ...rest }));
         expect(uidOf(rest)).not.toBe(uidOf({ ...rest, title: "Spring market" }));
     });

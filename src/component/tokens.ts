@@ -2,59 +2,59 @@
 // change the token in Paper, re-export it, then run `npm run tokens`.
 
 /**
- * Koyomi's design tokens as custom properties on the component's host, with the
- * dark theme under prefers-color-scheme. Pages override any `--koyomi-*` property.
+ * Tsukihi's design tokens as custom properties on the component's host, with the
+ * dark theme under prefers-color-scheme. Pages override any `--tsukihi-*` property.
  */
 export const tokensCss: string = `:host {
-    --koyomi-color-surface: oklch(100% 0 0);
-    --koyomi-color-ink: oklch(19% 0 0);
-    --koyomi-color-muted: oklch(53% 0 0);
-    --koyomi-color-hairline: oklch(92% 0 0);
-    --koyomi-color-subtle: oklch(97% 0 0);
-    --koyomi-color-accent: oklch(86% 0.175 88);
-    --koyomi-color-accent-soft: oklch(96% 0.070 92);
-    --koyomi-color-danger: oklch(58% 0.210 29);
-    --koyomi-color-scrim: oklch(19% 0 0 / 40%);
-    --koyomi-color-on-accent: oklch(19% 0 0);
-    --koyomi-text-label: 12px;
-    --koyomi-text-small: 14px;
-    --koyomi-text-body: 16px;
-    --koyomi-text-time: 20px;
-    --koyomi-text-title: 28px;
-    --koyomi-font-weight-regular: 400;
-    --koyomi-font-weight-medium: 500;
-    --koyomi-font-weight-semibold: 600;
-    --koyomi-font-weight-bold: 700;
-    --koyomi-tracking-tight: -0.02em;
-    --koyomi-tracking-label: 0.08em;
-    --koyomi-leading-label: 16px;
-    --koyomi-leading-body: 24px;
-    --koyomi-leading-title: 32px;
-    --koyomi-opacity-disabled: 40%;
-    --koyomi-spacing-1: 4px;
-    --koyomi-spacing-2: 8px;
-    --koyomi-spacing-3: 12px;
-    --koyomi-spacing-4: 16px;
-    --koyomi-spacing-6: 24px;
-    --koyomi-spacing-8: 32px;
-    --koyomi-spacing-cell: 44px;
-    --koyomi-radius-cell: 20px;
-    --koyomi-radius-popover: 48px;
-    --koyomi-radius-sheet: 60px;
-    --koyomi-radius-control: 26px;
+    --tsukihi-color-surface: oklch(100% 0 0);
+    --tsukihi-color-ink: oklch(19% 0 0);
+    --tsukihi-color-muted: oklch(53% 0 0);
+    --tsukihi-color-hairline: oklch(92% 0 0);
+    --tsukihi-color-subtle: oklch(97% 0 0);
+    --tsukihi-color-accent: oklch(86% 0.175 88);
+    --tsukihi-color-accent-soft: oklch(96% 0.070 92);
+    --tsukihi-color-danger: oklch(58% 0.210 29);
+    --tsukihi-color-scrim: oklch(19% 0 0 / 40%);
+    --tsukihi-color-on-accent: oklch(19% 0 0);
+    --tsukihi-text-label: 12px;
+    --tsukihi-text-small: 14px;
+    --tsukihi-text-body: 16px;
+    --tsukihi-text-time: 20px;
+    --tsukihi-text-title: 28px;
+    --tsukihi-font-weight-regular: 400;
+    --tsukihi-font-weight-medium: 500;
+    --tsukihi-font-weight-semibold: 600;
+    --tsukihi-font-weight-bold: 700;
+    --tsukihi-tracking-tight: -0.02em;
+    --tsukihi-tracking-label: 0.08em;
+    --tsukihi-leading-label: 16px;
+    --tsukihi-leading-body: 24px;
+    --tsukihi-leading-title: 32px;
+    --tsukihi-opacity-disabled: 40%;
+    --tsukihi-spacing-1: 4px;
+    --tsukihi-spacing-2: 8px;
+    --tsukihi-spacing-3: 12px;
+    --tsukihi-spacing-4: 16px;
+    --tsukihi-spacing-6: 24px;
+    --tsukihi-spacing-8: 32px;
+    --tsukihi-spacing-cell: 44px;
+    --tsukihi-radius-cell: 20px;
+    --tsukihi-radius-popover: 48px;
+    --tsukihi-radius-sheet: 60px;
+    --tsukihi-radius-control: 26px;
 }
 
 @media (prefers-color-scheme: dark) {
     :host {
-        --koyomi-color-surface: oklch(17% 0 0);
-        --koyomi-color-ink: oklch(96% 0 0);
-        --koyomi-color-muted: oklch(72% 0 0);
-        --koyomi-color-hairline: oklch(32% 0 0);
-        --koyomi-color-subtle: oklch(24% 0 0);
-        --koyomi-color-accent: oklch(86% 0.175 88);
-        --koyomi-color-accent-soft: oklch(34% 0.070 88);
-        --koyomi-color-danger: oklch(70% 0.190 29);
-        --koyomi-color-scrim: oklch(0% 0 0 / 60%);
+        --tsukihi-color-surface: oklch(17% 0 0);
+        --tsukihi-color-ink: oklch(96% 0 0);
+        --tsukihi-color-muted: oklch(72% 0 0);
+        --tsukihi-color-hairline: oklch(32% 0 0);
+        --tsukihi-color-subtle: oklch(24% 0 0);
+        --tsukihi-color-accent: oklch(86% 0.175 88);
+        --tsukihi-color-accent-soft: oklch(34% 0.070 88);
+        --tsukihi-color-danger: oklch(70% 0.190 29);
+        --tsukihi-color-scrim: oklch(0% 0 0 / 60%);
     }
 }
 `;

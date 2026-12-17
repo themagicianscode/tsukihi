@@ -82,7 +82,7 @@ export function toICS(event: CalendarEvent, options: IcsOptions): IcsResult {
     const lines: string[] = [
         "BEGIN:VCALENDAR",
         "VERSION:2.0",
-        `PRODID:${escapeText(cleanText(options.productId ?? "-//koyomi//koyomi//EN"))}`,
+        `PRODID:${escapeText(cleanText(options.productId ?? "-//tsukihi//tsukihi//EN"))}`,
         "CALSCALE:GREGORIAN",
         "METHOD:PUBLISH",
         ...timing.zone,
@@ -277,7 +277,7 @@ function utf8Bytes(codePoint: number): number {
 /** A deterministic id from the event's content: FNV-1a over its JSON, twice with different seeds. */
 function derivedUid(event: CalendarEvent): string {
     const text = JSON.stringify([event.title, event.start, event.end, event.location ?? null]);
-    return `${fnv1a(text, 0x811c9dc5)}${fnv1a(text, 0x01000193)}@koyomi`;
+    return `${fnv1a(text, 0x811c9dc5)}${fnv1a(text, 0x01000193)}@tsukihi`;
 }
 
 function fnv1a(text: string, seed: number): string {

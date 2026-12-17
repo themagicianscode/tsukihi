@@ -1,9 +1,9 @@
 import { playwright } from "@vitest/browser-playwright";
 import { defineConfig } from "vitest/config";
 
-// Engines for the browser tests. Both by default; KOYOMI_BROWSERS=chromium
+// Engines for the browser tests. Both by default; TSUKIHI_BROWSERS=chromium
 // where WebKit isn't installed (some containers ship only Chromium).
-const engines = (process.env["KOYOMI_BROWSERS"] ?? "chromium,webkit")
+const engines = (process.env["TSUKIHI_BROWSERS"] ?? "chromium,webkit")
     .split(",")
     .map((name) => name.trim())
     .filter((name): name is "chromium" | "webkit" => name === "chromium" || name === "webkit");

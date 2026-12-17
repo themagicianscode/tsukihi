@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Koyomi demo</title>
+    <title>Tsukihi demo</title>
     <style>
         body { font-family: system-ui, sans-serif; margin: 32px; max-width: 760px; line-height: 1.5; }
         section { margin-block: 40px; }
@@ -12,31 +12,31 @@
     <script type="module" src="../dist/component/index.js"></script>
 </head>
 <body>
-    <h1>Koyomi</h1>
+    <h1>Tsukihi</h1>
     <p>Build first with <code>npm run build</code>, then serve the repository root.</p>
     <form id="booking">
         <section>
             <h2>Single date</h2>
-            <koyomi-picker name="day" label="Delivery day" min="2026-12-15"></koyomi-picker>
+            <tsukihi-picker name="day" label="Delivery day" min="2026-12-15"></tsukihi-picker>
         </section>
         <section>
             <h2>Range</h2>
-            <koyomi-picker name="stay" mode="range" label="Arrival" end-label="Departure"
-                value="2026-12-24/2026-12-28"></koyomi-picker>
+            <tsukihi-picker name="stay" mode="range" label="Arrival" end-label="Departure"
+                value="2026-12-24/2026-12-28"></tsukihi-picker>
         </section>
         <section>
             <h2>Date and time</h2>
-            <koyomi-picker name="starts" mode="datetime" label="Winter market starts"
+            <tsukihi-picker name="starts" mode="datetime" label="Winter market starts"
                 time-zone="Europe/Warsaw" value="2026-12-24T18:00[Europe/Warsaw]"
-                zone-selector></koyomi-picker>
+                zone-selector></tsukihi-picker>
         </section>
         <section lang="ar-EG">
             <h2>Arabic (right to left)</h2>
-            <koyomi-picker name="arabic" mode="range" label="الوصول" end-label="المغادرة"></koyomi-picker>
+            <tsukihi-picker name="arabic" mode="range" label="الوصول" end-label="المغادرة"></tsukihi-picker>
         </section>
         <section lang="ja">
             <h2>Japanese</h2>
-            <koyomi-picker name="japanese" mode="datetime" label="開始" time-zone="Asia/Tokyo"></koyomi-picker>
+            <tsukihi-picker name="japanese" mode="datetime" label="開始" time-zone="Asia/Tokyo"></tsukihi-picker>
         </section>
         <button type="submit">Show form data</button>
         <output id="result"></output>

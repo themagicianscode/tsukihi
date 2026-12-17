@@ -15,7 +15,7 @@ const BUDGETS = {
     // 11.6 KB once the build dropped comments from the core's .js, with
     // repeating .ics events in (2026-12-17). Before that, 17.7 KB with them.
     core: 12_500,
-    // The <koyomi-picker> element with its CSS and the design tokens: 14.5 KB
+    // The <tsukihi-picker> element with its CSS and the design tokens: 14.5 KB
     // at its first build, 16.6 KB after two Codex review rounds, 20.5 KB with
     // the opt-in zone selector and the phone range summary (2026-12-16).
     component: 21_000,
