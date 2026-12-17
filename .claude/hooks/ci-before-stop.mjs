@@ -18,7 +18,7 @@ for (const file of git("ls-files", "-z", "--others", "--exclude-standard")
     hash.update(file).update(readFileSync(join(cwd, file)));
 }
 const state = hash.digest("hex");
-const stamp = join(cwd, "node_modules", ".koyomi-last-green-ci");
+const stamp = join(cwd, "node_modules", ".tsukihi-last-green-ci");
 if (existsSync(stamp) && readFileSync(stamp, "utf8") === state) process.exit(0);
 
 const run = spawnSync("npm", ["run", "--silent", "ci"], { cwd, encoding: "utf8" });

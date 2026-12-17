@@ -1,7 +1,7 @@
 ---
 
 name: add-check
-description: Turn a mistake that came back into an automated check in Koyomi. Use when a review finding, a bug or a correction repeats, or the person says "this again".
+description: Turn a mistake that came back into an automated check in Tsukihi. Use when a review finding, a bug or a correction repeats, or the person says "this again".
 ---
 
 # Add a check for a repeated mistake

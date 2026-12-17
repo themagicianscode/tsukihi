@@ -87,7 +87,7 @@ export const SAMPLES = {
             "`${on ? 'x as Instant' : ''}`;",
             "type Mapper = <T>(x: T) => T;",
             "type H<T> = { [K in keyof T as `on${string & K}`]: () => void };",
-            'import koyomi, { formatRange as fmtRange } from "./format.ts";',
+            'import tsukihi, { formatRange as fmtRange } from "./format.ts";',
         ],
     },
     "core-is-standalone": {
@@ -104,9 +104,9 @@ export const SAMPLES = {
             "`:host { color: red; }`",
         ],
         good: [
-            "`/* fallback: white on accent */ color: var(--koyomi-color-fg);`",
+            "`/* fallback: white on accent */ color: var(--tsukihi-color-fg);`",
             '`content: "red";`',
-            "color: var(--koyomi-color-text);",
+            "color: var(--tsukihi-color-text);",
             "fill: currentColor;",
             "this.#red = 1;",
             "// #123 in a comment",

@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 const root = fileURLToPath(new URL("..", import.meta.url));
 const SOURCE = join(root, "design", "paper-tokens.json");
 const TARGET = join(root, "src", "component", "tokens.ts");
-const PREFIX = "--koyomi-";
+const PREFIX = "--tsukihi-";
 const LIGHT = "--color-";
 const DARK = "--color-dark-";
 // CSS can't read custom properties in @media or @container conditions, and the
@@ -74,8 +74,8 @@ function render(list) {
 // change the token in Paper, re-export it, then run \`npm run tokens\`.
 
 /**
- * Koyomi's design tokens as custom properties on the component's host, with the
- * dark theme under prefers-color-scheme. Pages override any \`--koyomi-*\` property.
+ * Tsukihi's design tokens as custom properties on the component's host, with the
+ * dark theme under prefers-color-scheme. Pages override any \`--tsukihi-*\` property.
  */
 export const tokensCss: string = \`:host {
 ${light.map((t) => declare(t.name, t.value, "    ")).join("\n")}

@@ -1,4 +1,4 @@
-// PreToolUse: edits to Koyomi's guard files need the owner's approval.
+// PreToolUse: edits to Tsukihi's guard files need the owner's approval.
 // Guard files define what "passing" means (lint rules, size budgets, fixtures,
 // strictness, the CI script, these hooks). An agent that could loosen them
 // could pass any check by weakening it, so every change to them is asked.

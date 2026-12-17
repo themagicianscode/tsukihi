@@ -33,14 +33,14 @@ export declare function now(): Instant;
 export declare function icsBlob(ics: string): Blob;
 
 // component/index.d.ts
-import { KoyomiPicker } from "./picker-element.ts";
+import { TsukihiPicker } from "./picker-element.ts";
 export { icsBlob, now, systemTimeZone } from "./env.ts";
-export { KoyomiPicker } from "./picker-element.ts";
+export { TsukihiPicker } from "./picker-element.ts";
 /** The element's tag name. */
-export declare const TAG = "koyomi-picker";
+export declare const TAG = "tsukihi-picker";
 declare global {
     interface HTMLElementTagNameMap {
-        "koyomi-picker": KoyomiPicker;
+        "tsukihi-picker": TsukihiPicker;
     }
 }
 
@@ -202,7 +202,7 @@ export declare function buildDom(id: string, settings: Settings, panel: HTMLElem
 
 // component/picker-element.d.ts
 import { type DateConstraints } from "../core/index.ts";
-export declare class KoyomiPicker extends HTMLElement {
+export declare class TsukihiPicker extends HTMLElement {
     #private;
     static readonly formAssociated = true;
     static readonly observedAttributes: readonly string[];
@@ -340,8 +340,8 @@ export declare function rangeSummary(draft: RangeDraft, locale: Locale, rtl: boo
 
 // component/tokens.d.ts
 /**
- * Koyomi's design tokens as custom properties on the component's host, with the
- * dark theme under prefers-color-scheme. Pages override any `--koyomi-*` property.
+ * Tsukihi's design tokens as custom properties on the component's host, with the
+ * dark theme under prefers-color-scheme. Pages override any `--tsukihi-*` property.
  */
 export declare const tokensCss: string;
 

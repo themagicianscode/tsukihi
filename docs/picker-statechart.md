@@ -1,4 +1,4 @@
-# koyomi-picker statechart
+# tsukihi-picker statechart
 
 Agreed design. The picker's behaviour as states and events, before any UI
 code. Once agreed, it becomes a pure function in the core,

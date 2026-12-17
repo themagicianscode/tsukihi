@@ -1,7 +1,7 @@
 ---
 
 name: finish
-description: Finish a change in Koyomi before you report done or open a PR. Use when the code for a task is written and you are about to commit, push or hand it over.
+description: Finish a change in Tsukihi before you report done or open a PR. Use when the code for a task is written and you are about to commit, push or hand it over.
 ---
 
 # Finish a change

@@ -26,9 +26,9 @@ import { mapLinks, toICS } from "tsukihi/core";
 <script type="module" src="dist/component/index.js"></script>
 
 <form>
-    <koyomi-picker name="day" label="Delivery day" min="2026-12-15"></koyomi-picker>
-    <koyomi-picker name="stay" mode="range" label="Arrival" end-label="Departure"></koyomi-picker>
-    <koyomi-picker name="starts" mode="datetime" label="Starts" time-zone="Europe/Warsaw"></koyomi-picker>
+    <tsukihi-picker name="day" label="Delivery day" min="2026-12-15"></tsukihi-picker>
+    <tsukihi-picker name="stay" mode="range" label="Arrival" end-label="Departure"></tsukihi-picker>
+    <tsukihi-picker name="starts" mode="datetime" label="Starts" time-zone="Europe/Warsaw"></tsukihi-picker>
 </form>
 ```
 
@@ -53,7 +53,7 @@ message under it, and the value doesn't change. On screens 480px wide or less,
 the calendar opens as a bottom sheet with a Done button. A range picker on
 the sheet shows the picked range and its number of nights above the calendar.
 
-All colours, sizes and radii are `--koyomi-*` custom properties on the
+All colours, sizes and radii are `--tsukihi-*` custom properties on the
 element (`src/component/tokens.ts`, generated from the Paper design). A page
 can override any of them. The dark theme follows `prefers-color-scheme`.
 
@@ -75,7 +75,7 @@ npm run ci          # everything below, in order
 npm run check:deps  # fails if any runtime dependency sneaks in
 npm run format:check # Biome: 4 spaces, 100 columns (`npm run format` fixes)
 npm run tokens:check # src/component/tokens.ts matches the Paper export (`npm run tokens` regenerates)
-npm run lint        # Koyomi's own rules (scripts/lint.js), then Biome's limits
+npm run lint        # Tsukihi's own rules (scripts/lint.js), then Biome's limits
 npm run lint:prose  # Markdown follows ASD-STE100 (vendored ste-lint.py)
 npm run deadcode    # Knip: unused files, exports, types and dependencies
 npm run dupes       # jscpd: copy-paste of 5+ lines and 40+ tokens
@@ -87,7 +87,7 @@ npm run size        # gzipped size budget per part
 ```
 
 The browser tests need the engines once: `npx playwright install chromium webkit`.
-Where only Chromium is installed, set `KOYOMI_BROWSERS=chromium`.
+Where only Chromium is installed, set `TSUKIHI_BROWSERS=chromium`.
 
 Not in `ci`, because it takes about four minutes:
 

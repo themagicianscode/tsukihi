@@ -1,18 +1,18 @@
-// The component's entry point. Importing it defines <koyomi-picker>.
-import { KoyomiPicker } from "./picker-element.ts";
+// The component's entry point. Importing it defines <tsukihi-picker>.
+import { TsukihiPicker } from "./picker-element.ts";
 
 export { icsBlob, now, systemTimeZone } from "./env.ts";
-export { KoyomiPicker } from "./picker-element.ts";
+export { TsukihiPicker } from "./picker-element.ts";
 
 /** The element's tag name. */
-export const TAG = "koyomi-picker";
+export const TAG = "tsukihi-picker";
 
 if (globalThis.customElements !== undefined && customElements.get(TAG) === undefined) {
-    customElements.define(TAG, KoyomiPicker);
+    customElements.define(TAG, TsukihiPicker);
 }
 
 declare global {
     interface HTMLElementTagNameMap {
-        "koyomi-picker": KoyomiPicker;
+        "tsukihi-picker": TsukihiPicker;
     }
 }

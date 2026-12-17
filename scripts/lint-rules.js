@@ -1,4 +1,4 @@
-// Koyomi's lint rules: one rule per mistake we never want to see twice.
+// Tsukihi's lint rules: one rule per mistake we never want to see twice.
 // scripts/lint.js applies them; see it for how text is matched.
 
 // The CSS named colours (CSS Color 4) and transparent. currentColor stays allowed.
@@ -228,7 +228,7 @@ export const RULES = [
         ),
         allow: ["src/component/tokens.ts"],
         why: "Colours come from Paper through src/component/tokens.ts.",
-        fix: "Use var(--koyomi-color-*). For a new colour, add it in Paper and run npm run tokens.",
+        fix: "Use var(--tsukihi-color-*). For a new colour, add it in Paper and run npm run tokens.",
     },
     {
         id: "no-weakened-tests",
@@ -251,7 +251,7 @@ export const RULES = [
         where: "src",
         // Module specifiers survive the blanking of strings; comments and other strings don't.
         pattern: /(?<![.\w$])(?:from|import)\s*\(?\s*["'](?![./])/,
-        why: "Koyomi has no runtime dependencies. Dev packages are for tests and scripts only.",
+        why: "Tsukihi has no runtime dependencies. Dev packages are for tests and scripts only.",
         fix: "Write the code in src/, or import the package from test/ only.",
     },
 ];

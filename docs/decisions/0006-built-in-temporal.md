@@ -3,7 +3,7 @@
 Decided: 2026-12-16. Replaces 0005. Issue: #25.
 
 Safari 27.3 (14 December 2026) ships Temporal, and Chrome 144 and
-Firefox 139 already did. Koyomi supports Safari and iOS 27.3 and newer,
+Firefox 139 already did. Tsukihi supports Safari and iOS 27.3 and newer,
 for security, so every target has Temporal.
 
 - `src/core/zone.ts` and `src/core/date.ts` use `Temporal` directly. The

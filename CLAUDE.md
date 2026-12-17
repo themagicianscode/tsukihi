@@ -1,6 +1,6 @@
-# Koyomi: rules for agents
+# Tsukihi: rules for agents
 
-Koyomi is a dependency-free date, range and date-time picker: a headless
+Tsukihi is a dependency-free date, range and date-time picker: a headless
 core (`src/core`) and a Web Component (`src/component`). README.md lists
 the commands.
 

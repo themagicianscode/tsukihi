@@ -13,7 +13,7 @@ import {
 
 // The element in a real browser engine: popover, focus, keyboard, forms.
 
-describe("koyomi-picker", () => {
+describe("tsukihi-picker", () => {
     it("opens on the committed day, picks with the keyboard and closes", async () => {
         const picker = mount({ name: "day", value: "2031-03-10", locale: "en-GB" });
         const changes: string[] = [];
@@ -132,7 +132,7 @@ describe("koyomi-picker", () => {
         picker.setAttribute("max", "2031-12-31");
         picker.setAttribute("value", "2031-01-01");
         expect(picker.value).toBe("2031-03-20");
-        const early = document.createElement("koyomi-picker");
+        const early = document.createElement("tsukihi-picker");
         early.value = "2031-05-05";
         document.body.append(early);
         expect(early.value).toBe("2031-05-05");
