@@ -141,7 +141,9 @@ describe("tsukihi-picker", () => {
     it("keeps focus on the month button after it changes the month", async () => {
         const picker = mount({ value: "2031-03-10", locale: "en-GB" });
         await open(picker);
-        await userEvent.click(part(picker, "[data-move='month-next']", HTMLButtonElement));
+        // WebKit on macOS does not focus a button on a mouse click. Use the keyboard instead.
+        part(picker, "[data-move='month-next']", HTMLButtonElement).focus();
+        await userEvent.keyboard("{Enter}");
         expect(picker.shadowRoot?.activeElement?.getAttribute("data-move")).toBe("month-next");
         expect(part(picker, ".title", HTMLElement).textContent).toBe("April 2031");
     });
