@@ -1,28 +1,21 @@
 {
-    "name": "koyomi",
-    "version": "0.0.0",
-    "private": true,
+    "name": "tsukihi",
+    "version": "0.0.1",
+    "license": "MIT",
+    "author": "themagicianscode",
     "description": "A modular almanac for web interfaces: date, range and date-time pickers with time zones and calendar exports, with zero runtime dependencies.",
     "type": "module",
-    "sideEffects": [
-        "./dist/component/index.js"
-    ],
+    "sideEffects": false,
     "exports": {
         "./core": {
             "types": "./dist/core/index.d.ts",
             "default": "./dist/core/index.js"
-        },
-        "./component": {
-            "types": "./dist/component/index.d.ts",
-            "default": "./dist/component/index.js"
         }
     },
     "files": [
-        "dist"
+        "dist/core/**/*.js",
+        "dist/core/**/*.d.ts"
     ],
-    "engines": {
-        "node": ">=26.15.0"
-    },
     "scripts": {
         "typecheck": "tsc -p tsconfig.core.json --noEmit && tsc -p tsconfig.component.json --noEmit && tsc -p tsconfig.json --noEmit",
         "lint": "node scripts/lint.js && biome lint",
@@ -31,7 +24,7 @@
         "test:zones": "node scripts/test-in-zones.js",
         "test:browser": "vitest run --project browser",
         "test:watch": "vitest",
-        "build": "tsc -p tsconfig.core.json && tsc -p tsconfig.component.json",
+        "build": "tsc -p tsconfig.component.json && tsc -p tsconfig.core.json --removeComments && tsc -p tsconfig.core.json --emitDeclarationOnly",
         "size": "node scripts/size.js",
         "check:deps": "node scripts/check-no-runtime-deps.js",
         "check:hooks": "node .claude/hooks/guard-files.mjs --self-test && node .claude/hooks/block-hook-bypass.mjs --self-test",
@@ -48,7 +41,8 @@
         "test:count": "node scripts/test-count.js",
         "api": "node scripts/api.js",
         "api:check": "node scripts/api.js --check",
-        "mutate": "stryker run"
+        "mutate": "stryker run",
+        "prepublishOnly": "npm run build"
     },
     "devDependencies": {
         "@biomejs/biome": "2.6.11",
