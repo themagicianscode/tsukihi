@@ -1,4 +1,9 @@
 <p align="center"><img src="docs/logo.svg" width="160" height="160" alt="Tsukihi logo: a sun sets, a moon rises, and the selected day moves on"></p>
+<p align="center">
+<a href="https://www.npmjs.com/package/tsukihi"><img src="https://img.shields.io/npm/v/tsukihi" alt="npm version"></a>
+<a href="https://github.com/themagicianscode/tsukihi/actions/workflows/ci.yml?query=branch%3Amain"><img src="https://github.com/themagicianscode/tsukihi/actions/workflows/ci.yml/badge.svg?branch=main" alt="ci status on main"></a>
+<a href="LICENSE"><img src="https://img.shields.io/npm/l/tsukihi" alt="MIT license"></a>
+</p>
 
 # tsukihi 月日
 
