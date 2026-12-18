@@ -12,7 +12,7 @@ ALLO_SHA256=d7179b8324fe9bf458bf50a6d212c58d6e0dfbb49334899526f0852eed3b76f5
 npm run build
 rm -rf _site
 mkdir -p _site/dist _site/fonts
-cp site/index.html site/site.css site/site.js _site/
+cp site/index.html site/site.css site/site.js site/favicon.svg site/apple-touch-icon.png _site/
 cp -R dist/component dist/core _site/dist/
 
 work=$(mktemp -d)
