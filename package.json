@@ -26,7 +26,7 @@
         "lint:prose": "node scripts/lint-prose.js",
         "test": "vitest run",
         "test:zones": "node scripts/test-in-zones.js",
-        "test:browser": "vitest run --project browser --reporter=default --reporter=json --outputFile.json=node_modules/.cache/tsukihi-tests/browser.json",
+        "test:browser": "node scripts/test-browser.js",
         "test:watch": "vitest",
         "build": "tsc -p tsconfig.component.json && tsc -p tsconfig.core.json --removeComments && tsc -p tsconfig.core.json --emitDeclarationOnly",
         "size": "node scripts/size.js",

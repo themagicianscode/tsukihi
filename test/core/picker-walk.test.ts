@@ -211,8 +211,8 @@ function walk(spec: Walk): { problems: string[]; states: number } {
 }
 
 // The range walks reach over 20,000 states and take about 1.2 s on a quiet
-// machine, mostly Temporal date math in the core. In `test:count` they share
-// the CPU with both browsers, which pushed them past the default 5 s.
+// machine, mostly Temporal date math in the core. A busy runner can slow
+// them past the default 5 s, as the browsers once did beside them.
 const WALK_TIMEOUT_MS = 15_000;
 
 describe("picker: exhaustive state walk", () => {

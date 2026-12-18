@@ -8,13 +8,13 @@ import { reportPath } from "./test-reports.js";
 const ZONES = ["UTC", "Europe/Warsaw", "Asia/Kolkata", "Australia/Lord_Howe", "America/New_York"];
 const vitest = fileURLToPath(new URL("../node_modules/vitest/vitest.mjs", import.meta.url));
 
-// One report is enough for test-count.js: every zone runs the same tests.
+// Every zone runs the same tests, so the last report is as good as any.
 const report = ["--reporter=json", `--outputFile.json=${reportPath("node")}`];
 
-for (const [index, zone] of ZONES.entries()) {
+for (const zone of ZONES) {
     const result = spawnSync(
         process.execPath,
-        [vitest, "run", "--project", "node", "--reporter=dot", ...(index === 0 ? report : [])],
+        [vitest, "run", "--project", "node", "--reporter=dot", ...report],
         {
             env: { ...process.env, TZ: zone },
             stdio: ["ignore", "pipe", "inherit"],
