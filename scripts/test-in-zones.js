@@ -3,14 +3,18 @@
 // device's zone, so results must be identical in all of them.
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { reportPath } from "./test-reports.js";
 
 const ZONES = ["UTC", "Europe/Warsaw", "Asia/Kolkata", "Australia/Lord_Howe", "America/New_York"];
 const vitest = fileURLToPath(new URL("../node_modules/vitest/vitest.mjs", import.meta.url));
 
+// Every zone runs the same tests, so the last report is as good as any.
+const report = ["--reporter=json", `--outputFile.json=${reportPath("node")}`];
+
 for (const zone of ZONES) {
     const result = spawnSync(
         process.execPath,
-        [vitest, "run", "--project", "node", "--reporter=dot"],
+        [vitest, "run", "--project", "node", "--reporter=dot", ...report],
         {
             env: { ...process.env, TZ: zone },
             stdio: ["ignore", "pipe", "inherit"],
