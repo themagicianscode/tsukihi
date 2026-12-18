@@ -126,41 +126,50 @@ const walks: readonly Walk[] = [
     },
 ];
 
-function checkDateTime(state: Extract<PickerState, { mode: "datetime" }>): void {
-    if (!state.zoneSelector) expect(state.view?.panel).not.toBe("zones");
+// The checks return the broken rule, or null, so the hot loop stays free of
+// `expect`: about 250,000 steps per range walk made it the largest cost.
+
+function dateTimeProblem(state: Extract<PickerState, { mode: "datetime" }>): string | null {
+    if (!state.zoneSelector && state.view?.panel === "zones") return "zones panel without selector";
     const draftDay = state.view?.date;
-    if (draftDay != null) expect(isSelectable(draftDay, constraints)).toBe(true);
-    if (state.committed === null) return;
-    expect(isSelectable(state.committed.date, constraints)).toBe(true);
-    expect(wallTimeExists(state.committed)).toBe(true);
+    if (draftDay != null && !isSelectable(draftDay, constraints)) return "draft day not selectable";
+    if (state.committed === null) return null;
+    if (!isSelectable(state.committed.date, constraints)) return "committed day not selectable";
+    return wallTimeExists(state.committed) ? null : "committed wall time doesn't exist";
 }
 
-function checkState(state: PickerState): void {
-    if (state.mode === "datetime") return checkDateTime(state);
+function stateProblem(state: PickerState): string | null {
+    if (state.mode === "datetime") return dateTimeProblem(state);
     if (state.mode === "single") {
-        if (state.committed !== null) expect(isSelectable(state.committed, constraints)).toBe(true);
-        return;
+        const bad = state.committed !== null && !isSelectable(state.committed, constraints);
+        return bad ? "committed day not selectable" : null;
     }
-    if (state.committed !== null) expect(checkRange(state.committed, constraints).ok).toBe(true);
+    if (state.committed !== null && !checkRange(state.committed, constraints).ok) {
+        return "committed range breaks the constraints";
+    }
     const draft = state.view?.draft;
-    if (draft?.kind === "complete") expect(checkRange(draft.range, constraints).ok).toBe(true);
+    const badDraft = draft?.kind === "complete" && !checkRange(draft.range, constraints).ok;
+    return badDraft ? "complete draft breaks the constraints" : null;
 }
 
 /**
  * The committed value changes only on a typed value (SET_*), which it then
  * holds, on CLEAR (open or closed), and while open on the step that closes.
  */
-function checkStep(before: PickerState, event: PickerEvent, after: PickerState): void {
+function stepProblem(before: PickerState, event: PickerEvent, after: PickerState): string | null {
     const typed = typedValue(event);
+    const kept = after.committed === before.committed;
     if (typed !== undefined) {
-        if (after.committed !== before.committed) expect(after.committed).toEqual(typed);
-    } else if (event.type === "CLEAR") {
-        expect(after.committed).toBeNull();
-    } else if (before.view === null) {
-        expect(after.committed).toBe(before.committed);
-    } else if (event.type === "CANCEL" || after.view !== null) {
-        expect(after.committed).toBe(before.committed);
+        return kept || sameData(after.committed, typed) ? null : "typed value not committed";
     }
+    if (event.type === "CLEAR") return after.committed === null ? null : "CLEAR kept a value";
+    const mustKeep = before.view === null || event.type === "CANCEL" || after.view !== null;
+    return mustKeep && !kept ? "committed value changed without closing" : null;
+}
+
+/** Plain data only. A different key order reads as different, which fails safe. */
+function sameData(a: unknown, b: unknown): boolean {
+    return JSON.stringify(a) === JSON.stringify(b);
 }
 
 function typedValue(event: PickerEvent): unknown {
@@ -170,34 +179,48 @@ function typedValue(event: PickerEvent): unknown {
 }
 
 /** The states one event away from `state` that weren't seen before. */
-function stepAll(state: PickerState, { config, events }: Walk, seen: Set<string>): PickerState[] {
+function stepAll(state: PickerState, spec: Walk, seen: Set<string>, problems: string[]) {
     const fresh: PickerState[] = [];
-    for (const event of events) {
-        const after = nextPicker(state, event, config);
-        checkStep(state, event, after);
+    for (const event of spec.events) {
+        const after = nextPicker(state, event, spec.config);
+        const step = stepProblem(state, event, after);
+        if (step !== null) problems.push(report(step, state, event, after));
         const key = JSON.stringify(after);
         if (seen.has(key)) continue;
         seen.add(key);
-        checkState(after);
+        const rule = stateProblem(after);
+        if (rule !== null) problems.push(report(rule, state, event, after));
         fresh.push(after);
     }
     return fresh;
 }
 
-function walk(spec: Walk): number {
-    const { starts } = spec;
-    const seen = new Set(starts.map((s) => JSON.stringify(s)));
-    let frontier = starts;
-    for (let depth = 0; depth < DEPTH; depth += 1) {
-        frontier = frontier.flatMap((state) => stepAll(state, spec, seen));
-    }
-    return seen.size;
+function report(rule: string, before: PickerState, event: PickerEvent, after: PickerState) {
+    return `${rule}: ${JSON.stringify({ before, event, after })}`;
 }
+
+/** Every broken rule found, and how many states the walk reached. */
+function walk(spec: Walk): { problems: string[]; states: number } {
+    const problems: string[] = [];
+    const seen = new Set(spec.starts.map((s) => JSON.stringify(s)));
+    let frontier = spec.starts;
+    for (let depth = 0; depth < DEPTH; depth += 1) {
+        frontier = frontier.flatMap((state) => stepAll(state, spec, seen, problems));
+    }
+    return { problems, states: seen.size };
+}
+
+// The range walks reach over 20,000 states and take about 1.2 s on a quiet
+// machine, mostly Temporal date math in the core. In `test:count` they share
+// the CPU with both browsers, which pushed them past the default 5 s.
+const WALK_TIMEOUT_MS = 15_000;
 
 describe("picker: exhaustive state walk", () => {
     for (const spec of walks) {
-        it(`keeps every rule in ${spec.name} mode`, () => {
-            expect(walk(spec)).toBeGreaterThan(500);
+        it(`keeps every rule in ${spec.name} mode`, { timeout: WALK_TIMEOUT_MS }, () => {
+            const { problems, states } = walk(spec);
+            expect(problems.slice(0, 3)).toEqual([]);
+            expect(states).toBeGreaterThan(500);
         });
     }
 });
