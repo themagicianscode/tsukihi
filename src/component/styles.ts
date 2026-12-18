@@ -99,18 +99,18 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: roun
 [data-look="disabled"] .day { text-decoration: line-through; cursor: default; }
 [data-look="in-range"], [data-look="preview"] { background: var(--tsukihi-color-accent-soft); }
 /* Range ends paint the band on their inner half only. */
-[data-look="range-start"], [data-look="range-end"], [data-look="preview-end"] {
+[data-look="range-start"], [data-look="range-end"], [data-look="preview-start"], [data-look="preview-end"] {
     background: linear-gradient(var(--tsukihi-color-accent-soft), var(--tsukihi-color-accent-soft)) no-repeat;
     background-size: 50% 100%;
 }
-[data-look="range-start"], :dir(rtl) [data-look="range-end"], :dir(rtl) [data-look="preview-end"] { background-position: right; }
-[data-look="range-end"], [data-look="preview-end"], :dir(rtl) [data-look="range-start"] { background-position: left; }
+[data-look$="-start"], :dir(rtl) [data-look$="-end"] { background-position: right; }
+[data-look$="-end"], :dir(rtl) [data-look$="-start"] { background-position: left; }
 [data-look="selected"] .day, [data-look^="range-"] .day {
     background: var(--tsukihi-color-accent); color: var(--tsukihi-color-on-accent);
     font-weight: var(--tsukihi-font-weight-bold);
 }
 [data-look="selected"] .day[aria-current="date"], [data-look^="range-"] .day[aria-current="date"] { box-shadow: inset 0 0 0 1.5px var(--tsukihi-color-on-accent); }
-[data-look="preview-end"] .day { background: var(--tsukihi-color-surface); border: 1.5px dashed var(--tsukihi-color-ink); }
+[data-look^="preview-"] .day { background: var(--tsukihi-color-surface); border: 1.5px dashed var(--tsukihi-color-ink); }
 
 .time-row { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--tsukihi-spacing-3); padding-top: var(--tsukihi-spacing-3); border-top: 1px solid var(--tsukihi-color-hairline); }
 .time-field { flex: 0 0 auto; width: 120px; }

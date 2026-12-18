@@ -27,6 +27,7 @@ export type DayLook =
     | "range-end"
     | "in-range"
     | "preview"
+    | "preview-start"
     | "preview-end"
     | "disabled";
 
@@ -103,15 +104,16 @@ function lookOf(date: ISODate, inMonth: boolean, selectable: boolean, marks: Mar
 
 /**
  * The look of a day inside `range`. In a preview the picked start stays
- * solid and the hovered end is dashed. The hovered day can lie before the
- * start, so either end of `range` can be the dashed one.
+ * solid and the hovered day is dashed. The hovered day can lie before the
+ * picked start, so it can be either end of `range`. Its band half faces the
+ * rest of the range.
  */
 function rangeLook(date: ISODate, range: DateRange, anchor: ISODate | null): DayLook {
     if (compareDates(range.start, range.end) === 0) return "selected";
     const end = endOf(date, range);
     if (end === null) return anchor === null ? "in-range" : "preview";
     if (anchor === null || date === anchor) return end;
-    return "preview-end";
+    return end === "range-start" ? "preview-start" : "preview-end";
 }
 
 function endOf(date: ISODate, range: DateRange): "range-start" | "range-end" | null {
