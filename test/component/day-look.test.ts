@@ -73,7 +73,7 @@ describe("day cells", () => {
             [OPEN, pick("2026-12-24"), hover("2026-12-21")],
             ["2026-12-21", "2026-12-22", "2026-12-24"],
         );
-        expect(before).toEqual(["preview-end", "preview", "range-end"]);
+        expect(before).toEqual(["preview-start", "preview", "range-end"]);
     });
 
     it("shows a lone start, and a start hovered on itself, as selected", () => {

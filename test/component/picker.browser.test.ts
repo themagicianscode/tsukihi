@@ -44,6 +44,17 @@ describe("tsukihi-picker", () => {
         expect(picker.value).toBe("2031-03-11/2031-03-13");
     });
 
+    it("joins the band to a hovered end that lies before the picked start", async () => {
+        const picker = mount({ mode: "range", locale: "en-GB" });
+        await open(picker);
+        await userEvent.keyboard("{Enter}{ArrowLeft}{ArrowLeft}");
+        const side = (look: string) =>
+            getComputedStyle(part(picker, `[data-look='${look}']`, HTMLElement))
+                .backgroundPositionX;
+        expect(side("preview-start")).toBe("100%");
+        expect(side("range-end")).toBe("0%");
+    });
+
     it("waits for Done on the phone sheet", async () => {
         await page.viewport(390, 844);
         const picker = mount({ mode: "range", value: "2031-03-10/2031-03-12", locale: "en-GB" });

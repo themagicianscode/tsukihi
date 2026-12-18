@@ -1,7 +1,7 @@
 // component/day-look.d.ts
 import { type ISODate, type PickerConfig, type PickerState } from "../core/index.ts";
 /** The DayCell state in Paper. Hover is CSS (`:hover`), so it isn't here. */
-export type DayLook = "default" | "outside" | "selected" | "range-start" | "range-end" | "in-range" | "preview" | "preview-end" | "disabled";
+export type DayLook = "default" | "outside" | "selected" | "range-start" | "range-end" | "in-range" | "preview" | "preview-start" | "preview-end" | "disabled";
 /** One cell of the open month grid. */
 export interface DayCellModel {
     readonly date: ISODate;
