@@ -72,9 +72,23 @@ function commands(command) {
     return parts;
 }
 
+// cd, pushd or popd at the start of a command, of a ( or { group, or of a quoted
+// script such as bash -c 'cd sub && ...', and env -C or --chdir. The hook can't
+// follow the move, so a relative body path after one could name a different file
+// than the one it checks.
+const CHANGES_DIR =
+    /(?:^|[({'"])\s*(?:builtin\s+)?(?:cd|pushd|popd)(?=\s|$)|\benv\s(?:.*\s)?(?:-C|--chdir)/;
+
 /** The sources of every PR body in `command`, one per command in the chain. */
 function bodySources(command) {
-    return commands(command).map(bodySource);
+    let moved = false;
+    return commands(command).map((part) => {
+        moved ||= CHANGES_DIR.test(part);
+        const source = bodySource(part);
+        return moved && source.kind === "file" && !isAbsolute(source.path)
+            ? { kind: "moved", path: source.path }
+            : source;
+    });
 }
 
 /** The reason to refuse one body source, or null when it passes. */
@@ -82,6 +96,8 @@ function sourceProblem(source, cwd) {
     if (source.kind === "none") return null;
     if (source.kind === "inline" || source.kind === "missing")
         return "Write the PR body to a file first, then pass it with --body-file <file> or -F body=@<file>, so the body check can read it.";
+    if (source.kind === "moved")
+        return `The command changes directory before it reads ${source.path}, so the body check can't tell which file that is. Fix: give the body file as an absolute path.`;
     const path = isAbsolute(source.path) ? source.path : join(cwd, source.path);
     const run = spawnSync("node", [join(root, "scripts", "lint-prose.js"), "--pr-body", path], {
         cwd: root,
@@ -132,8 +148,22 @@ if (process.argv[2] === "--self-test") {
         ["gh --repo=o/r pr edit 41 --body-file a.md", "file:a.md"],
         ["gh pr edit 40 --body-file a.md && gh pr edit 41 --body-file b.md", "file:a.md,file:b.md"],
         ["gh pr edit 40 --body-file a.md; gh pr edit 41 --body x", "file:a.md,inline"],
+        ["cd sub && gh pr edit 41 --body-file body.md", "moved:body.md"],
+        ["cd sub && gh pr edit 41 --body-file /tmp/b.md", "file:/tmp/b.md"],
+        [
+            "gh pr edit 40 --body-file a.md && cd sub && gh pr edit 41 -F b.md",
+            "file:a.md,moved:b.md",
+        ],
+        ["(cd sub; gh api -X PATCH repos/o/r/pulls/41 -F body=@b.md --jq .number)", "moved:b.md"],
+        ["pushd sub && gh pr create --body-file=b.md", "moved:b.md"],
+        ["bash -c 'cd sub && gh pr edit 41 --body-file b.md'", "moved:b.md"],
+        ["{ cd sub; gh pr edit 41 --body-file b.md; }", "moved:b.md"],
+        ["env -C sub gh pr edit 41 --body-file b.md", "moved:b.md"],
+        ["env --chdir=sub gh pr edit 41 --body-file b.md", "moved:b.md"],
+        ["gh pr edit 41 --body-file cd.md", "file:cd.md"],
+        ["npm run cd-thing && gh pr edit 41 --body-file b.md", "file:b.md"],
     ];
-    const label = (s) => (s.kind === "file" ? `file:${s.path}` : s.kind);
+    const label = (s) => ("path" in s ? `${s.kind}:${s.path}` : s.kind);
     const labels = (command) =>
         bodySources(command)
             .filter((s) => s.kind !== "none")
