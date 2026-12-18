@@ -1,10 +1,19 @@
-# Builds the landing page (site/) and publishes it to GitHub Pages on every
-# push to main. Settings > Pages > Source must be "GitHub Actions".
+# Builds the landing page (site/) and publishes it to GitHub Pages when a push
+# to main changes the page or the picker it bundles from src/.
+# Settings > Pages > Source must be "GitHub Actions".
 name: pages
 
 on:
     push:
         branches: [main]
+        paths:
+            - "site/**"
+            - "src/**"
+            - "package.json"
+            - "package-lock.json"
+            - "tsconfig*.json"
+            - ".nvmrc"
+            - ".github/workflows/pages.yml"
     workflow_dispatch:
 
 permissions:
