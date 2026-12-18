@@ -1,4 +1,38 @@
 {
+    "sandbox": {
+        "enabled": true,
+        "allowUnsandboxedCommands": false,
+        "excludedCommands": ["git *"],
+        "network": {
+            "allowLocalBinding": true
+        },
+        "filesystem": {
+            "denyWrite": [
+                "./scripts",
+                "./test/fixtures",
+                "./tsconfig.json",
+                "./tsconfig.base.json",
+                "./tsconfig.core.json",
+                "./tsconfig.component.json",
+                "./vitest.config.ts",
+                "./package.json",
+                "./package-lock.json",
+                "./.npmrc",
+                "./.claude",
+                "./CLAUDE.md",
+                "./AGENTS.md",
+                "./src/core/brand.ts",
+                "./biome.json",
+                "./.githooks",
+                "./.editorconfig",
+                "./design",
+                "./knip.json",
+                "./.jscpd.json",
+                "./.github",
+                "./stryker.config.json"
+            ]
+        }
+    },
     "hooks": {
         "SessionStart": [
             {

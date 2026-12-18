@@ -34,6 +34,10 @@ means: checks, budgets, fixtures, configs, hooks, this file. A hook asks the
 person before any change to them. Do not route around it. If a law is wrong,
 say why and ask. Never loosen it to make a check pass.
 
+In a local session the Bash sandbox also makes them read-only, even after
+approval. Change them with Edit or Write, or ask the person to run the
+command (for example `npm install`).
+
 ## Where the rest lives
 
 - Mechanical rules: `biome.json`, `scripts/lint-rules.js`, the tests, the
