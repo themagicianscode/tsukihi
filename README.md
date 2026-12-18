@@ -72,6 +72,9 @@ writes repeating events.
 `demo/index.html` shows every mode. Build, then serve the repository root
 with any static server and open `/demo/`.
 
+`site/` is the landing page on GitHub Pages. `./site/build.sh` builds it
+into `_site/`, which any static server can serve.
+
 ## Development
 
 Requires Node 26.15 or later (built-in Temporal) and Python 3 (for the prose check).
