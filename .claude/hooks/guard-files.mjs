@@ -6,7 +6,8 @@ import { readFileSync } from "node:fs";
 import { GUARD_LIST } from "./guard-list.mjs";
 
 const B = String.raw`(?:^|[/\s"'=:])`; // start of a path segment
-const GUARDED = GUARD_LIST.map((entry) => new RegExp(B + entry.path));
+const escape = (path) => path.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const GUARDED = GUARD_LIST.map((entry) => new RegExp(B + escape(entry.path)));
 
 // Shell commands that rewrite files. Running a script (node scripts/lint.js) is fine.
 const WRITE_COMMAND =
