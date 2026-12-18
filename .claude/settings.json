@@ -4,7 +4,8 @@
         "allowUnsandboxedCommands": false,
         "excludedCommands": ["git *"],
         "network": {
-            "allowLocalBinding": true
+            "allowLocalBinding": true,
+            "allowMachLookup": ["org.chromium.Chromium.MachPortRendezvousServer.*"]
         },
         "filesystem": {
             "denyWrite": [
