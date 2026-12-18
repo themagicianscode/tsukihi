@@ -6,3 +6,4 @@ coverage/
 reports/
 .stryker-tmp/
 .vitest/
+_site/

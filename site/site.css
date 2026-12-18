@@ -1,0 +1,253 @@
+/* Values come from the Paper file's tokens (page "Landing page"). 1rem = 16px. */
+@font-face {
+    font-family: "Allo";
+    src: url("fonts/AlloVariable.woff2") format("woff2");
+    font-weight: 100 900;
+    font-display: swap;
+}
+
+:root {
+    /* The picker's light and dark colours (src/component/tokens.ts), defined
+       once here for the page and for the forced themes below. */
+    --light-surface: oklch(100% 0 0);
+    --light-ink: oklch(19% 0 0);
+    --light-muted: oklch(53% 0 0);
+    --light-hairline: oklch(92% 0 0);
+    --light-subtle: oklch(97% 0 0);
+    --light-accent-soft: oklch(96% 0.07 92);
+    --light-danger: oklch(58% 0.21 29);
+    --light-scrim: oklch(19% 0 0 / 40%);
+    --dark-surface: oklch(17% 0 0);
+    --dark-ink: oklch(96% 0 0);
+    --dark-muted: oklch(72% 0 0);
+    --dark-hairline: oklch(32% 0 0);
+    --dark-subtle: oklch(24% 0 0);
+    --dark-accent-soft: oklch(34% 0.07 88);
+    --dark-danger: oklch(70% 0.19 29);
+    --dark-scrim: oklch(0% 0 0 / 60%);
+    --page-surface: var(--light-surface);
+    --page-ink: var(--light-ink);
+    --page-muted: var(--light-muted);
+    --page-hairline: var(--light-hairline);
+    --page-subtle: var(--light-subtle);
+    --page-font: "Allo", system-ui, sans-serif;
+    --page-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+    --page-radius-control: 1.625rem;
+    --page-column: 40rem;
+    color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --page-surface: var(--dark-surface);
+        --page-ink: var(--dark-ink);
+        --page-muted: var(--dark-muted);
+        --page-hairline: var(--dark-hairline);
+        --page-subtle: var(--dark-subtle);
+    }
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 6rem 1.5rem 4rem;
+    background: var(--page-surface);
+    color: var(--page-ink);
+    font: 1rem / 1.5rem var(--page-font);
+    -webkit-font-smoothing: antialiased;
+}
+
+main,
+footer {
+    max-width: var(--page-column);
+    margin-inline: auto;
+}
+
+main {
+    display: flex;
+    flex-direction: column;
+    gap: 3rem;
+}
+
+h1,
+h2,
+p {
+    margin: 0;
+}
+
+.intro {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    text-align: center;
+}
+
+h1 {
+    font-size: 2.5rem;
+    line-height: 2.75rem;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+}
+
+h2 {
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+p,
+.lead {
+    color: var(--page-muted);
+}
+
+section {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+section > h2 + p {
+    margin-top: -0.75rem;
+}
+
+.note {
+    font-size: 0.875rem;
+}
+
+.buttons {
+    display: flex;
+    gap: 0.5rem;
+    padding-top: 0.5rem;
+}
+
+.button {
+    display: inline-flex;
+    align-items: center;
+    height: 2.75rem;
+    padding-inline: 1.125rem;
+    border-radius: var(--page-radius-control);
+    corner-shape: squircle;
+    color: var(--page-ink);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.button.primary {
+    background: var(--page-ink);
+    color: var(--page-surface);
+}
+
+.live {
+    display: flex;
+    justify-content: center;
+    padding-bottom: 1rem;
+}
+
+.pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.pills button {
+    height: 2.25rem;
+    padding-inline: 1rem;
+    border: 1px solid var(--page-hairline);
+    border-radius: var(--page-radius-control);
+    corner-shape: squircle;
+    background: none;
+    color: var(--page-ink);
+    font: 500 0.875rem / 1rem var(--page-font);
+    cursor: pointer;
+}
+
+.pills button[aria-pressed="true"] {
+    border-color: var(--page-ink);
+    background: var(--page-ink);
+    color: var(--page-surface);
+}
+
+.code {
+    position: relative;
+    margin: 0;
+    padding: 1.25rem 3.5rem 1.25rem 1.5rem;
+    border-radius: var(--page-radius-control);
+    corner-shape: squircle;
+    background: var(--page-subtle);
+    font: 0.875rem / 1.5rem var(--page-mono);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+code {
+    font-family: var(--page-mono);
+    /* Some monospace fonts draw "<!--" and "-->" as arrows. */
+    font-variant-ligatures: none;
+}
+
+.copy {
+    position: absolute;
+    top: 1rem;
+    inset-inline-end: 1rem;
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border: 0;
+    border-radius: 0.5rem;
+    background: none;
+    color: var(--page-muted);
+    cursor: pointer;
+}
+
+.copy:hover {
+    color: var(--page-ink);
+}
+
+:focus-visible {
+    outline: 2px solid var(--page-ink);
+    outline-offset: 2px;
+}
+
+footer {
+    margin-top: 4rem;
+    text-align: center;
+    font-size: 0.875rem;
+}
+
+footer a {
+    color: var(--page-muted);
+    text-decoration: none;
+}
+
+footer a:hover {
+    color: var(--page-ink);
+}
+
+/* The Theming pills force a theme on the demo, whatever the system says. */
+tsukihi-picker[data-theme="light"] {
+    --tsukihi-color-surface: var(--light-surface);
+    --tsukihi-color-ink: var(--light-ink);
+    --tsukihi-color-muted: var(--light-muted);
+    --tsukihi-color-hairline: var(--light-hairline);
+    --tsukihi-color-subtle: var(--light-subtle);
+    --tsukihi-color-accent-soft: var(--light-accent-soft);
+    --tsukihi-color-danger: var(--light-danger);
+    --tsukihi-color-scrim: var(--light-scrim);
+    color: var(--light-ink);
+}
+
+tsukihi-picker[data-theme="dark"] {
+    --tsukihi-color-surface: var(--dark-surface);
+    --tsukihi-color-ink: var(--dark-ink);
+    --tsukihi-color-muted: var(--dark-muted);
+    --tsukihi-color-hairline: var(--dark-hairline);
+    --tsukihi-color-subtle: var(--dark-subtle);
+    --tsukihi-color-accent-soft: var(--dark-accent-soft);
+    --tsukihi-color-danger: var(--dark-danger);
+    --tsukihi-color-scrim: var(--dark-scrim);
+    color: var(--dark-ink);
+}

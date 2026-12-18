@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <title>tsukihi: a date, range and date-time picker</title>
+    <meta name="description" content="A date, range and date-time picker as one Web Component. No dependencies.">
+    <link rel="preload" href="fonts/AlloVariable.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="site.css">
+    <script type="module" src="dist/component/index.js"></script>
+    <script type="module" src="site.js"></script>
+</head>
+<body>
+<main>
+    <header class="intro">
+        <h1>tsukihi</h1>
+        <p class="lead">A date, range and date-time picker. No dependencies.</p>
+        <nav class="buttons" aria-label="Project links">
+            <a class="button primary" href="https://github.com/themagicianscode/tsukihi">GitHub</a>
+            <a class="button" href="https://www.npmjs.com/package/tsukihi">npm</a>
+        </nav>
+    </header>
+
+    <div class="live">
+        <tsukihi-picker id="demo" name="stay" mode="range" label="Arrival" end-label="Departure"></tsukihi-picker>
+    </div>
+
+    <section aria-labelledby="installation">
+        <h2 id="installation">Installation</h2>
+        <pre class="code"><code>npm i tsukihi</code></pre>
+        <p class="note">Today's release holds the headless core, <code>tsukihi/core</code>. The <code>&lt;tsukihi-picker&gt;</code> element comes in the next one.</p>
+    </section>
+
+    <section aria-labelledby="usage">
+        <h2 id="usage">Usage</h2>
+        <p>Import it once, then use the element like an input. It submits with its form.</p>
+        <pre class="code"><code>&lt;script type="module"&gt;
+  import "tsukihi";
+&lt;/script&gt;
+
+&lt;tsukihi-picker name="day" label="Delivery day"&gt;&lt;/tsukihi-picker&gt;</code></pre>
+    </section>
+
+    <section aria-labelledby="modes">
+        <h2 id="modes">Modes</h2>
+        <p>A single day, a range, or a day and a time. The picker above switches with you.</p>
+        <div class="pills" role="group" aria-labelledby="modes" data-option="mode">
+            <button type="button" value="single">Single</button>
+            <button type="button" value="range">Range</button>
+            <button type="button" value="datetime">Date and time</button>
+        </div>
+        <pre class="code"><code data-code="mode"></code></pre>
+    </section>
+
+    <section aria-labelledby="zones">
+        <h2 id="zones">Time zones</h2>
+        <p>Date-time values keep their zone, so 18:00 in Warsaw stays 18:00 in Warsaw.</p>
+        <div class="pills" role="group" aria-labelledby="zones" data-option="zone">
+            <button type="button" value="device">Device zone</button>
+            <button type="button" value="fixed">Fixed zone</button>
+            <button type="button" value="selector">Zone selector</button>
+        </div>
+        <pre class="code"><code data-code="zone"></code></pre>
+    </section>
+
+    <section aria-labelledby="locales">
+        <h2 id="locales">Locales</h2>
+        <p>Names, digits, week start and date order come from Intl. Right-to-left languages mirror the picker.</p>
+        <div class="pills" role="group" aria-labelledby="locales" data-option="locale">
+            <button type="button" value="en-GB">English</button>
+            <button type="button" value="ar-EG">Arabic</button>
+            <button type="button" value="ja-JP">Japanese</button>
+            <button type="button" value="pl-PL">Polish</button>
+        </div>
+        <pre class="code"><code data-code="locale"></code></pre>
+    </section>
+
+    <section aria-labelledby="theming">
+        <h2 id="theming">Theming</h2>
+        <p>Every colour, size and radius is a <code>--tsukihi-*</code> custom property. The font comes from the page. Dark mode follows the system.</p>
+        <div class="pills" role="group" aria-labelledby="theming" data-option="theme">
+            <button type="button" value="light">Light</button>
+            <button type="button" value="dark">Dark</button>
+        </div>
+        <pre class="code"><code data-code="theme"></code></pre>
+    </section>
+</main>
+<footer>
+    <a href="https://github.com/themagicianscode">By The Magician's Code</a>
+</footer>
+</body>
+</html>
