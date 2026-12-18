@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tsukihi playground</title>
+    <link rel="icon" href="data:,">
+    <style>
+        body { font-family: system-ui, sans-serif; margin: 32px; max-width: 760px; line-height: 1.5; }
+        section { margin-block: 40px; }
+    </style>
+    <link rel="stylesheet" href="../node_modules/dialkit/dist/vanilla/styles.css">
+    <script type="importmap">
+        { "imports": { "dialkit/vanilla": "../node_modules/dialkit/dist/vanilla/index.js" } }
+    </script>
+    <script type="module" src="../dist/component/index.js"></script>
+    <script type="module" src="dials.js"></script>
+</head>
+<body>
+    <h1>Tsukihi playground</h1>
+    <p>
+        Run <code>npm run build</code>, serve the repository root and open <code>/playground/</code>.
+        The DialKit panel changes the <code>--tsukihi-*</code> tokens on every picker below.
+        Copy the values you like, then change them in Paper.
+    </p>
+    <section>
+        <h2>Single date</h2>
+        <tsukihi-picker label="Delivery day" min="2026-12-15"></tsukihi-picker>
+    </section>
+    <section>
+        <h2>Range</h2>
+        <tsukihi-picker mode="range" label="Arrival" end-label="Departure"
+            value="2026-12-24/2026-12-28"></tsukihi-picker>
+    </section>
+    <section>
+        <h2>Date and time</h2>
+        <tsukihi-picker mode="datetime" label="Winter market starts" time-zone="Europe/Warsaw"
+            value="2026-12-24T18:00[Europe/Warsaw]" zone-selector></tsukihi-picker>
+    </section>
+</body>
+</html>

@@ -72,6 +72,10 @@ writes repeating events.
 `demo/index.html` shows every mode. Build, then serve the repository root
 with any static server and open `/demo/`.
 
+`playground/` is the same pickers with a [DialKit](https://github.com/joshpuckett/dialkit)
+panel, for live changes to the `--tsukihi-*` tokens. Build, serve the
+repository root and open `/playground/`. DialKit is a dev dependency only.
+
 `site/` is the landing page on GitHub Pages. `./site/build.sh` builds it
 into `_site/`, which any static server can serve.
 
