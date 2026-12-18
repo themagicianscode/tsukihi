@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" role="img" aria-labelledby="t">
+<title id="t">Tsukihi: a sun sets, a moon rises, and the selected day moves on</title>
+<style>
+.wheel{transform-box:view-box;transform-origin:120px 168px;animation:turn 6s infinite}
+.sky{fill:oklch(96% .07 92);animation:dusk 6s infinite}
+.stars{opacity:0;animation:twinkle 6s infinite}
+.today{animation:advance 42s steps(7) infinite}
+@keyframes turn{0%,40%{transform:rotate(0);animation-timing-function:cubic-bezier(.7,0,.3,1)}50%,90%{transform:rotate(180deg);animation-timing-function:cubic-bezier(.7,0,.3,1)}100%{transform:rotate(360deg)}}
+@keyframes dusk{0%,38%,100%{fill:oklch(96% .07 92)}52%,88%{fill:oklch(19% 0 0)}}
+@keyframes twinkle{0%,48%,92%,100%{opacity:0}56%,84%{opacity:1}}
+@keyframes advance{to{transform:translateX(182px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<defs>
+<clipPath id="tile"><path d="M240 120 239.7 157.6 238.8 173 237.4 184.7 235.3 194.2 232.7 202.4 229.4 209.4 225.5 215.6 220.9 220.9 215.6 225.5 209.4 229.4 202.4 232.7 194.2 235.3 184.7 237.4 173 238.8 157.6 239.7 120 240 82.4 239.7 67 238.8 55.3 237.4 45.8 235.3 37.6 232.7 30.6 229.4 24.4 225.5 19.1 220.9 14.5 215.6 10.6 209.4 7.3 202.4 4.7 194.2 2.6 184.7 1.2 173 0.3 157.6 0 120 0.3 82.4 1.2 67 2.6 55.3 4.7 45.8 7.3 37.6 10.6 30.6 14.5 24.4 19.1 19.1 24.4 14.5 30.6 10.6 37.6 7.3 45.8 4.7 55.3 2.6 67 1.2 82.4 0.3 120 0 157.6 0.3 173 1.2 184.7 2.6 194.2 4.7 202.4 7.3 209.4 10.6 215.6 14.5 220.9 19.1 225.5 24.4 229.4 30.6 232.7 37.6 235.3 45.8 237.4 55.3 238.8 67 239.7 82.4Z"/></clipPath>
+<clipPath id="above"><rect width="240" height="168"/></clipPath>
+<mask id="crescent" maskUnits="userSpaceOnUse" x="0" y="0" width="240" height="300"><rect width="240" height="300" fill="#fff"/><circle cx="134" cy="252" r="24"/></mask>
+</defs>
+<g clip-path="url(#tile)">
+<rect width="240" height="240" fill="oklch(100% 0 0)"/>
+<rect class="sky" width="240" height="168"/>
+<g class="stars" fill="oklch(100% 0 0)"><circle cx="48" cy="52" r="2.5"/><circle cx="186" cy="38" r="2"/><circle cx="202" cy="110" r="2.5"/><circle cx="70" cy="122" r="2"/></g>
+<g clip-path="url(#above)"><g class="wheel">
+<circle cx="120" cy="78" r="30" fill="oklch(86% .175 88)"/>
+<circle cx="120" cy="258" r="28" fill="oklch(96% .07 92)" mask="url(#crescent)"/>
+</g></g>
+<g fill="none" stroke="oklch(92% 0 0)" stroke-width="2"><circle cx="42" cy="200" r="9"/><circle cx="68" cy="200" r="9"/><circle cx="94" cy="200" r="9"/><circle cx="120" cy="200" r="9"/><circle cx="146" cy="200" r="9"/><circle cx="172" cy="200" r="9"/><circle cx="198" cy="200" r="9"/></g>
+<circle class="today" cx="42" cy="200" r="11" fill="oklch(86% .175 88)"/>
+</g>
+<path d="M240 120 239.7 157.6 238.8 173 237.4 184.7 235.3 194.2 232.7 202.4 229.4 209.4 225.5 215.6 220.9 220.9 215.6 225.5 209.4 229.4 202.4 232.7 194.2 235.3 184.7 237.4 173 238.8 157.6 239.7 120 240 82.4 239.7 67 238.8 55.3 237.4 45.8 235.3 37.6 232.7 30.6 229.4 24.4 225.5 19.1 220.9 14.5 215.6 10.6 209.4 7.3 202.4 4.7 194.2 2.6 184.7 1.2 173 0.3 157.6 0 120 0.3 82.4 1.2 67 2.6 55.3 4.7 45.8 7.3 37.6 10.6 30.6 14.5 24.4 19.1 19.1 24.4 14.5 30.6 10.6 37.6 7.3 45.8 4.7 55.3 2.6 67 1.2 82.4 0.3 120 0 157.6 0.3 173 1.2 184.7 2.6 194.2 4.7 202.4 7.3 209.4 10.6 215.6 14.5 220.9 19.1 225.5 24.4 229.4 30.6 232.7 37.6 235.3 45.8 237.4 55.3 238.8 67 239.7 82.4Z" fill="none" stroke="oklch(92% 0 0)" stroke-width="2"/>
+</svg>
