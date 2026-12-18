@@ -6,8 +6,15 @@
         "src/component/tokens.ts",
         "test/**/*.test.ts",
         "scripts/*.js",
-        ".claude/hooks/*.mjs"
+        ".claude/hooks/*.mjs",
+        "playground/*.js"
     ],
-    "project": ["src/**/*.ts", "test/**/*.ts", "scripts/*.js", ".claude/hooks/*.mjs"],
+    "project": [
+        "src/**/*.ts",
+        "test/**/*.ts",
+        "scripts/*.js",
+        ".claude/hooks/*.mjs",
+        "playground/*.js"
+    ],
     "ignoreExportsUsedInFile": false
 }
