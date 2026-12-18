@@ -18,6 +18,12 @@ jobs:
     ci:
         runs-on: ubuntu-24.04
         timeout-minutes: 20
+        # Playwright's image ships the browsers and their Linux packages, so
+        # ci installs neither. npm run check:deps keeps its tag on playwright's
+        # version in package-lock.json.
+        container:
+            image: mcr.microsoft.com/playwright:v1.63.0-noble
+            options: --user 1001 --ipc=host
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
@@ -30,5 +36,8 @@ jobs:
               with:
                   node-version-file: .nvmrc
             - run: npm ci
-            - run: npx playwright install --with-deps chromium webkit
+            # Does nothing when the image has these browsers. An install once
+            # hung for 9 minutes, so a slow one fails fast.
+            - run: npx playwright install chromium webkit
+              timeout-minutes: 3
             - run: npm run ci
