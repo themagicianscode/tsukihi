@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/logo.svg" width="160" height="160" alt="Tsukihi logo: a sun sets, a moon rises, and the selected day moves on"></p>
+
 # tsukihi 月日
 
 Tsukihi (月日) means "moons and suns": the passing of days.
@@ -116,7 +118,9 @@ House rules, enforced by the scripts above:
   depth 3, and each file to 300 lines (`biome.json`).
 
 `npm install` points git at `.githooks/`: pre-commit checks formatting and
-lint, pre-push runs `npm run ci`. There is no hosted CI yet.
+lint, pre-push runs `npm run ci`. GitHub Actions runs the same `npm run ci` on
+every PR and on main, and releases from main
+(`docs/decisions/0008-release-from-github.md`).
 
 Agents: see CLAUDE.md. Claude Code hooks in `.claude/` run lint and typecheck
 after edits and `npm run ci` before a task is reported done. They also ask the
