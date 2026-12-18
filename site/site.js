@@ -15,6 +15,9 @@ const SUBMITS = {
     datetime: "2026-12-24T18:00",
 };
 
+/** The form field names the examples use, so copied markup submits its value. */
+const NAMES = { single: "day", range: "stay", datetime: "starts" };
+
 const FIXED_ZONE = "Europe/Warsaw";
 
 /** Theme null: the picker follows the system until a Theming pill is pressed. */
@@ -25,7 +28,10 @@ const picker = document.getElementById("demo");
 /** The demo's attributes for the current state, in the order the code shows them. */
 function attributes() {
     const labels = LABELS[state.locale];
-    const attrs = [["mode", state.mode]];
+    const attrs = [
+        ["name", NAMES[state.mode]],
+        ["mode", state.mode],
+    ];
     if (state.locale !== "en-GB") attrs.push(["locale", state.locale]);
     if (state.mode === "single") attrs.push(["label", labels.single]);
     if (state.mode === "range") attrs.push(["label", labels.start], ["end-label", labels.end]);
@@ -52,13 +58,22 @@ function markup(attrs) {
     return `<tsukihi-picker\n  ${lines.join("\n  ")}>\n</tsukihi-picker>`;
 }
 
+// Each snippet forces its theme, so it gives the same look on any system.
 const LIGHT_CSS = `tsukihi-picker {
   font-family: "Allo", sans-serif;
-  --tsukihi-color-accent: oklch(86% 0.175 88);
+  --tsukihi-color-surface: oklch(100% 0 0);
+  --tsukihi-color-ink: oklch(19% 0 0);
+  --tsukihi-color-muted: oklch(53% 0 0);
+  --tsukihi-color-hairline: oklch(92% 0 0);
+  --tsukihi-color-subtle: oklch(97% 0 0);
+  --tsukihi-color-accent-soft: oklch(96% 0.07 92);
+  --tsukihi-color-danger: oklch(58% 0.21 29);
+  --tsukihi-color-scrim: oklch(19% 0 0 / 40%);
+  color: oklch(19% 0 0);
 }`;
 
-const DARK_CSS = `/* Dark follows the system. This forces it. */
-tsukihi-picker {
+const DARK_CSS = `tsukihi-picker {
+  font-family: "Allo", sans-serif;
   --tsukihi-color-surface: oklch(17% 0 0);
   --tsukihi-color-ink: oklch(96% 0 0);
   --tsukihi-color-muted: oklch(72% 0 0);
@@ -67,6 +82,7 @@ tsukihi-picker {
   --tsukihi-color-accent-soft: oklch(34% 0.07 88);
   --tsukihi-color-danger: oklch(70% 0.19 29);
   --tsukihi-color-scrim: oklch(0% 0 0 / 60%);
+  color: oklch(96% 0 0);
 }`;
 
 const CODE = {
