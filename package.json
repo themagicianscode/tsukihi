@@ -61,5 +61,8 @@
         "temporal-polyfill": "1.0.9",
         "typescript": "7.0.2",
         "vitest": "5.1.2"
+    },
+    "overrides": {
+        "qs": "6.17.2"
     }
 }
