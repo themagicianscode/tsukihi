@@ -1,0 +1,21 @@
+name: Feature request
+description: An idea for the core or the picker.
+labels: [enhancement]
+body:
+    - type: textarea
+      id: problem
+      attributes:
+          label: Problem
+          description: What do you want to do that Tsukihi does not let you do now?
+      validations:
+          required: true
+    - type: textarea
+      id: idea
+      attributes:
+          label: Idea
+          description: How could Tsukihi help? Add an example of the API or the behaviour if you can.
+    - type: textarea
+      id: other
+      attributes:
+          label: Other options
+          description: What do you do now, and what other solutions did you look at?

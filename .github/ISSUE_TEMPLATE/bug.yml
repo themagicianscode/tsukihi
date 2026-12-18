@@ -1,0 +1,37 @@
+name: Bug report
+description: Something in the core or the picker does not work as it should.
+labels: [bug]
+body:
+    - type: textarea
+      id: what
+      attributes:
+          label: What happened
+          description: What you did, what you expected and what you got.
+      validations:
+          required: true
+    - type: textarea
+      id: steps
+      attributes:
+          label: Steps to reproduce
+          description: The smallest code or steps that show the problem.
+          render: html
+      validations:
+          required: true
+    - type: input
+      id: version
+      attributes:
+          label: Tsukihi version
+          placeholder: "0.0.3"
+      validations:
+          required: true
+    - type: input
+      id: environment
+      attributes:
+          label: Browser or Node version, and OS
+          placeholder: "Safari 27.3, macOS 27"
+    - type: input
+      id: locale
+      attributes:
+          label: Locale and time zone
+          description: Many date bugs show only in one locale or zone.
+          placeholder: "pl-PL, Europe/Warsaw"

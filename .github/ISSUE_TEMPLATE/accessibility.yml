@@ -1,0 +1,29 @@
+name: Accessibility barrier
+description: Something stops you or a user from using the picker. See ACCESSIBILITY.md.
+labels: [accessibility]
+body:
+    - type: textarea
+      id: barrier
+      attributes:
+          label: Barrier
+          description: What you tried to do, and what stopped you.
+      validations:
+          required: true
+    - type: input
+      id: assistive
+      attributes:
+          label: Assistive technology
+          description: Screen reader, magnifier, voice control, switch or keyboard only. Add the version.
+          placeholder: "VoiceOver on iOS 27.3"
+    - type: input
+      id: browser
+      attributes:
+          label: Browser and OS
+          placeholder: "Safari 27.3, iOS 27.3"
+      validations:
+          required: true
+    - type: input
+      id: locale
+      attributes:
+          label: Language of the page
+          placeholder: "ar"
