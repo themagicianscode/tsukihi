@@ -29,9 +29,6 @@ const wheelCss = `
     font-size: var(--tsukihi-text-time); white-space: nowrap; cursor: pointer;
 }
 .wheel-year .wheel-row { justify-content: center; }
-/* Far rows drift towards the wheel's middle, as on one drum: --lean is that side. */
-.wheel-column:first-child, :dir(rtl) .wheel-column:last-child { --lean: 1; }
-.wheel-column:last-child, :dir(rtl) .wheel-column:first-child { --lean: -1; }
 /* The label turns, not the row: WebKit snaps to a row's transformed box. */
 @supports (animation-timeline: view()) {
     .wheel-row > span { animation: tsukihi-drum linear both; animation-timeline: view(); }
@@ -44,15 +41,15 @@ const wheelCss = `
  * off-centre vanishing point shears the text.
  */
 @keyframes tsukihi-drum {
-    0% { opacity: 0; translate: calc(var(--lean) * 21px) -52px; transform: perspective(160px) translateZ(-33px) rotateX(-80deg); }
-    12.5% { opacity: 0.16; translate: calc(var(--lean) * 13px) -23px; transform: perspective(160px) translateZ(-20px) rotateX(-60deg); }
-    25% { opacity: 0.3; translate: calc(var(--lean) * 6px) -7px; transform: perspective(160px) translateZ(-9px) rotateX(-40deg); }
-    37.5% { opacity: 0.5; translate: calc(var(--lean) * 2px) -1px; transform: perspective(160px) translateZ(-2px) rotateX(-20deg); }
+    0% { opacity: 0; translate: 0 -52px; transform: perspective(160px) translateZ(-33px) rotateX(-80deg); }
+    12.5% { opacity: 0.16; translate: 0 -23px; transform: perspective(160px) translateZ(-20px) rotateX(-60deg); }
+    25% { opacity: 0.3; translate: 0 -7px; transform: perspective(160px) translateZ(-9px) rotateX(-40deg); }
+    37.5% { opacity: 0.5; translate: 0 -1px; transform: perspective(160px) translateZ(-2px) rotateX(-20deg); }
     50% { opacity: 1; translate: 0 0; transform: perspective(160px) translateZ(0) rotateX(0deg); }
-    62.5% { opacity: 0.5; translate: calc(var(--lean) * 2px) 1px; transform: perspective(160px) translateZ(-2px) rotateX(20deg); }
-    75% { opacity: 0.3; translate: calc(var(--lean) * 6px) 7px; transform: perspective(160px) translateZ(-9px) rotateX(40deg); }
-    87.5% { opacity: 0.16; translate: calc(var(--lean) * 13px) 23px; transform: perspective(160px) translateZ(-20px) rotateX(60deg); }
-    100% { opacity: 0; translate: calc(var(--lean) * 21px) 52px; transform: perspective(160px) translateZ(-33px) rotateX(80deg); }
+    62.5% { opacity: 0.5; translate: 0 1px; transform: perspective(160px) translateZ(-2px) rotateX(20deg); }
+    75% { opacity: 0.3; translate: 0 7px; transform: perspective(160px) translateZ(-9px) rotateX(40deg); }
+    87.5% { opacity: 0.16; translate: 0 23px; transform: perspective(160px) translateZ(-20px) rotateX(60deg); }
+    100% { opacity: 0; translate: 0 52px; transform: perspective(160px) translateZ(-33px) rotateX(80deg); }
 }
 `;
 
