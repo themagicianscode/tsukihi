@@ -1,7 +1,12 @@
 {
     "source": "Paper file \"tsukihi\", get_tokens (json). Re-export from Paper; never edit by hand.",
-    "file": { "id": "01M9WNPYXTZS4QVBW1T3BR94XV", "name": "tsukihi" },
-    "contentHash": { "tokens": "a461c5c7" },
+    "file": {
+        "id": "01M9WNPYXTZS4QVBW1T3BR94XV",
+        "name": "tsukihi"
+    },
+    "contentHash": {
+        "tokens": "12164d45"
+    },
     "tokens": [
         {
             "name": "--color-surface",
@@ -69,60 +74,232 @@
             "value": "oklch(17% 0 0)",
             "description": "Dark theme: night departure board."
         },
-        { "name": "--color-dark-ink", "type": "color", "value": "oklch(96% 0 0)" },
-        { "name": "--color-dark-muted", "type": "color", "value": "oklch(72% 0 0)" },
-        { "name": "--color-dark-hairline", "type": "color", "value": "oklch(32% 0 0)" },
-        { "name": "--color-dark-subtle", "type": "color", "value": "oklch(24% 0 0)" },
-        { "name": "--color-dark-accent", "type": "color", "value": "oklch(86% 0.175 88)" },
-        { "name": "--color-dark-accent-soft", "type": "color", "value": "oklch(34% 0.070 88)" },
-        { "name": "--color-dark-danger", "type": "color", "value": "oklch(70% 0.190 29)" },
-        { "name": "--color-dark-scrim", "type": "color", "value": "oklch(0% 0 0 / 60%)" },
+        {
+            "name": "--color-dark-ink",
+            "type": "color",
+            "value": "oklch(96% 0 0)"
+        },
+        {
+            "name": "--color-dark-muted",
+            "type": "color",
+            "value": "oklch(72% 0 0)"
+        },
+        {
+            "name": "--color-dark-hairline",
+            "type": "color",
+            "value": "oklch(32% 0 0)"
+        },
+        {
+            "name": "--color-dark-subtle",
+            "type": "color",
+            "value": "oklch(24% 0 0)"
+        },
+        {
+            "name": "--color-dark-accent",
+            "type": "color",
+            "value": "oklch(86% 0.175 88)"
+        },
+        {
+            "name": "--color-dark-accent-soft",
+            "type": "color",
+            "value": "oklch(34% 0.070 88)"
+        },
+        {
+            "name": "--color-dark-danger",
+            "type": "color",
+            "value": "oklch(70% 0.190 29)"
+        },
+        {
+            "name": "--color-dark-scrim",
+            "type": "color",
+            "value": "oklch(0% 0 0 / 60%)"
+        },
+        {
+            "name": "--color-accent-tint",
+            "type": "color",
+            "value": "oklch(91% 0.120 90)",
+            "description": "Hovered or focused candidate range end while awaiting the end: between the pale band and the solid accent."
+        },
+        {
+            "name": "--color-dark-accent-tint",
+            "type": "color",
+            "value": "oklch(50% 0.110 88)",
+            "description": "Dark theme: hovered candidate range end, between the dark band and the solid accent."
+        },
         {
             "name": "--font-sans",
             "type": "fontFamily",
-            "value": "\"Inter\"",
-            "description": "Stand-in. The shipped component inherits the host page font."
+            "value": "\"Allo Variable\"",
+            "description": "Allo (Inter-based, OFL), owner choice 2026-12-18. Design and demo font only: the shipped component inherits the host page font via --tsukihi-font. Latin and Cyrillic only, so Arabic and Japanese keep their own tokens. Keep tabular-nums on figures."
         },
-        { "name": "--font-arabic", "type": "fontFamily", "value": "\"IBM Plex Sans Arabic\"" },
-        { "name": "--font-jp", "type": "fontFamily", "value": "\"Noto Sans JP\"" },
+        {
+            "name": "--font-arabic",
+            "type": "fontFamily",
+            "value": "\"IBM Plex Sans Arabic\""
+        },
+        {
+            "name": "--font-jp",
+            "type": "fontFamily",
+            "value": "\"Noto Sans JP\""
+        },
+        {
+            "name": "--font-mono",
+            "type": "fontFamily",
+            "value": "\"JetBrains Mono\"",
+            "description": "Code blocks and inline code on the landing page. Site only, not the package."
+        },
         {
             "name": "--text-label",
             "type": "fontSize",
             "value": "12px",
             "description": "Uppercase labels only."
         },
-        { "name": "--text-small", "type": "fontSize", "value": "14px" },
+        {
+            "name": "--text-small",
+            "type": "fontSize",
+            "value": "14px"
+        },
         {
             "name": "--text-body",
             "type": "fontSize",
             "value": "16px",
             "description": "Day numbers and every text field (iOS zoom rule)."
         },
-        { "name": "--text-time", "type": "fontSize", "value": "20px" },
-        { "name": "--text-title", "type": "fontSize", "value": "28px" },
-        { "name": "--font-weight-regular", "type": "fontWeight", "value": "400" },
-        { "name": "--font-weight-medium", "type": "fontWeight", "value": "500" },
-        { "name": "--font-weight-semibold", "type": "fontWeight", "value": "600" },
-        { "name": "--font-weight-bold", "type": "fontWeight", "value": "700" },
-        { "name": "--tracking-tight", "type": "letterSpacing", "value": "-0.02em" },
-        { "name": "--tracking-label", "type": "letterSpacing", "value": "0.08em" },
-        { "name": "--leading-label", "type": "lineHeight", "value": "16px" },
-        { "name": "--leading-body", "type": "lineHeight", "value": "24px" },
-        { "name": "--leading-title", "type": "lineHeight", "value": "32px" },
-        { "name": "--opacity-disabled", "type": "opacity", "value": "40%" },
+        {
+            "name": "--text-time",
+            "type": "fontSize",
+            "value": "20px"
+        },
+        {
+            "name": "--text-title",
+            "type": "fontSize",
+            "value": "28px"
+        },
+        {
+            "name": "--text-heading",
+            "type": "fontSize",
+            "value": "40px",
+            "description": "Landing page section headings"
+        },
+        {
+            "name": "--text-display",
+            "type": "fontSize",
+            "value": "88px",
+            "description": "Landing page hero wordmark"
+        },
+        {
+            "name": "--font-weight-regular",
+            "type": "fontWeight",
+            "value": "400"
+        },
+        {
+            "name": "--font-weight-medium",
+            "type": "fontWeight",
+            "value": "500"
+        },
+        {
+            "name": "--font-weight-semibold",
+            "type": "fontWeight",
+            "value": "600"
+        },
+        {
+            "name": "--font-weight-bold",
+            "type": "fontWeight",
+            "value": "700"
+        },
+        {
+            "name": "--tracking-tight",
+            "type": "letterSpacing",
+            "value": "-0.02em"
+        },
+        {
+            "name": "--tracking-label",
+            "type": "letterSpacing",
+            "value": "0.08em"
+        },
+        {
+            "name": "--tracking-display",
+            "type": "letterSpacing",
+            "value": "-0.04em",
+            "description": "Hero wordmark and section headings"
+        },
+        {
+            "name": "--leading-label",
+            "type": "lineHeight",
+            "value": "16px"
+        },
+        {
+            "name": "--leading-body",
+            "type": "lineHeight",
+            "value": "24px"
+        },
+        {
+            "name": "--leading-title",
+            "type": "lineHeight",
+            "value": "32px"
+        },
+        {
+            "name": "--leading-heading",
+            "type": "lineHeight",
+            "value": "44px"
+        },
+        {
+            "name": "--leading-display",
+            "type": "lineHeight",
+            "value": "88px"
+        },
+        {
+            "name": "--opacity-disabled",
+            "type": "opacity",
+            "value": "40%"
+        },
         {
             "name": "--breakpoint-sheet",
             "type": "breakpoint",
             "value": "480px",
             "description": "Below this width the picker opens as a bottom sheet."
         },
-        { "name": "--container-popover", "type": "container", "value": "340px" },
-        { "name": "--spacing-1", "type": "spacing", "value": "4px" },
-        { "name": "--spacing-2", "type": "spacing", "value": "8px" },
-        { "name": "--spacing-3", "type": "spacing", "value": "12px" },
-        { "name": "--spacing-4", "type": "spacing", "value": "16px" },
-        { "name": "--spacing-6", "type": "spacing", "value": "24px" },
-        { "name": "--spacing-8", "type": "spacing", "value": "32px" },
+        {
+            "name": "--container-popover",
+            "type": "container",
+            "value": "340px"
+        },
+        {
+            "name": "--container-page",
+            "type": "container",
+            "value": "640px",
+            "description": "Landing page content column (single narrow column, Sonner style)"
+        },
+        {
+            "name": "--spacing-1",
+            "type": "spacing",
+            "value": "4px"
+        },
+        {
+            "name": "--spacing-2",
+            "type": "spacing",
+            "value": "8px"
+        },
+        {
+            "name": "--spacing-3",
+            "type": "spacing",
+            "value": "12px"
+        },
+        {
+            "name": "--spacing-4",
+            "type": "spacing",
+            "value": "16px"
+        },
+        {
+            "name": "--spacing-6",
+            "type": "spacing",
+            "value": "24px"
+        },
+        {
+            "name": "--spacing-8",
+            "type": "spacing",
+            "value": "32px"
+        },
         {
             "name": "--spacing-cell",
             "type": "spacing",
@@ -130,10 +307,26 @@
             "description": "Day cell and touch target size (WCAG 2.5.5 / Apple HIG 44pt)."
         },
         {
+            "name": "--spacing-12",
+            "type": "spacing",
+            "value": "48px"
+        },
+        {
+            "name": "--spacing-16",
+            "type": "spacing",
+            "value": "64px"
+        },
+        {
+            "name": "--spacing-24",
+            "type": "spacing",
+            "value": "96px",
+            "description": "Vertical space between landing page sections"
+        },
+        {
             "name": "--radius-cell",
             "type": "radius",
             "value": "20px",
-            "description": "Day cells, icon buttons, zone rows, time segments. Squircle corners."
+            "description": "Icon buttons, zone rows, time segments. Squircle corners. Day cells use --radius-full."
         },
         {
             "name": "--radius-popover",
@@ -152,6 +345,12 @@
             "type": "radius",
             "value": "26px",
             "description": "Fields, time field and buttons. Squircle corners."
+        },
+        {
+            "name": "--radius-full",
+            "type": "radius",
+            "value": "9999px",
+            "description": "Fully round: a circle on square elements (day cells), a capsule on others. Plain round corners, no squircle, so outlines keep an even width."
         }
     ]
 }
