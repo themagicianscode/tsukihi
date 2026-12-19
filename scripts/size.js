@@ -17,8 +17,9 @@ const BUDGETS = {
     core: 12_500,
     // The <tsukihi-picker> element with its CSS and the design tokens: 14.5 KB
     // at its first build, 16.6 KB after two Codex review rounds, 20.5 KB with
-    // the opt-in zone selector and the phone range summary (2026-12-16).
-    component: 21_000,
+    // the opt-in zone selector and the phone range summary (2026-12-16),
+    // 24.6 KB with the month and year wheel (owner approved 25.5 KB, 2026-12-19).
+    component: 25_500,
 };
 
 const dist = fileURLToPath(new URL("../dist/", import.meta.url));

@@ -440,8 +440,6 @@ export declare class WheelControl {
 }
 
 // component/wheel.d.ts
-/** The height of one row: the selected row is a 44px tap target. */
-export declare const ROW_HEIGHT = 44;
 /** One column: the labels top to bottom, and which one is selected. */
 interface WheelColumnText {
     /** The field's name, such as "month" (Intl.DisplayNames). */
@@ -470,6 +468,8 @@ export declare function monthYearWheel(text: WheelText): HTMLElement;
  * after each render.
  */
 export declare function centreWheel(root: ParentNode): void;
+/** Where `column` scrolls to put row `index` in the band. Rows are as tall as the cell token. */
+export declare function rowTop(column: HTMLElement, index: number): number;
 /** The row index nearest the band in a scrolled column. */
 export declare function rowAt(column: HTMLElement): number;
 export {};

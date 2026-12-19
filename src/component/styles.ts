@@ -12,7 +12,7 @@ const shadow = (y: number, blur: number, amount: number) =>
  * the band. Without scroll-driven animations the rows stay flat.
  */
 const wheelCss = `
-.wheel { position: relative; display: flex; justify-content: center; gap: calc(2 * var(--tsukihi-spacing-6)); height: 308px; }
+.wheel { position: relative; display: flex; justify-content: center; gap: calc(2 * var(--tsukihi-spacing-6)); height: calc(7 * var(--tsukihi-spacing-cell)); }
 .wheel::before {
     content: ""; position: absolute; inset-inline: 0; top: calc(50% - var(--tsukihi-spacing-cell) / 2);
     height: var(--tsukihi-spacing-cell); background: var(--tsukihi-color-subtle);
@@ -20,7 +20,7 @@ const wheelCss = `
 }
 .wheel-column {
     position: relative; min-width: 0; height: 100%; overflow: hidden auto; overscroll-behavior: contain;
-    padding-block: calc(154px - var(--tsukihi-spacing-cell) / 2);
+    padding-block: calc(3 * var(--tsukihi-spacing-cell));
     scroll-snap-type: y mandatory; scrollbar-width: none; border-radius: var(--tsukihi-radius-control);
 }
 .wheel-column::-webkit-scrollbar { display: none; }

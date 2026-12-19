@@ -2,12 +2,9 @@ import { el } from "./dom.ts";
 
 // MonthYearWheel and WheelColumn from Paper: two snapping columns, months and
 // years, that replace the grid while the header's title is open. Each column
-// is a spinbutton (APG has no wheel pattern; iOS exposes its wheel the same
-// way). Rows are for the pointer and the eye, so they stay out of the
+// is a spinbutton. APG has no wheel pattern, and iOS exposes its wheel the
+// same way. Rows are for the pointer and the eye, so they stay out of the
 // accessibility tree. styles.ts draws the drum.
-
-/** The height of one row: the selected row is a 44px tap target. */
-export const ROW_HEIGHT = 44;
 
 /** One column: the labels top to bottom, and which one is selected. */
 interface WheelColumnText {
@@ -69,12 +66,21 @@ export function monthYearWheel(text: WheelText): HTMLElement {
  */
 export function centreWheel(root: ParentNode): void {
     for (const column of root.querySelectorAll<HTMLElement>(".wheel-column")) {
-        const top = Number(column.dataset["selected"]) * ROW_HEIGHT;
+        const top = rowTop(column, Number(column.dataset["selected"]));
         if (column.scrollTop !== top) column.scrollTop = top;
     }
 }
 
+/** Where `column` scrolls to put row `index` in the band. Rows are as tall as the cell token. */
+export function rowTop(column: HTMLElement, index: number): number {
+    return index * rowHeight(column);
+}
+
 /** The row index nearest the band in a scrolled column. */
 export function rowAt(column: HTMLElement): number {
-    return Math.round(column.scrollTop / ROW_HEIGHT);
+    return Math.round(column.scrollTop / rowHeight(column));
+}
+
+function rowHeight(column: HTMLElement): number {
+    return column.querySelector<HTMLElement>(".wheel-row")?.offsetHeight || 1;
 }

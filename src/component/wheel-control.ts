@@ -1,18 +1,12 @@
-import {
-    fromParts,
-    toParts,
-    type FocusMove,
-    type PickerEvent,
-    type PickerState,
-} from "../core/index.ts";
+import { fromParts, toParts, type PickerEvent, type PickerState } from "../core/index.ts";
 import { onGrid } from "./panel-events.ts";
-import { centreWheel, ROW_HEIGHT, rowAt, type WheelColumnKind } from "./wheel.ts";
+import { centreWheel, rowAt, rowTop, type WheelColumnKind } from "./wheel.ts";
 
 // The month and year wheel's behaviour. Whether it is open is the panel's
 // own view state, like the zone search text: it never changes the value.
-// Scrolling, a tap on a row and the arrow keys all move the grid's focus to
-// another month with SHOW_MONTH or MOVE, so the grid behind the wheel always
-// shows what the wheel shows (docs/picker-statechart.md).
+// Scrolling, a tap on a row and the arrow keys all send SHOW_MONTH. So the
+// grid behind the wheel always shows what the wheel shows
+// (docs/picker-statechart.md).
 
 /** What the wheel needs from the element. */
 export interface WheelHost {
@@ -24,10 +18,7 @@ export interface WheelHost {
 const SETTLE_MS = 120;
 
 /** Up and down step a column: the month column by a month, the year column by a year. */
-const ARROWS: Readonly<Record<string, Readonly<Record<WheelColumnKind, FocusMove>>>> = {
-    ArrowUp: { month: "month-prev", year: "year-prev" },
-    ArrowDown: { month: "month-next", year: "year-next" },
-};
+const STEPS: Readonly<Record<string, number>> = { ArrowUp: -1, ArrowDown: 1 };
 
 export class WheelControl {
     #open = false;
@@ -68,7 +59,10 @@ export class WheelControl {
         if (target?.closest("[data-wheel='toggle']")) this.#toggle(!this.#open);
         else if (row && column) {
             column.focus();
-            column.scrollTo({ top: Number(row.dataset["index"]) * ROW_HEIGHT, behavior: "smooth" });
+            column.scrollTo({
+                top: rowTop(column, Number(row.dataset["index"])),
+                behavior: "smooth",
+            });
         } else return;
         e.stopPropagation();
     }
@@ -77,12 +71,30 @@ export class WheelControl {
     #key(e: KeyboardEvent): void {
         const kind = columnKind(e.target);
         if (kind === null) return;
-        const move = ARROWS[e.key]?.[kind];
-        if (move !== undefined) this.#send({ type: "MOVE", move });
+        const step = STEPS[e.key];
+        if (step !== undefined) this.#step(kind, step);
         else if (e.key === "Escape" || e.key === "Enter" || e.key === " ") this.#toggle(false);
         else return;
         e.preventDefault();
         e.stopPropagation();
+    }
+
+    /** Steps one column by a month or a year. */
+    #step(kind: WheelColumnKind, step: number): void {
+        const view = this.#state().view;
+        if (view === null) return;
+        const { year, month } = toParts(view.focus);
+        const index = year * 12 + month - 1 + (kind === "month" ? step : 12 * step);
+        this.#show(Math.floor(index / 12), (index % 12) + 1);
+    }
+
+    /** Shows a month, if its year is one the year column offers. */
+    #show(year: number, month: number): void {
+        const years = this.#panel.querySelector(".wheel-year");
+        const bound = (name: string) => Number(years?.getAttribute(name));
+        if (year < bound("aria-valuemin") || year > bound("aria-valuemax")) return;
+        const first = fromParts({ year, month, day: 1 });
+        if (first !== null) this.#send({ type: "SHOW_MONTH", month: first });
     }
 
     /** Sends `event` for the grid's focus, switching a date-time picker to the grid first. */
@@ -98,23 +110,21 @@ export class WheelControl {
     }
 
     #onScroll(target: EventTarget | null): void {
-        if (!(target instanceof HTMLElement) || columnKind(target) === null) return;
+        if (columnKind(target) === null) return;
         clearTimeout(this.#timer);
-        this.#timer = setTimeout(() => this.#settle(target), SETTLE_MS);
+        this.#timer = setTimeout(() => this.#settle(), SETTLE_MS);
     }
 
-    /** Shows the month of the row that came to rest in the band. */
-    #settle(column: HTMLElement): void {
-        const state = this.#state();
-        if (!this.#open || state.view === null || !column.isConnected) return;
-        const { year, month } = toParts(state.view.focus);
-        const index = rowAt(column);
-        const picked =
-            columnKind(column) === "month"
-                ? { year, month: (index % 12) + 1, day: 1 }
-                : { year: Number(column.getAttribute("aria-valuemin")) + index, month, day: 1 };
-        const first = fromParts(picked);
-        if (first !== null) this.#send({ type: "SHOW_MONTH", month: first });
+    /**
+     * Shows the month and year that came to rest in the band. It reads both
+     * columns, so a flick on one and then the other within SETTLE_MS keeps both.
+     */
+    #settle(): void {
+        const months = this.#panel.querySelector<HTMLElement>(".wheel-month");
+        const years = this.#panel.querySelector<HTMLElement>(".wheel-year");
+        if (!this.#open || months === null || years === null) return;
+        const year = Number(years.getAttribute("aria-valuemin")) + rowAt(years);
+        this.#show(year, (rowAt(months) % 12) + 1);
     }
 }
 

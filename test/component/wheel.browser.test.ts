@@ -73,6 +73,18 @@ describe("tsukihi-picker: month and year wheel", () => {
             "2029",
             "2032",
         ]);
+        year.focus();
+        await userEvent.keyboard("{ArrowDown}{ArrowDown}");
+        expect(title(picker)).toBe("March 2032");
+    });
+
+    it("reads both columns when they come to rest, at any cell size", async () => {
+        const picker = mount({ value: "2031-03-10", locale: "en-GB" });
+        picker.style.setProperty("--tsukihi-spacing-cell", "56px");
+        await openWheel(picker);
+        column(picker, "year").scrollTop += 2 * 56;
+        column(picker, "month").scrollTop += 56;
+        await expect.poll(() => title(picker)).toBe("April 2033");
     });
 
     it("moves a date-time picker's focus on the grid, not the time", async () => {
