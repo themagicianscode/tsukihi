@@ -15,8 +15,9 @@ export const pickerCss: string = `
 }
 :host([hidden]) { display: none; }
 * { box-sizing: border-box; }
-/* Squircle corners, as in Paper. Browsers without corner-shape keep plain rounded corners. */
-.box, .icon-button, .panel, .day, .zone-option, .button { corner-shape: squircle; }
+/* Squircle corners, as in Paper. Browsers without corner-shape keep plain rounded corners.
+   Day circles stay round: a squircle ring is thicker at its corners. */
+.box, .icon-button, .panel, .zone-option, .button { corner-shape: squircle; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 svg { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
 
@@ -86,10 +87,11 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: roun
     font-weight: var(--tsukihi-font-weight-semibold); letter-spacing: var(--tsukihi-tracking-label);
     color: var(--tsukihi-color-muted);
 }
-.cell { padding: 0; text-align: center; height: var(--tsukihi-spacing-cell); }
+.cell { position: relative; padding: 0; text-align: center; height: var(--tsukihi-spacing-cell); }
 .day {
+    position: relative;
     width: var(--tsukihi-spacing-cell); height: var(--tsukihi-spacing-cell);
-    border: 0; border-radius: var(--tsukihi-radius-cell);
+    border: 0; border-radius: var(--tsukihi-radius-full);
     font-size: var(--tsukihi-text-body); line-height: var(--tsukihi-leading-body);
     font-weight: var(--tsukihi-font-weight-medium);
 }
@@ -97,20 +99,28 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: roun
 .day[aria-current="date"] { box-shadow: inset 0 0 0 1.5px var(--tsukihi-color-ink); }
 [data-look="outside"] .day, [data-look="disabled"] .day { color: var(--tsukihi-color-muted); }
 [data-look="disabled"] .day { text-decoration: line-through; cursor: default; }
-[data-look="in-range"], [data-look="preview"] { background: var(--tsukihi-color-accent-soft); }
-/* Range ends paint the band on their inner half only. */
-[data-look="range-start"], [data-look="range-end"], [data-look="preview-start"], [data-look="preview-end"] {
-    background: linear-gradient(var(--tsukihi-color-accent-soft), var(--tsukihi-color-accent-soft)) no-repeat;
-    background-size: 50% 100%;
+/* The band behind the circles: half a cell at range ends, a round cap at week edges. */
+.cell::before {
+    position: absolute; inset-block: 0; inset-inline: 0;
+    background: var(--tsukihi-color-accent-soft);
 }
-[data-look$="-start"], :dir(rtl) [data-look$="-end"] { background-position: right; }
-[data-look$="-end"], :dir(rtl) [data-look$="-start"] { background-position: left; }
+.cell:is([data-look="in-range"], [data-look="preview"], [data-look$="-start"], [data-look$="-end"])::before { content: ""; }
+.cell:first-child::before {
+    inset-inline-start: calc(50% - var(--tsukihi-spacing-cell) / 2);
+    border-start-start-radius: var(--tsukihi-radius-full); border-end-start-radius: var(--tsukihi-radius-full);
+}
+.cell:last-child::before {
+    inset-inline-end: calc(50% - var(--tsukihi-spacing-cell) / 2);
+    border-start-end-radius: var(--tsukihi-radius-full); border-end-end-radius: var(--tsukihi-radius-full);
+}
+.cell[data-look$="-start"]::before { inset-inline-start: 50%; }
+.cell[data-look$="-end"]::before { inset-inline-end: 50%; }
 [data-look="selected"] .day, [data-look^="range-"] .day {
     background: var(--tsukihi-color-accent); color: var(--tsukihi-color-on-accent);
     font-weight: var(--tsukihi-font-weight-bold);
 }
 [data-look="selected"] .day[aria-current="date"], [data-look^="range-"] .day[aria-current="date"] { box-shadow: inset 0 0 0 1.5px var(--tsukihi-color-on-accent); }
-[data-look^="preview-"] .day { background: var(--tsukihi-color-surface); border: 1.5px dashed var(--tsukihi-color-ink); }
+[data-look^="preview-"] .day { background: var(--tsukihi-color-accent-tint); }
 
 .time-row { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--tsukihi-spacing-3); padding-top: var(--tsukihi-spacing-3); border-top: 1px solid var(--tsukihi-color-hairline); }
 .time-field { flex: 0 0 auto; width: 120px; }

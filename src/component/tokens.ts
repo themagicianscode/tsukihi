@@ -16,20 +16,26 @@ export const tokensCss: string = `:host {
     --tsukihi-color-danger: oklch(58% 0.210 29);
     --tsukihi-color-scrim: oklch(19% 0 0 / 40%);
     --tsukihi-color-on-accent: oklch(19% 0 0);
+    --tsukihi-color-accent-tint: oklch(91% 0.120 90);
     --tsukihi-text-label: 12px;
     --tsukihi-text-small: 14px;
     --tsukihi-text-body: 16px;
     --tsukihi-text-time: 20px;
     --tsukihi-text-title: 28px;
+    --tsukihi-text-heading: 40px;
+    --tsukihi-text-display: 88px;
     --tsukihi-font-weight-regular: 400;
     --tsukihi-font-weight-medium: 500;
     --tsukihi-font-weight-semibold: 600;
     --tsukihi-font-weight-bold: 700;
     --tsukihi-tracking-tight: -0.02em;
     --tsukihi-tracking-label: 0.08em;
+    --tsukihi-tracking-display: -0.04em;
     --tsukihi-leading-label: 16px;
     --tsukihi-leading-body: 24px;
     --tsukihi-leading-title: 32px;
+    --tsukihi-leading-heading: 44px;
+    --tsukihi-leading-display: 88px;
     --tsukihi-opacity-disabled: 40%;
     --tsukihi-spacing-1: 4px;
     --tsukihi-spacing-2: 8px;
@@ -38,10 +44,14 @@ export const tokensCss: string = `:host {
     --tsukihi-spacing-6: 24px;
     --tsukihi-spacing-8: 32px;
     --tsukihi-spacing-cell: 44px;
+    --tsukihi-spacing-12: 48px;
+    --tsukihi-spacing-16: 64px;
+    --tsukihi-spacing-24: 96px;
     --tsukihi-radius-cell: 20px;
     --tsukihi-radius-popover: 48px;
     --tsukihi-radius-sheet: 60px;
     --tsukihi-radius-control: 26px;
+    --tsukihi-radius-full: 9999px;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -55,6 +65,7 @@ export const tokensCss: string = `:host {
         --tsukihi-color-accent-soft: oklch(34% 0.070 88);
         --tsukihi-color-danger: oklch(70% 0.190 29);
         --tsukihi-color-scrim: oklch(0% 0 0 / 60%);
+        --tsukihi-color-accent-tint: oklch(50% 0.110 88);
     }
 }
 `;

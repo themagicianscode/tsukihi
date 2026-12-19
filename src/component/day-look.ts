@@ -104,7 +104,7 @@ function lookOf(date: ISODate, inMonth: boolean, selectable: boolean, marks: Mar
 
 /**
  * The look of a day inside `range`. In a preview the picked start stays
- * solid and the hovered day is dashed. The hovered day can lie before the
+ * solid and the hovered day is tinted. The hovered day can lie before the
  * picked start, so it can be either end of `range`. Its band half faces the
  * rest of the range.
  */

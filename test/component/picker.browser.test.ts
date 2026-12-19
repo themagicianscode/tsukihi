@@ -48,11 +48,34 @@ describe("tsukihi-picker", () => {
         const picker = mount({ mode: "range", locale: "en-GB" });
         await open(picker);
         await userEvent.keyboard("{Enter}{ArrowLeft}{ArrowLeft}");
-        const side = (look: string) =>
-            getComputedStyle(part(picker, `[data-look='${look}']`, HTMLElement))
-                .backgroundPositionX;
-        expect(side("preview-start")).toBe("100%");
-        expect(side("range-end")).toBe("0%");
+        const band = (look: string) => {
+            const cell = part(picker, `[data-look='${look}']`, HTMLElement);
+            const style = getComputedStyle(cell, "::before");
+            return { half: cell.getBoundingClientRect().width / 2, style };
+        };
+        const start = band("preview-start");
+        expect(Number.parseFloat(start.style.left)).toBeCloseTo(start.half, 1);
+        const end = band("range-end");
+        expect(Number.parseFloat(end.style.right)).toBeCloseTo(end.half, 1);
+    });
+
+    it("rounds the band off at the edges of a week, in line with the day circle", async () => {
+        const picker = mount({ mode: "range", value: "2031-03-10/2031-03-20", locale: "en-GB" });
+        await open(picker);
+        const band = (date: string) => {
+            const day = part(picker, `[data-date='${date}']`, HTMLElement);
+            const cell = day.closest("td");
+            if (cell === null) throw new Error(`no cell for ${date}`);
+            const gap =
+                (cell.getBoundingClientRect().width - day.getBoundingClientRect().width) / 2;
+            return { gap, style: getComputedStyle(cell, "::before") };
+        };
+        const sunday = band("2031-03-16");
+        expect(Number.parseFloat(sunday.style.right)).toBeCloseTo(sunday.gap, 1);
+        expect(sunday.style.borderTopRightRadius).not.toBe("0px");
+        const monday = band("2031-03-17");
+        expect(Number.parseFloat(monday.style.left)).toBeCloseTo(monday.gap, 1);
+        expect(monday.style.borderTopLeftRadius).not.toBe("0px");
     });
 
     it("waits for Done on the phone sheet", async () => {
