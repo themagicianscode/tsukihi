@@ -67,16 +67,26 @@ export class WheelControl {
         e.stopPropagation();
     }
 
-    /** Up and down step a column. Enter, Space and Escape close the wheel, not the picker. */
+    /**
+     * Up and down step a column. Enter and Space on a column close the wheel.
+     * Escape anywhere in the panel closes the wheel, not the picker.
+     */
     #key(e: KeyboardEvent): void {
         const kind = columnKind(e.target);
-        if (kind === null) return;
         const step = STEPS[e.key];
-        if (step !== undefined) this.#step(kind, step);
-        else if (e.key === "Escape" || e.key === "Enter" || e.key === " ") this.#toggle(false);
+        const closes =
+            e.key === "Escape" || (kind !== null && (e.key === "Enter" || e.key === " "));
+        if (kind !== null && step !== undefined) this.#step(kind, step);
+        else if (closes && this.#shown() !== null) this.#toggle(false);
         else return;
         e.preventDefault();
         e.stopPropagation();
+    }
+
+    /** The open wheel, unless the zone list hides it. */
+    #shown(): HTMLElement | null {
+        const wheel = this.#panel.querySelector<HTMLElement>(".wheel");
+        return this.#open && wheel?.checkVisibility() ? wheel : null;
     }
 
     /** Steps one column by a month or a year. */
@@ -120,9 +130,10 @@ export class WheelControl {
      * columns, so a flick on one and then the other within SETTLE_MS keeps both.
      */
     #settle(): void {
-        const months = this.#panel.querySelector<HTMLElement>(".wheel-month");
-        const years = this.#panel.querySelector<HTMLElement>(".wheel-year");
-        if (!this.#open || months === null || years === null) return;
+        const wheel = this.#shown();
+        const months = wheel?.querySelector<HTMLElement>(".wheel-month");
+        const years = wheel?.querySelector<HTMLElement>(".wheel-year");
+        if (!months || !years) return;
         const year = Number(years.getAttribute("aria-valuemin")) + rowAt(years);
         this.#show(year, (rowAt(months) % 12) + 1);
     }

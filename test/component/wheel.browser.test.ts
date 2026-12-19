@@ -54,6 +54,15 @@ describe("tsukihi-picker: month and year wheel", () => {
         expect(focusedDate(picker)).toBe("2031-03-10");
     });
 
+    it("closes only the wheel on Escape from the title too", async () => {
+        const picker = mount({ value: "2031-03-10", locale: "en-GB" });
+        await openWheel(picker);
+        toggle(picker).focus();
+        await userEvent.keyboard("{Escape}");
+        expect(panelOpen(picker)).toBe(true);
+        expect(toggle(picker).getAttribute("aria-expanded")).toBe("false");
+    });
+
     it("shows the month a column comes to rest on", async () => {
         const picker = mount({ value: "2031-03-10", locale: "en-GB" });
         await openWheel(picker);
