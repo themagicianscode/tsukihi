@@ -12,7 +12,7 @@ const shadow = (y: number, blur: number, amount: number) =>
  * the band. Without scroll-driven animations the rows stay flat.
  */
 const wheelCss = `
-.wheel { position: relative; display: flex; justify-content: center; gap: calc(2 * var(--tsukihi-spacing-6)); height: calc(7 * var(--tsukihi-spacing-cell)); }
+.wheel { position: relative; display: flex; justify-content: center; height: calc(7 * var(--tsukihi-spacing-cell)); }
 .wheel::before {
     content: ""; position: absolute; inset-inline: 0; top: calc(50% - var(--tsukihi-spacing-cell) / 2);
     height: var(--tsukihi-spacing-cell); background: var(--tsukihi-color-subtle);
@@ -20,7 +20,7 @@ const wheelCss = `
 }
 .wheel-column {
     position: relative; min-width: 0; height: 100%; overflow: hidden auto; overscroll-behavior: contain;
-    padding: calc(3 * var(--tsukihi-spacing-cell)) var(--tsukihi-spacing-2);
+    padding: calc(3 * var(--tsukihi-spacing-cell)) var(--tsukihi-spacing-6);
     scroll-snap-type: y mandatory; scrollbar-width: none; border-radius: var(--tsukihi-radius-control);
 }
 .wheel-column::-webkit-scrollbar { display: none; }
@@ -28,7 +28,11 @@ const wheelCss = `
     display: flex; align-items: center; height: var(--tsukihi-spacing-cell); scroll-snap-align: center;
     font-size: var(--tsukihi-text-time); white-space: nowrap; cursor: pointer;
 }
-.wheel-year .wheel-row { justify-content: center; }
+.wheel-row > span { flex: 1; }
+.wheel-year span { text-align: center; }
+/* Far rows drift towards the wheel's middle, as on one drum: --lean is that side. */
+.wheel-column:first-child, :dir(rtl) .wheel-column:last-child { --lean: 1; }
+.wheel-column:last-child, :dir(rtl) .wheel-column:first-child { --lean: -1; }
 /* The label turns, not the row: WebKit snaps to a row's transformed box. */
 @supports (animation-timeline: view()) {
     .wheel-row > span { animation: tsukihi-drum linear both; animation-timeline: view(); }
@@ -39,15 +43,15 @@ const wheelCss = `
  * perspective() because WebKit drops a scroller's perspective property.
  */
 @keyframes tsukihi-drum {
-    0% { opacity: 0; transform: perspective(500px) translate3d(0, -52px, -104px) rotateX(-80deg); }
-    12.5% { opacity: 0.16; transform: perspective(500px) translate3d(0, -23px, -63px) rotateX(-60deg); }
-    25% { opacity: 0.3; transform: perspective(500px) translate3d(0, -7px, -30px) rotateX(-40deg); }
-    37.5% { opacity: 0.5; transform: perspective(500px) translate3d(0, -1px, -8px) rotateX(-20deg); }
+    0% { opacity: 0; transform: perspective(500px) translate3d(calc(var(--lean) * 21px), -52px, -104px) rotateX(-80deg); }
+    12.5% { opacity: 0.16; transform: perspective(500px) translate3d(calc(var(--lean) * 13px), -23px, -63px) rotateX(-60deg); }
+    25% { opacity: 0.3; transform: perspective(500px) translate3d(calc(var(--lean) * 6px), -7px, -30px) rotateX(-40deg); }
+    37.5% { opacity: 0.5; transform: perspective(500px) translate3d(calc(var(--lean) * 2px), -1px, -8px) rotateX(-20deg); }
     50% { opacity: 1; transform: none; }
-    62.5% { opacity: 0.5; transform: perspective(500px) translate3d(0, 1px, -8px) rotateX(20deg); }
-    75% { opacity: 0.3; transform: perspective(500px) translate3d(0, 7px, -30px) rotateX(40deg); }
-    87.5% { opacity: 0.16; transform: perspective(500px) translate3d(0, 23px, -63px) rotateX(60deg); }
-    100% { opacity: 0; transform: perspective(500px) translate3d(0, 52px, -104px) rotateX(80deg); }
+    62.5% { opacity: 0.5; transform: perspective(500px) translate3d(calc(var(--lean) * 2px), 1px, -8px) rotateX(20deg); }
+    75% { opacity: 0.3; transform: perspective(500px) translate3d(calc(var(--lean) * 6px), 7px, -30px) rotateX(40deg); }
+    87.5% { opacity: 0.16; transform: perspective(500px) translate3d(calc(var(--lean) * 13px), 23px, -63px) rotateX(60deg); }
+    100% { opacity: 0; transform: perspective(500px) translate3d(calc(var(--lean) * 21px), 52px, -104px) rotateX(80deg); }
 }
 `;
 
