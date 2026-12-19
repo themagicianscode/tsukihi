@@ -20,7 +20,7 @@ const wheelCss = `
 }
 .wheel-column {
     position: relative; min-width: 0; height: 100%; overflow: hidden auto; overscroll-behavior: contain;
-    padding-block: calc(3 * var(--tsukihi-spacing-cell));
+    padding: calc(3 * var(--tsukihi-spacing-cell)) var(--tsukihi-spacing-2);
     scroll-snap-type: y mandatory; scrollbar-width: none; border-radius: var(--tsukihi-radius-control);
 }
 .wheel-column::-webkit-scrollbar { display: none; }
@@ -28,24 +28,26 @@ const wheelCss = `
     display: flex; align-items: center; height: var(--tsukihi-spacing-cell); scroll-snap-align: center;
     font-size: var(--tsukihi-text-time); white-space: nowrap; cursor: pointer;
 }
-/* The label turns, not the row: WebKit snaps to a row's transformed box. */
-.wheel-row > span { transform-origin: right center; }
 .wheel-year .wheel-row { justify-content: center; }
-.wheel-year span, :dir(rtl) .wheel-month span { transform-origin: left center; }
-:dir(rtl) .wheel-year span { transform-origin: right center; }
+/* The label turns, not the row: WebKit snaps to a row's transformed box. */
 @supports (animation-timeline: view()) {
     .wheel-row > span { animation: tsukihi-drum linear both; animation-timeline: view(); }
 }
+/*
+ * Each label sits on a cylinder of radius 126px: the keyframes move it to
+ * where the drum would show it, then tilt it. Each row gets its own
+ * perspective() because WebKit drops a scroller's perspective property.
+ */
 @keyframes tsukihi-drum {
-    0% { opacity: 0.06; transform: translateY(-56px) perspective(400px) rotateX(64deg) scale(0.62); }
-    12.5% { opacity: 0.16; transform: translateY(-32px) perspective(400px) rotateX(48deg) scale(0.74); }
-    25% { opacity: 0.3; transform: translateY(-15px) perspective(400px) rotateX(32deg) scale(0.82); }
-    37.5% { opacity: 0.5; transform: translateY(-4px) perspective(400px) rotateX(16deg) scale(0.88); }
+    0% { opacity: 0; transform: perspective(500px) translate3d(0, -52px, -104px) rotateX(-80deg); }
+    12.5% { opacity: 0.16; transform: perspective(500px) translate3d(0, -23px, -63px) rotateX(-60deg); }
+    25% { opacity: 0.3; transform: perspective(500px) translate3d(0, -7px, -30px) rotateX(-40deg); }
+    37.5% { opacity: 0.5; transform: perspective(500px) translate3d(0, -1px, -8px) rotateX(-20deg); }
     50% { opacity: 1; transform: none; }
-    62.5% { opacity: 0.5; transform: translateY(4px) perspective(400px) rotateX(-16deg) scale(0.88); }
-    75% { opacity: 0.3; transform: translateY(15px) perspective(400px) rotateX(-32deg) scale(0.82); }
-    87.5% { opacity: 0.16; transform: translateY(32px) perspective(400px) rotateX(-48deg) scale(0.74); }
-    100% { opacity: 0.06; transform: translateY(56px) perspective(400px) rotateX(-64deg) scale(0.62); }
+    62.5% { opacity: 0.5; transform: perspective(500px) translate3d(0, 1px, -8px) rotateX(20deg); }
+    75% { opacity: 0.3; transform: perspective(500px) translate3d(0, 7px, -30px) rotateX(40deg); }
+    87.5% { opacity: 0.16; transform: perspective(500px) translate3d(0, 23px, -63px) rotateX(60deg); }
+    100% { opacity: 0; transform: perspective(500px) translate3d(0, 52px, -104px) rotateX(80deg); }
 }
 `;
 
