@@ -28,8 +28,7 @@ const wheelCss = `
     display: flex; align-items: center; height: var(--tsukihi-spacing-cell); scroll-snap-align: center;
     font-size: var(--tsukihi-text-time); white-space: nowrap; cursor: pointer;
 }
-.wheel-row > span { flex: 1; }
-.wheel-year span { text-align: center; }
+.wheel-year .wheel-row { justify-content: center; }
 /* Far rows drift towards the wheel's middle, as on one drum: --lean is that side. */
 .wheel-column:first-child, :dir(rtl) .wheel-column:last-child { --lean: 1; }
 .wheel-column:last-child, :dir(rtl) .wheel-column:first-child { --lean: -1; }
@@ -39,19 +38,21 @@ const wheelCss = `
 }
 /*
  * Each label sits on a cylinder of radius 126px: the keyframes move it to
- * where the drum would show it, then tilt it. Each row gets its own
- * perspective() because WebKit drops a scroller's perspective property.
+ * where the drum would show it, then tilt it away under a close camera, so
+ * far rows taper. Each label gets its own perspective(), centred on its
+ * text, because WebKit drops a scroller's perspective property and an
+ * off-centre vanishing point shears the text.
  */
 @keyframes tsukihi-drum {
-    0% { opacity: 0; transform: perspective(500px) translate3d(calc(var(--lean) * 21px), -52px, -104px) rotateX(-80deg); }
-    12.5% { opacity: 0.16; transform: perspective(500px) translate3d(calc(var(--lean) * 13px), -23px, -63px) rotateX(-60deg); }
-    25% { opacity: 0.3; transform: perspective(500px) translate3d(calc(var(--lean) * 6px), -7px, -30px) rotateX(-40deg); }
-    37.5% { opacity: 0.5; transform: perspective(500px) translate3d(calc(var(--lean) * 2px), -1px, -8px) rotateX(-20deg); }
-    50% { opacity: 1; transform: none; }
-    62.5% { opacity: 0.5; transform: perspective(500px) translate3d(calc(var(--lean) * 2px), 1px, -8px) rotateX(20deg); }
-    75% { opacity: 0.3; transform: perspective(500px) translate3d(calc(var(--lean) * 6px), 7px, -30px) rotateX(40deg); }
-    87.5% { opacity: 0.16; transform: perspective(500px) translate3d(calc(var(--lean) * 13px), 23px, -63px) rotateX(60deg); }
-    100% { opacity: 0; transform: perspective(500px) translate3d(calc(var(--lean) * 21px), 52px, -104px) rotateX(80deg); }
+    0% { opacity: 0; translate: calc(var(--lean) * 21px) -52px; transform: perspective(160px) translateZ(-33px) rotateX(-80deg); }
+    12.5% { opacity: 0.16; translate: calc(var(--lean) * 13px) -23px; transform: perspective(160px) translateZ(-20px) rotateX(-60deg); }
+    25% { opacity: 0.3; translate: calc(var(--lean) * 6px) -7px; transform: perspective(160px) translateZ(-9px) rotateX(-40deg); }
+    37.5% { opacity: 0.5; translate: calc(var(--lean) * 2px) -1px; transform: perspective(160px) translateZ(-2px) rotateX(-20deg); }
+    50% { opacity: 1; translate: 0 0; transform: perspective(160px) translateZ(0) rotateX(0deg); }
+    62.5% { opacity: 0.5; translate: calc(var(--lean) * 2px) 1px; transform: perspective(160px) translateZ(-2px) rotateX(20deg); }
+    75% { opacity: 0.3; translate: calc(var(--lean) * 6px) 7px; transform: perspective(160px) translateZ(-9px) rotateX(40deg); }
+    87.5% { opacity: 0.16; translate: calc(var(--lean) * 13px) 23px; transform: perspective(160px) translateZ(-20px) rotateX(60deg); }
+    100% { opacity: 0; translate: calc(var(--lean) * 21px) 52px; transform: perspective(160px) translateZ(-33px) rotateX(80deg); }
 }
 `;
 
