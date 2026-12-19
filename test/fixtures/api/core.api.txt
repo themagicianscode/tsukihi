@@ -124,6 +124,11 @@ export type FocusMove = "day-prev" | "day-next" | "week-prev" | "week-next" | "m
 export declare function firstFocus({ today, constraints }: FocusStart): ISODate;
 /** The day a key moves focus to, or `null` past years 0001 to 9999. */
 export declare function focusAfter(focus: ISODate, move: FocusMove, weekStart: Weekday): ISODate | null;
+/**
+ * The focused day moved into the month of `month`, clamped to its length
+ * (31 January in February is the 28th or 29th). `null` past years 0001 to 9999.
+ */
+export declare function focusInMonth(focus: ISODate, month: ISODate): ISODate | null;
 export {};
 
 // core/format.d.ts
@@ -404,6 +409,11 @@ export type PickerEvent = {
 } | {
     readonly type: "MOVE";
     readonly move: FocusMove;
+}
+/** The month and year wheel: focus moves to the same day in the month of `month`. */
+ | {
+    readonly type: "SHOW_MONTH";
+    readonly month: ISODate;
 }
 /** A day typed in the field. Commits it when the constraints allow it. */
  | {

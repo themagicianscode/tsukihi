@@ -19,6 +19,7 @@ import { pickerCss } from "./styles.ts";
 import { tokensCss } from "./tokens.ts";
 import { typedContextOf, typedFor, type TypedResult } from "./typed-input.ts";
 import { valueText } from "./value.ts";
+import { WheelControl } from "./wheel-control.ts";
 import type { ZoneSearch } from "./zone-search.ts";
 
 // <tsukihi-picker>: the reducer from the core, drawn with the Paper parts.
@@ -52,6 +53,10 @@ export class TsukihiPicker extends HTMLElement {
     #autoDir = "";
     /** Untouched time text keeps the exact time (seconds too). */
     #timeShown = "";
+    readonly #wheel = new WheelControl(this.#panel, () => this.#state, {
+        dispatch: (event) => this.#dispatch(event),
+        render: () => this.#render(),
+    });
 
     constructor() {
         super();
@@ -216,10 +221,12 @@ export class TsukihiPicker extends HTMLElement {
             titleId: `${this.#id}-title`,
             zoneSearch: this.#search?.text ?? "",
             rtl: this.matches(":dir(rtl)"),
+            wheel: this.#wheel.open,
         });
         if (parts === null) return;
         const focused = focusKey(this.#root.activeElement);
         fillFrame(this.#frame, parts);
+        this.#wheel.centre();
         if (focused === null) return;
         const again = this.#panel.querySelector(focused);
         if (again instanceof HTMLElement) again.focus();

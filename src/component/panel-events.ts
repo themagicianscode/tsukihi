@@ -33,10 +33,16 @@ function monthEvents(
     move: "month-prev" | "month-next",
     state: PickerState,
 ): readonly PickerEvent[] {
-    // The core moves focus only while the grid is the panel in use.
+    return onGrid(state, { type: "MOVE", move });
+}
+
+/**
+ * `event` for the grid's focus. The core moves focus only while the grid is
+ * the date-time panel in use, so a date-time picker switches to it first.
+ */
+export function onGrid(state: PickerState, event: PickerEvent): readonly PickerEvent[] {
     const toGrid = state.mode === "datetime" && state.view?.panel !== "grid";
-    const moveEvent: PickerEvent = { type: "MOVE", move };
-    return toGrid ? [{ type: "PANEL", panel: "grid" }, moveEvent] : [moveEvent];
+    return toGrid ? [{ type: "PANEL", panel: "grid" }, event] : [event];
 }
 
 /** A key on a focused day: moves focus, or picks the day on Enter or Space. */

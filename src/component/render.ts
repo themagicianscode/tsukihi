@@ -1,10 +1,25 @@
-import type { Locale, PickerConfig, PickerState, RangeProblem } from "../core/index.ts";
+import {
+    toParts,
+    type ISODate,
+    type Locale,
+    type PickerConfig,
+    type PickerState,
+    type RangeProblem,
+} from "../core/index.ts";
 import { dayCells } from "./day-look.ts";
 import { el } from "./dom.ts";
 import { dateTimeMessage, rangeMessage } from "./messages.ts";
 import { button, calendarHeader, dayCell, monthGrid, zoneLabel } from "./parts.ts";
-import { dayWords, headerText, weekdayRow, zoneText } from "./picker-text.ts";
+import {
+    dayWords,
+    headerText,
+    weekdayRow,
+    wheelText,
+    zoneText,
+    type YearBounds,
+} from "./picker-text.ts";
 import { rangeSummary } from "./summary.ts";
+import { monthYearWheel } from "./wheel.ts";
 import { zoneHeader, zoneList } from "./zones.ts";
 
 // The open panel's contents for a state, built from the parts. The element
@@ -20,6 +35,8 @@ export interface PanelContext {
     readonly zoneSearch: string;
     /** The element's resolved direction, which a page's `dir` can set. */
     readonly rtl: boolean;
+    /** Whether the month and year wheel replaces the grid. */
+    readonly wheel: boolean;
 }
 
 /**
@@ -30,7 +47,8 @@ export interface PanelParts {
     /** The range summary line, only on the phone sheet. */
     readonly summary: HTMLElement | null;
     readonly header: HTMLElement;
-    readonly grid: HTMLTableElement;
+    /** The month grid, or the month and year wheel while it is open. */
+    readonly grid: HTMLElement;
     readonly zone: HTMLElement | null;
     /** The zone list, only while the zone selector is open. */
     readonly zones: HTMLElement | null;
@@ -43,21 +61,15 @@ type ZoneParts = Pick<PanelParts, "zone" | "zones">;
 /** The changing parts of the panel for an open state, or `null` while closed. */
 export function panelParts(state: PickerState, context: PanelContext): PanelParts | null {
     const { config, locale, titleId } = context;
-    const cells = dayCells(state, config);
-    if (cells === null || state.view === null) return null;
-    const words = dayWords(locale);
-    const grid = monthGrid(
-        weekdayRow(locale, config.weekStart),
-        cells.map((cell) => dayCell(cell, words(cell.date))),
-        titleId,
-    );
+    const grid = gridPart(state, context);
+    if (grid === null || state.view === null) return null;
     const { zone, zones } = zoneParts(state, context.zoneSearch);
     const sheetRange = state.mode === "range" && !config.closeOnComplete;
     return {
         summary: sheetRange ? rangeSummary(state.view.draft, locale, context.rtl) : null,
         header:
             zones === null
-                ? calendarHeader(headerText(state.view.focus, locale), titleId)
+                ? calendarHeader(headerText(state.view.focus, locale), titleId, context.wheel)
                 : zoneHeader(titleId),
         grid,
         zone,
@@ -65,6 +77,28 @@ export function panelParts(state: PickerState, context: PanelContext): PanelPart
         problem: problemText(state, context),
         footer: footer(state, config),
     };
+}
+
+/** The month grid, or the wheel while it is open. `null` while closed. */
+function gridPart(
+    state: PickerState,
+    { config, locale, titleId, wheel }: PanelContext,
+): HTMLElement | null {
+    const cells = dayCells(state, config);
+    if (cells === null || state.view === null) return null;
+    if (wheel) return monthYearWheel(wheelText(state.view.focus, locale, yearBounds(config)));
+    const words = dayWords(locale);
+    return monthGrid(
+        weekdayRow(locale, config.weekStart),
+        cells.map((cell) => dayCell(cell, words(cell.date))),
+        titleId,
+    );
+}
+
+function yearBounds({ constraints: { min, max } }: PickerConfig): YearBounds {
+    const yearOf = (day: ISODate | undefined) =>
+        day === undefined ? undefined : toParts(day).year;
+    return { min: yearOf(min), max: yearOf(max) };
 }
 
 /** The zone label under the time, and the zone list while it is open. */

@@ -5,6 +5,50 @@
 const shadow = (y: number, blur: number, amount: number) =>
     `0 ${y}px ${blur}px color-mix(in oklch, var(--tsukihi-color-ink) ${amount}%, transparent)`;
 
+/**
+ * The month and year wheel (Paper: MonthYearWheel, WheelColumn). Each column
+ * scroll-snaps rows to the band. A view timeline per row turns the column
+ * into a drum: rows tilt, shrink towards the middle and fade as they leave
+ * the band. Without scroll-driven animations the rows stay flat.
+ */
+const wheelCss = `
+.wheel { position: relative; display: flex; justify-content: center; gap: calc(2 * var(--tsukihi-spacing-6)); height: 308px; }
+.wheel::before {
+    content: ""; position: absolute; inset-inline: 0; top: calc(50% - var(--tsukihi-spacing-cell) / 2);
+    height: var(--tsukihi-spacing-cell); background: var(--tsukihi-color-subtle);
+    border-radius: var(--tsukihi-radius-control); corner-shape: squircle;
+}
+.wheel-column {
+    position: relative; min-width: 0; height: 100%; overflow: hidden auto; overscroll-behavior: contain;
+    padding-block: calc(154px - var(--tsukihi-spacing-cell) / 2);
+    scroll-snap-type: y mandatory; scrollbar-width: none; border-radius: var(--tsukihi-radius-control);
+}
+.wheel-column::-webkit-scrollbar { display: none; }
+.wheel-row {
+    display: flex; align-items: center; height: var(--tsukihi-spacing-cell); scroll-snap-align: center;
+    font-size: var(--tsukihi-text-time); white-space: nowrap; cursor: pointer;
+}
+/* The label turns, not the row: WebKit snaps to a row's transformed box. */
+.wheel-row > span { transform-origin: right center; }
+.wheel-year .wheel-row { justify-content: center; }
+.wheel-year span, :dir(rtl) .wheel-month span { transform-origin: left center; }
+:dir(rtl) .wheel-year span { transform-origin: right center; }
+@supports (animation-timeline: view()) {
+    .wheel-row > span { animation: tsukihi-drum linear both; animation-timeline: view(); }
+}
+@keyframes tsukihi-drum {
+    0% { opacity: 0.06; transform: translateY(-56px) perspective(400px) rotateX(64deg) scale(0.62); }
+    12.5% { opacity: 0.16; transform: translateY(-32px) perspective(400px) rotateX(48deg) scale(0.74); }
+    25% { opacity: 0.3; transform: translateY(-15px) perspective(400px) rotateX(32deg) scale(0.82); }
+    37.5% { opacity: 0.5; transform: translateY(-4px) perspective(400px) rotateX(16deg) scale(0.88); }
+    50% { opacity: 1; transform: none; }
+    62.5% { opacity: 0.5; transform: translateY(4px) perspective(400px) rotateX(-16deg) scale(0.88); }
+    75% { opacity: 0.3; transform: translateY(15px) perspective(400px) rotateX(-32deg) scale(0.82); }
+    87.5% { opacity: 0.16; transform: translateY(32px) perspective(400px) rotateX(-48deg) scale(0.74); }
+    100% { opacity: 0.06; transform: translateY(56px) perspective(400px) rotateX(-64deg) scale(0.62); }
+}
+`;
+
 export const pickerCss: string = `
 :host {
     display: inline-block;
@@ -78,6 +122,10 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: roun
     letter-spacing: var(--tsukihi-tracking-tight); font-weight: var(--tsukihi-font-weight-bold);
 }
 .title-year { font-weight: var(--tsukihi-font-weight-regular); color: var(--tsukihi-color-muted); }
+.title-button { display: inline-flex; align-items: baseline; gap: var(--tsukihi-spacing-2); letter-spacing: inherit; white-space: nowrap; }
+.title-button svg { align-self: center; flex-shrink: 0; }
+.title-button[aria-expanded="true"] svg { transform: rotate(180deg); }
+${wheelCss}
 .month-nav { display: flex; }
 
 .grid { border-collapse: separate; border-spacing: 0 var(--tsukihi-spacing-1); width: 100%; table-layout: fixed; }

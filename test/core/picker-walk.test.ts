@@ -54,6 +54,7 @@ const shared: readonly PickerEvent[] = [
     { type: "CLEAR" },
     { type: "DONE" },
     ...moves.map((move): PickerEvent => ({ type: "MOVE", move })),
+    { type: "SHOW_MONTH", month: d("2026-05-01") },
     ...days.flatMap((day): PickerEvent[] => [
         { type: "PICK", day },
         { type: "HOVER", day },

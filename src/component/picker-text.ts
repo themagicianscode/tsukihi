@@ -14,6 +14,7 @@ import {
     type ZonedDateTime,
 } from "../core/index.ts";
 import type { HeaderText, ZoneText } from "./parts.ts";
+import type { WheelText } from "./wheel.ts";
 
 // The words the picker shows, in the user's locale. Field text uses the
 // numeric pattern that parseTypedDate reads, so the user can edit it.
@@ -105,6 +106,55 @@ export function headerText(focus: ISODate, locale: Locale): HeaderText {
         prevLabel: "Previous month",
         nextLabel: "Next month",
     };
+}
+
+/** Years the wheel offers either side of the focus when `min` or `max` is unset. */
+const WHEEL_YEARS = 100;
+
+/**
+ * The wheel's words for the month that holds `focus`: the twelve months and
+ * the years from `min` to `max` (or a century either way), in the locale.
+ */
+export function wheelText(focus: ISODate, locale: Locale, bounds: YearBounds): WheelText {
+    const { year, month } = toParts(focus);
+    const format = (options: Intl.DateTimeFormatOptions, y: number, m: number) => {
+        // Date.UTC maps years 0 to 99 to the 1900s. setUTCFullYear doesn't.
+        const at = new Date(0);
+        at.setUTCFullYear(y, m - 1, 1);
+        return formatter(locale, { ...UTC_FORMAT, calendar: "gregory", ...options }).format(at);
+    };
+    const first = Math.max(1, Math.min(year, bounds.min ?? year - WHEEL_YEARS));
+    const last = Math.min(9999, Math.max(year, bounds.max ?? year + WHEEL_YEARS));
+    const years = Array.from({ length: last - first + 1 }, (_, i) => first + i);
+    const name = new Intl.DisplayNames(locale, { type: "dateTimeField" });
+    return {
+        months: {
+            name: name.of("month") ?? "month",
+            // The months loop: five rounds, with the selected month in the middle one.
+            labels: Array.from({ length: 60 }, (_, i) =>
+                format({ month: "long" }, 2026, (i % 12) + 1),
+            ),
+            selected: 24 + month - 1,
+            value: month,
+            min: 1,
+            max: 12,
+        },
+        years: {
+            name: name.of("year") ?? "year",
+            labels: years.map((y) => format({ year: "numeric" }, y, 1)),
+            selected: year - first,
+            value: year,
+            min: first,
+            max: last,
+        },
+        yearFirst: headerText(focus, locale).yearFirst,
+    };
+}
+
+/** The years of `min` and `max`, when the picker has them. */
+export interface YearBounds {
+    readonly min: number | undefined;
+    readonly max: number | undefined;
 }
 
 /** The day number in the locale's digits, and the full date for screen readers. */

@@ -11,6 +11,7 @@ import { ZONE_WORDS } from "./messages.ts";
 export const ICONS = {
     prev: "M14 6l-6 6 6 6",
     next: "M10 6l6 6-6 6",
+    chevron: "M7 10l5 5 5-5",
     calendar:
         "M5.5 5.5h13a1.5 1.5 0 0 1 1.5 1.5v11a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18V7a1.5 1.5 0 0 1 1.5-1.5zM4 10h16M8.5 3.5v4M15.5 3.5v4",
     check: "M5 12.5l4.5 4.5L19 7.5",
@@ -42,12 +43,26 @@ export interface HeaderText {
     readonly nextLabel: string;
 }
 
-/** CalendarHeader: the month and year as the dialog's title, and the month buttons. */
-export function calendarHeader(text: HeaderText, titleId: string): HTMLElement {
+/**
+ * CalendarHeader: the month and year as the dialog's title, and the month
+ * buttons. The title is a button that opens the month and year wheel, which
+ * hides the month buttons while it is open.
+ */
+export function calendarHeader(text: HeaderText, titleId: string, wheelOpen: boolean): HTMLElement {
     const month = el("span", { class: "title-month" }, text.month);
     const year = el("span", { class: "title-year" }, text.year);
-    const title = el("h2", { class: "title", id: titleId, "aria-live": "polite" });
-    title.append(...(text.yearFirst ? [year, " ", month] : [month, " ", year]));
+    const toggle = el("button", {
+        type: "button",
+        class: "title-button",
+        "data-wheel": "toggle",
+        "aria-expanded": String(wheelOpen),
+    });
+    toggle.append(
+        ...(text.yearFirst ? [year, " ", month] : [month, " ", year]),
+        icon(ICONS.chevron),
+    );
+    const title = el("h2", { class: "title", id: titleId, "aria-live": "polite" }, toggle);
+    if (wheelOpen) return el("div", { class: "header" }, title);
     const prev = iconButton("prev", text.prevLabel);
     prev.dataset["move"] = "month-prev";
     const next = iconButton("next", text.nextLabel);
@@ -188,8 +203,9 @@ export function dayOf(target: EventTarget | null): ISODate | null {
 export function focusKey(active: Element | null): string | null {
     if (!(active instanceof HTMLElement)) return null;
     if (active.classList.contains("day")) return ".day[tabindex='0']";
-    const { move, action, panel } = active.dataset;
+    const { move, action, panel, wheel } = active.dataset;
     if (move !== undefined) return `[data-move='${move}']`;
+    if (wheel !== undefined) return `[data-wheel='${wheel}']`;
     if (panel !== undefined) return `[data-panel='${panel}']`;
     return action === undefined ? null : `[data-action='${action}']`;
 }

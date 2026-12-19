@@ -86,6 +86,11 @@ import { type PickerEvent, type PickerState } from "../core/index.ts";
 import type { ZoneSearch } from "./zone-search.ts";
 /** The events for a click on the panel: a day, a month arrow, a zone, Clear or Done. */
 export declare function clickEvents(target: EventTarget | null, state: PickerState): readonly PickerEvent[];
+/**
+ * `event` for the grid's focus. The core moves focus only while the grid is
+ * the date-time panel in use, so a date-time picker switches to it first.
+ */
+export declare function onGrid(state: PickerState, event: PickerEvent): readonly PickerEvent[];
 /** A key on a focused day: moves focus, or picks the day on Enter or Space. */
 export declare function keyEvent(e: KeyboardEvent, state: PickerState, rtl: boolean): PickerEvent | null;
 /** A pointer over a day previews the range that ends there. */
@@ -108,6 +113,7 @@ import type { DayCellModel } from "./day-look.ts";
 export declare const ICONS: {
     readonly prev: "M14 6l-6 6 6 6";
     readonly next: "M10 6l6 6-6 6";
+    readonly chevron: "M7 10l5 5 5-5";
     readonly calendar: "M5.5 5.5h13a1.5 1.5 0 0 1 1.5 1.5v11a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18V7a1.5 1.5 0 0 1 1.5-1.5zM4 10h16M8.5 3.5v4M15.5 3.5v4";
     readonly check: "M5 12.5l4.5 4.5L19 7.5";
     readonly search: "M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13zM15.5 15.5L20 20";
@@ -126,8 +132,12 @@ export interface HeaderText {
     readonly prevLabel: string;
     readonly nextLabel: string;
 }
-/** CalendarHeader: the month and year as the dialog's title, and the month buttons. */
-export declare function calendarHeader(text: HeaderText, titleId: string): HTMLElement;
+/**
+ * CalendarHeader: the month and year as the dialog's title, and the month
+ * buttons. The title is a button that opens the month and year wheel, which
+ * hides the month buttons while it is open.
+ */
+export declare function calendarHeader(text: HeaderText, titleId: string, wheelOpen: boolean): HTMLElement;
 /** What one day cell shows: the model plus the words for it. */
 export interface DayCellText {
     /** The day number in the locale's digits. */
@@ -222,6 +232,7 @@ export declare class TsukihiPicker extends HTMLElement {
 // component/picker-text.d.ts
 import { type ISODate, type Locale, type PickerState, type TimeZone, type WallTime, type Weekday } from "../core/index.ts";
 import type { HeaderText, ZoneText } from "./parts.ts";
+import type { WheelText } from "./wheel.ts";
 /** A day as the field shows it, such as `24/12/2026` in en-GB. */
 export declare function dayText(date: ISODate, locale: Locale): string;
 /** A short day for the range summary, such as `24 Dec` in en-GB. */
@@ -232,6 +243,16 @@ export declare function timeText(time: WallTime, locale: Locale): string;
 export declare function fieldTexts(state: PickerState, locale: Locale): readonly string[];
 /** The header's words for the month that holds `focus`. */
 export declare function headerText(focus: ISODate, locale: Locale): HeaderText;
+/**
+ * The wheel's words for the month that holds `focus`: the twelve months and
+ * the years from `min` to `max` (or a century either way), in the locale.
+ */
+export declare function wheelText(focus: ISODate, locale: Locale, bounds: YearBounds): WheelText;
+/** The years of `min` and `max`, when the picker has them. */
+export interface YearBounds {
+    readonly min: number | undefined;
+    readonly max: number | undefined;
+}
 /** The day number in the locale's digits, and the full date for screen readers. */
 export declare function dayWords(locale: Locale): (date: ISODate) => {
     label: string;
@@ -245,7 +266,7 @@ export declare function cityOf(zone: TimeZone): string;
 export declare function zoneText(zone: TimeZone, date: ISODate, time: WallTime | null): ZoneText;
 
 // component/render.d.ts
-import type { Locale, PickerConfig, PickerState } from "../core/index.ts";
+import { type Locale, type PickerConfig, type PickerState } from "../core/index.ts";
 /** What the panel needs besides the state. */
 export interface PanelContext {
     readonly config: PickerConfig;
@@ -256,6 +277,8 @@ export interface PanelContext {
     readonly zoneSearch: string;
     /** The element's resolved direction, which a page's `dir` can set. */
     readonly rtl: boolean;
+    /** Whether the month and year wheel replaces the grid. */
+    readonly wheel: boolean;
 }
 /**
  * The parts of the open panel that change with the state. The time field
@@ -265,7 +288,8 @@ export interface PanelParts {
     /** The range summary line, only on the phone sheet. */
     readonly summary: HTMLElement | null;
     readonly header: HTMLElement;
-    readonly grid: HTMLTableElement;
+    /** The month grid, or the month and year wheel while it is open. */
+    readonly grid: HTMLElement;
     readonly zone: HTMLElement | null;
     /** The zone list, only while the zone selector is open. */
     readonly zones: HTMLElement | null;
@@ -399,6 +423,56 @@ export declare function zonedText({ date, time, timeZone }: ZonedDateTime): stri
 export declare function parseZonedText(text: string): ZonedDateTime | null;
 /** The committed value of `state` as text, or `""` when empty. */
 export declare function valueText(state: PickerState): string;
+
+// component/wheel-control.d.ts
+import { type PickerEvent, type PickerState } from "../core/index.ts";
+/** What the wheel needs from the element. */
+export interface WheelHost {
+    readonly dispatch: (event: PickerEvent) => void;
+    readonly render: () => void;
+}
+export declare class WheelControl {
+    #private;
+    constructor(panel: HTMLElement, state: () => PickerState, host: WheelHost);
+    get open(): boolean;
+    /** Puts each column's selected row in the band. Call after each render. */
+    centre(): void;
+}
+
+// component/wheel.d.ts
+/** The height of one row: the selected row is a 44px tap target. */
+export declare const ROW_HEIGHT = 44;
+/** One column: the labels top to bottom, and which one is selected. */
+interface WheelColumnText {
+    /** The field's name, such as "month" (Intl.DisplayNames). */
+    readonly name: string;
+    readonly labels: readonly string[];
+    /** The index of the selected label. */
+    readonly selected: number;
+    /** The selected value and its bounds: a month (1 to 12) or a year. */
+    readonly value: number;
+    readonly min: number;
+    readonly max: number;
+}
+/** What the wheel shows, already in the user's language. */
+export interface WheelText {
+    readonly months: WheelColumnText;
+    readonly years: WheelColumnText;
+    /** Whether the locale writes the year first (ja: 2026年12月). */
+    readonly yearFirst: boolean;
+}
+export type WheelColumnKind = "month" | "year";
+/** MonthYearWheel: the two columns in the locale's order, over the selection band. */
+export declare function monthYearWheel(text: WheelText): HTMLElement;
+/**
+ * Scrolls each column so its selected row sits in the band. Scroll positions
+ * only take effect once the wheel is in the page, so the element calls this
+ * after each render.
+ */
+export declare function centreWheel(root: ParentNode): void;
+/** The row index nearest the band in a scrolled column. */
+export declare function rowAt(column: HTMLElement): number;
+export {};
 
 // component/zone-search.d.ts
 import { type FieldParts } from "./parts.ts";

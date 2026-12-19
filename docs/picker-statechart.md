@@ -91,17 +91,18 @@ native input commits on change.
 
 ## Events
 
-| Event             | From                                                                                                        | Notes                                                                                                  |
-| ----------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `OPEN`            | trigger button, Alt+Down, tap on phone                                                                      | focus goes to the selected day, else today, else the first enabled day                                 |
-| `CANCEL`          | Escape, click outside, phone sheet swipe down                                                               | restores the committed value                                                                           |
-| `PICK(day)`       | click, tap, Enter or Space on a day cell                                                                    |                                                                                                        |
-| `HOVER(day)`      | pointer over a day cell, or keyboard focus while `awaitingEnd`                                              | drives the preview band                                                                                |
-| `MOVE(dir)`       | arrows (day, week), Page Up/Down and the header buttons (month), Shift+Page Up/Down (year), Home/End (week) | moves keyboard focus, crosses months, skips nothing (disabled days stay focusable but can't be picked) |
-| `CLEAR`           | footer Clear, or a field emptied while closed                                                               | empties the committed value immediately. An open picker stays open, a closed one stays closed          |
-| `DONE`            | footer Done (phone, date-time)                                                                              |                                                                                                        |
-| `TYPE(text)`      | the field                                                                                                   | the component parses it. A value that parses arrives as `SET_DATE`, `SET_RANGE` or `SET_DATETIME`      |
-| `ZONE_PICK(zone)` | zone selector                                                                                               | opt-in. `PANEL(zones)` opens the list, `PANEL(time)` closes it                                         |
+| Event               | From                                                                                                        | Notes                                                                                                  |
+| ------------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `OPEN`              | trigger button, Alt+Down, tap on phone                                                                      | focus goes to the selected day, else today, else the first enabled day                                 |
+| `CANCEL`            | Escape, click outside, phone sheet swipe down                                                               | restores the committed value                                                                           |
+| `PICK(day)`         | click, tap, Enter or Space on a day cell                                                                    |                                                                                                        |
+| `HOVER(day)`        | pointer over a day cell, or keyboard focus while `awaitingEnd`                                              | drives the preview band                                                                                |
+| `MOVE(dir)`         | arrows (day, week), Page Up/Down and the header buttons (month), Shift+Page Up/Down (year), Home/End (week) | moves keyboard focus, crosses months, skips nothing (disabled days stay focusable but can't be picked) |
+| `SHOW_MONTH(month)` | the month and year wheel                                                                                    | moves focus to the same day in `month`, shortened to fit a shorter month                               |
+| `CLEAR`             | footer Clear, or a field emptied while closed                                                               | empties the committed value immediately. An open picker stays open, a closed one stays closed          |
+| `DONE`              | footer Done (phone, date-time)                                                                              |                                                                                                        |
+| `TYPE(text)`        | the field                                                                                                   | the component parses it. A value that parses arrives as `SET_DATE`, `SET_RANGE` or `SET_DATETIME`      |
+| `ZONE_PICK(zone)`   | zone selector                                                                                               | opt-in. `PANEL(zones)` opens the list, `PANEL(time)` closes it                                         |
 
 ## In the core
 
@@ -131,6 +132,13 @@ and stays open when it can't commit:
 - `skipped-time`: the clocks skip that time in that zone (daylight saving).
   A repeated time commits: the code that turns it into an instant picks a
   `Disambiguation`.
+
+The month and year wheel is the component's own view state, like the zone
+list, so the core has no state for it. The header's title opens it in place
+of the grid. Its arrow keys send `MOVE` by a month or a year. A column that
+comes to rest sends `SHOW_MONTH`. So the grid behind the wheel always shows
+the wheel's month. Escape, Enter and Space close the wheel first, and a second
+Escape closes the picker. The wheel starts closed each time the picker opens.
 
 `test/core/picker-walk.test.ts` checks the other rules on every state it
 can reach.

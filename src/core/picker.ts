@@ -1,5 +1,5 @@
 import { startOfMonth, type ISODate, type Weekday } from "./date.ts";
-import { firstFocus, focusAfter, type FocusMove } from "./focus.ts";
+import { firstFocus, focusAfter, focusInMonth, type FocusMove } from "./focus.ts";
 import { nextDateTime, type DateTimeEvent, type DateTimeState } from "./picker-datetime.ts";
 import {
     checkRange,
@@ -79,6 +79,8 @@ export type PickerEvent =
     | { readonly type: "PICK"; readonly day: ISODate }
     | { readonly type: "HOVER"; readonly day: ISODate }
     | { readonly type: "MOVE"; readonly move: FocusMove }
+    /** The month and year wheel: focus moves to the same day in the month of `month`. */
+    | { readonly type: "SHOW_MONTH"; readonly month: ISODate }
     /** A day typed in the field. Commits it when the constraints allow it. */
     | { readonly type: "SET_DATE"; readonly day: ISODate }
     /** A range typed in the fields. Commits it when `checkRange` passes. */
@@ -103,7 +105,8 @@ export function nextPicker(
     event: PickerEvent,
     config: PickerConfig,
 ): PickerState {
-    if (event.type === "MOVE") return moveFocus(state, event.move, config.weekStart);
+    if (event.type === "MOVE" || event.type === "SHOW_MONTH")
+        return moveFocus(state, focusTarget(state, event, config));
     const closing = closeOrClear(state, event);
     if (closing !== null) return closing;
     if (event.type === "SET_DATE" && state.mode === "single")
@@ -241,11 +244,22 @@ function hover(state: RangeState, view: RangeView, day: ISODate): RangeState {
     return { ...state, view: { ...view, draft: { ...draft, hover: day } } };
 }
 
-/** Moves keyboard focus. A range waiting for its end previews up to the new focus. */
-function moveFocus(state: PickerState, move: FocusMove, weekStart: Weekday): PickerState {
-    if (state.view === null) return state;
-    const focus = focusAfter(state.view.focus, move, weekStart) ?? state.view.focus;
-    if (focus === state.view.focus) return state;
+/** Where a `MOVE` or `SHOW_MONTH` sends focus, or `null` while closed or out of range. */
+function focusTarget(
+    state: PickerState,
+    event: Extract<PickerEvent, { type: "MOVE" | "SHOW_MONTH" }>,
+    config: PickerConfig,
+): ISODate | null {
+    if (state.view === null) return null;
+    const { focus } = state.view;
+    return event.type === "MOVE"
+        ? focusAfter(focus, event.move, config.weekStart)
+        : focusInMonth(focus, event.month);
+}
+
+/** Moves keyboard focus to `focus`. A range waiting for its end previews up to it. */
+function moveFocus(state: PickerState, focus: ISODate | null): PickerState {
+    if (state.view === null || focus === null || focus === state.view.focus) return state;
     if (state.mode === "single") return { ...state, view: { ...state.view, focus } };
     if (state.mode === "datetime") {
         // Arrow keys belong to the time field or the zone list while they have focus.

@@ -3,6 +3,7 @@ import {
     addMonths,
     compareDates,
     daysFromWeekStart,
+    toParts,
     type ISODate,
     type Weekday,
 } from "./date.ts";
@@ -83,4 +84,14 @@ export function focusAfter(focus: ISODate, move: FocusMove, weekStart: Weekday):
         case "week-end":
             return addDays(focus, 6 - daysFromWeekStart(focus, weekStart));
     }
+}
+
+/**
+ * The focused day moved into the month of `month`, clamped to its length
+ * (31 January in February is the 28th or 29th). `null` past years 0001 to 9999.
+ */
+export function focusInMonth(focus: ISODate, month: ISODate): ISODate | null {
+    const from = toParts(focus);
+    const to = toParts(month);
+    return addMonths(focus, (to.year - from.year) * 12 + (to.month - from.month));
 }
